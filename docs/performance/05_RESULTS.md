@@ -323,6 +323,35 @@ No new board state or recursive changes. Stop after 02D. Revert only the local 0
 
 **Decision** — Resolve the in-check quiescence policy separately before testing killer moves. No heuristic or production fix was made.
 
+## Phase 03-Q · Checked quiescence · 2026-12-15
+
+**Keep the correctness fix.** The immediate baseline was `97689d6` with identical production sources to `44e67c5`. [Commands](phase03q/commands.txt) and [environment](phase03q/environment.txt) reproduce the experiment. The original [audit](phase03q/before-audit.csv) and [12 lines](phase03q/before-lines.txt) matched Phase 03A byte for byte. Its one-reply diagnostic changed countercheck at depth 3 from −354 to −425 cp.
+
+[Quiescence](../../src/main/java/com/chessengine/ai/ChessAI.java#L154) still adjudicates terminal positions first. Ply 8 ends optional tactics. A live check always searches legal evasions including quiet moves, with the existing alpha-beta window and cutoffs. Each countercheck advances both counters, so mate distance uses the actual root ply. After the limit the first unchecked position ends the line. Move ordering, evaluation weights, state handling and public interfaces are unchanged.
+
+Automatic fivefold repetition and the 150-halfmove rule still terminate play. Only captures and pawn moves reset the clock. Captures reduce piece count and each pawn has finitely many advances before promotion or removal. This bounds legal sequences even with repeated counterchecks. No extra resource cutoff or incomplete result was needed in testing. This argument does not guarantee a particular JVM stack or time budget for adversarial positions.
+
+### Correctness evidence
+
+- [229 baseline tests](phase03q/before-maven.log) passed. Four of six [new tests](../../src/test/java/com/chessengine/ai/QuiescenceTest.java) [failed before the fix](phase03q/red.log). [Clean verify](phase03q/maven.log) passed all 235, including concurrent isolation, with zero skips. [All eight perft counts](phase03q/perft.csv) and [draw diagnostics](phase03q/draws.txt) matched.
+- The bounded test oracle exhausts legal replies via public game copies, shares the static evaluator at unchecked leaves and fails if its bound leaves a check unresolved. It covers forced capture, quiet blocks, seven successive rook counterchecks followed by an evasion (synthetic q8 through q16), counterchecking mate at different absolute plies, stalemate, threefold claims, fivefold and 75-move termination. Both search modes agree. [Public replay](phase03q/replay.txt) and [boundary scores](phase03q/witnesses.csv) confirm all 12 lines in both modes, including Kiwipete −431 → +475 after a1d1.
+- [Unpruned comparisons](phase03q/reference.csv) agreed on score and move for all 68 completions (29/24/9/6 at depths 1–4). Eight exceeded the original four-second process limit and deeper comparisons there were skipped. Countercheck timed out at depth 1, so its depth-3 score has no full unpruned confirmation.
+- [Case differences](phase03q/changes.csv) show one root score change, countercheck depth 3, −354 → −425 cp with c4c5, consistent with the isolated evasion probe. All 102 selected moves stayed legal and identical. Root keys and repeated results were stable. Only cases that previously stopped in check changed search statistics. Revised leaf values affect pruning and subsequent iterations, including six additional TT hits at countercheck depth 4 with unchanged −475 cp and d2d4.
+- [Instrumentation](phase03q/trace.py) and [checks](phase03q/Trace.java) ran separately from timings. [Per-case depth counts](phase03q/depths.csv) sum to the production quiescence counts. Before, 2,870 of 45,960 checked nonterminal visits stopped at q8 across 25 cases. After, all 45,594 such visits searched a reply and zero invoked static evaluation. Maximum corpus qply rose from 8 to 11 (absolute ply 12 → 15, deepest in Kiwipete depth 4). Of 542,920 visits, 3,799 reached q9, 100 q10 and 10 q11. [Report](phase03q/report.txt) includes every depth.
+
+### Corrected baseline for future comparisons
+
+The [frozen corpus](phase03a/corpus.tsv) and runner are unchanged. Three sequential independent Temurin 25 JVMs on the M4 used three depth-2 preheat passes, five warmups and 20 measured searches per case. [Run 1](phase03q/baseline-1.csv), [run 2](phase03q/baseline-2.csv) and [run 3](phase03q/baseline-3.csv) contain 6,120 measurements. Compare the [archived Phase 03A results](phase03a/summary.csv) with the [fresh corrected baseline](phase03q/summary.csv). Each cell shows before → after. Latency and bytes are medians across cases of median JVM estimates using nearest ranks within each JVM. Nodes include all iterations for one pass. Depth 5 uses the six smaller fixtures.
+
+| Depth | Cases | p50 ms | p95 ms | Bytes/search | Nodes | Quiescence nodes |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 | 32 | 0.485 → 0.486 | 0.499 → 0.500 | 1,105,612 → 1,105,612 | 20,069 → 20,249 | 19,331 → 19,511 |
+| 3 | 32 | 2.559 → 2.513 | 2.743 → 2.705 | 5,533,200 → 5,533,104 | 97,242 → 93,807 | 93,477 → 90,042 |
+| 4 | 32 | 14.407 → 14.154 | 14.736 → 15.198 | 28,980,732 → 28,980,732 | 456,513 → 452,869 | 425,607 → 421,979 |
+| 5 | 6 | 2.565 → 2.505 | 2.784 → 2.671 | 6,649,628 → 6,649,628 | 14,745 → 14,745 | 11,388 → 11,388 |
+
+**Cost of correctness.** Nodes increased in 20 cases, fell in four and stayed equal in 78. Kiwipete had the largest absolute increase (+2,193 nodes at depth 4) and relative increase (+5.55% nodes and +5.45% bytes at depth 3). French depth 2 had the largest observed p95 increase (+9.33%). Total nodes fell from 588,569 to 581,670, driven by countercheck depths 3 and 4 (−12,575 combined). Excluding those two cases adds 5,676 nodes overall. [Comparison script](phase03q/compare.py) reports ratios as corrected / archived. These separate timing runs support a new baseline only. No speedup or playing-strength claim. Stopped before heuristics.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -333,6 +362,7 @@ No new board state or recursive changes. Stop after 02D. Revert only the local 0
 | 002C | Scratch candidate board | Board, Game, LegalMoveGenerator, tests, ledger and phase02c/ | Fresh af6c15b runs | Paired table above | 225 passed, exact parity | Keep, stop for approval |
 | 002D | Direct attack matching | AttackDetector, tests, ledger and phase02d/ | Fresh 4c92d0c runs | Paired table above | 229 passed, exact parity | Keep, stop for approval |
 | 003A | Frozen benchmark and correctness audit | phase03a/ and ledger | 44e67c5 | No candidate | Pre-existing checked-leaf issue | Stop before heuristic |
+| 003Q | Resolve checked quiescence | ChessAI, QuiescenceTest, ledger and phase03q/ | 97689d6 | Corrected baseline | 235 tests, eight perft checks, 12 witnesses | Keep, stop for approval |
 
 ## Regression gate
 

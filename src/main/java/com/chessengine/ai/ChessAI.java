@@ -159,19 +159,22 @@ public final class ChessAI {
         GameStatus status = position.status();
         if (status != GameStatus.IN_PROGRESS) return terminalScore(status, ply);
 
-        Board board = position.getBoard();
-        int whiteScore = evaluator.evaluate(board);
-        int standPat = board.isWhiteToMove() ? whiteScore : -whiteScore;
-        if (qPly >= MAX_QUIESCENCE_PLY) return standPat;
-
         boolean inCheck = position.isInCheck();
-        int best = inCheck ? -INFINITY : standPat;
-        if (!inCheck && enhanced) {
-            if (best >= beta) {
-                stats.cutoffs++;
-                return best;
+        Board board = position.getBoard();
+        int best = -INFINITY;
+        // The limit ends optional tactics. Counterchecks require another evasion
+        // until a quiet leaf or terminal status (including automatic draws).
+        if (!inCheck) {
+            int whiteScore = evaluator.evaluate(board);
+            best = board.isWhiteToMove() ? whiteScore : -whiteScore;
+            if (qPly >= MAX_QUIESCENCE_PLY) return best;
+            if (enhanced) {
+                if (best >= beta) {
+                    stats.cutoffs++;
+                    return best;
+                }
+                alpha = Math.max(alpha, best);
             }
-            alpha = Math.max(alpha, best);
         }
 
         if (!sharedMoves) position = position.regenerateMoves();
