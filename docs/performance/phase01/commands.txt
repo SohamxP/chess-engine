@@ -1,0 +1,18 @@
+# From repository root, use a fresh output directory to preserve the baseline.
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+d=docs/performance/phase01
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+for p in start kiwipete endgame; do java -cp "$cpclasses" com.chessengine.benchmark.PerftMain "$p" 3; done | tee "$d/perft.txt"
+java -cp "$cpclasses" com.chessengine.benchmark.EngineBenchmark --depth=2 --warmup=3 --runs=15 > "$d/depth2.csv"
+java -cp "$cpclasses" com.chessengine.benchmark.EngineBenchmark --depth=3 --warmup=5 --runs=15 > "$d/depth3.csv"
+javac -cp "$cpclasses" -d target "$d/Profile.java" "$d/Summary.java"
+java -cp "${cpclasses}:target" Profile target/phase01.jfr 100 > "$d/results.csv"
+cp target/phase01.jfr "$d/profile.jfr"
+java -cp target Summary "$d/profile.jfr" > "$d/summary.csv"
