@@ -64,11 +64,52 @@ The summary lists overlapping inclusive stacks and separate first-match buckets.
 - Defer make/unmake, validation changes and hashing. Retain history-sensitive identity, draw handling and legal en passant normalization.
 - Phase 01 ends here. No production changes, before/after comparison or speedup claim. Phase 02 requires approval.
 
+## Phase 02A · Direct Board.copy · 2026-12-14
+
+**Decision** — Keep the direct copy. The private copy constructor allocates one outer array and clones each row once, then copies the side, four castling flags, both en passant coordinates and both clocks. It removes the intermediate matrix, row strings and reconstruction through fromPosition. Each board owns its rows. No new shared state, APIs, synchronization, rule, history, validation or search changes. As before, copying does not synchronize concurrent writes to the same mutable board.
+
+**Provenance** — Phase 01 measured `a82a26e` and was archived in `3c699d721945104b348c927490aaec9cdbcf0fe4`. The after CSVs identify that parent plus the tested Board.java Git blob `f1a173a4869669b89ad3626342d610cb32c0d5bd`, the only production delta. [Environment](phase02a/environment.txt) matched Phase 01 except HEAD. [Commands and parity checks](phase02a/commands.txt) used unchanged EngineBenchmark, fixtures, JVM settings and sequence. Warmups were 3 at depth 2 and 5 at depth 3, then 15 samples per row. Full raw results for all strategies are in [depth 2](phase02a/depth2.csv) and [depth 3](phase02a/depth3.csv).
+
+### Java opponent before → after
+
+Each percentage is relative to its Phase 01 row. Approximate nodes/s divides median nodes by the reported median seconds. One local run per depth and version, background activity uncontrolled. With 15 samples p95 is the slowest observation, so tail estimates are especially noisy. These are fixed-workload measurements.
+
+| Position, depth | p50 ms | p95 ms | Median bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | 1.515 → 0.924 (-39.0%) | 2.185 → 1.328 (-39.2%) | 3,849,152 → 1,513,984 (-60.7%) | 56,766 → 93,074 |
+| tactical, 2 | 2.645 → 0.848 (-67.9%) | 3.072 → 1.910 (-37.8%) | 9,165,720 → 3,111,792 (-66.0%) | 60,491 → 188,679 |
+| endgame, 2 | 0.141 → 0.059 (-58.2%) | 0.164 → 0.082 (-50.0%) | 470,888 → 198,672 (-57.8%) | 163,121 → 389,831 |
+| start, 3 | 9.068 → 3.078 (-66.1%) | 9.403 → 3.391 (-63.9%) | 33,016,080 → 12,536,504 (-62.0%) | 73,445 → 216,374 |
+| tactical, 3 | 17.750 → 5.719 (-67.8%) | 18.959 → 6.191 (-67.3%) | 61,094,912 → 20,529,056 (-66.4%) | 54,085 → 167,862 |
+| endgame, 3 | 0.496 → 0.184 (-62.9%) | 0.524 → 0.192 (-63.4%) | 1,763,944 → 740,200 (-58.0%) | 173,387 → 467,391 |
+
+### Correctness
+
+- [Clean verify](phase02a/maven.log) passed 217 tests, zero failures, errors or skips. New tests cover all squares and metadata, independent en passant and castling branches, defensive snapshots and concurrent service searches with independent undo. Invalid-depth searches now also check unchanged input identity. Existing draw, promotion, special-move and parity tests passed.
+- [Depth-3 CLI](phase02a/perft.txt) reproduced start 8,902, Kiwipete 97,862 and rook/pawn 2,812. SpecialMovesTest also passed depth-3 counts 9,467, 62,379 and 89,890, plus depth-4 start and Kiwipete.
+- All 18 emitted rows across three strategies matched Phase 01 on position, depth, runs, best move, score and median nodes, cutoffs, TT hits and quiescence nodes. The six production results are in the baseline table above. The harness reports aggregate counters. The separate [15 diagnostic results](phase02a/results.csv) were byte-identical to Phase 01 and repeated exactly over all 100 passes.
+
+### JFR before → after
+
+Unchanged Phase 01 diagnostics, one warmup pass and 100 recorded passes across depths 1–3 including rights, repetition and service sessions. [Recording](phase02a/profile.jfr) and [summary](phase02a/summary.csv). Search execution samples totaled 1,411 → 1,615 and weighted allocation totaled 38.86 → 13.86 GB. G1 collections fell from 171 to 63, summed pauses from 64.19 to 28.75 ms and longest pause from 1.028 to 0.953 ms during these recordings.
+
+| Search path | Execution samples before → after | Weighted allocation before → after |
+|---|---:|---:|
+| Board.copy | 498 (35.3%) → 2 (0.1%) | 35.19 GB (90.6%) → 7.94 GB (57.3%) |
+| Simulated move call site or callee | 304 (21.5%) → 506 (31.3%) | No allocation samples in either run |
+| Attack detection | 302 (21.4%) → 473 (29.3%) | No allocation samples in either run |
+| LegalMoveGenerator.generateLegalMoves, inclusive | 1,076 (76.3%) → 1,086 (67.2%) | 34.33 GB → 9.50 GB |
+
+**Remaining bottleneck** — Legal move generation dominates sampled execution. Candidate simulation and king safety together accounted for 979 of 1,615 search samples. The inclusive generator overlaps these groups. Sampling near the copy and simulation boundary can shift attribution, especially after JIT inlining. The two copy samples do not establish negligible CPU cost. Shares are relative to different recordings and cannot establish a slowdown in simulation or attack detection. Board.copy remains the largest allocation source, with 7.25 GB of its 7.94 GB sampled weight under legal generation.
+
+**Boundary and rollback** — Phase 02A ends here. No further optimizations or browser work. If a regression appears, revert the single Phase 02A commit and rerun the Phase 01 commands in a fresh output directory. The separate baseline commit stays intact.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
 |---|---|---|---|---|---|---|
-| 001 | Baseline and diagnosis | This ledger and phase01/ | Tables and CSVs above | N/A | Passed | Await approval |
+| 001 | Baseline and diagnosis | This ledger and phase01/ | Tables and CSVs above | N/A | Passed | Archived |
+| 002A | Direct board copy | Board.java, tests, ledger and phase02a/ | Phase 01 table | Paired table above | 217 passed, exact parity | Keep, stop for approval |
 
 ## Regression gate
 
@@ -77,8 +118,8 @@ The summary lists overlapping inclusive stacks and separate first-match buckets.
 - [x] Benchmark parity and root immutability
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
-- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phase 01.
-- [ ] Same-machine before/after runs await an approved change.
+- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01 and 02A.
+- [x] Same-machine before/after runs for Phase 02A.
 
 ## No invented claims
 

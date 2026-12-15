@@ -132,19 +132,21 @@ public class Board {
     }
 
     public Board copy() {
-        char[][] chars = new char[8][8];
-        for (int r = 0; r < 8; r++) System.arraycopy(squares[r], 0, chars[r], 0, 8);
-        Board result = fromPosition(chars);
-        result.whiteToMove = whiteToMove;
-        result.whiteKingSide = whiteKingSide;
-        result.whiteQueenSide = whiteQueenSide;
-        result.blackKingSide = blackKingSide;
-        result.blackQueenSide = blackQueenSide;
-        result.enPassantRow = enPassantRow;
-        result.enPassantCol = enPassantCol;
-        result.halfmoveClock = halfmoveClock;
-        result.fullmoveNumber = fullmoveNumber;
-        return result;
+        return new Board(this);
+    }
+
+    private Board(Board source) {
+        squares = new char[8][];
+        for (int r = 0; r < 8; r++) squares[r] = source.squares[r].clone();
+        whiteToMove = source.whiteToMove;
+        whiteKingSide = source.whiteKingSide;
+        whiteQueenSide = source.whiteQueenSide;
+        blackKingSide = source.blackKingSide;
+        blackQueenSide = source.blackQueenSide;
+        enPassantRow = source.enPassantRow;
+        enPassantCol = source.enPassantCol;
+        halfmoveClock = source.halfmoveClock;
+        fullmoveNumber = source.fullmoveNumber;
     }
 
     public String toFen() {

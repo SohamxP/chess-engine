@@ -1,0 +1,26 @@
+# From repository root, use a fresh output directory to preserve the baseline.
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+d=docs/performance/phase02a
+base=docs/performance/phase01
+export GITHUB_SHA="${GITHUB_SHA}+Board-$(git hash-object src/main/java/com/chessengine/board/Board.java)"
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+for p in start kiwipete endgame; do java -cp "$cpclasses" com.chessengine.benchmark.PerftMain "$p" 3; done | tee "$d/perft.txt"
+java -cp "$cpclasses" com.chessengine.benchmark.EngineBenchmark --depth=2 --warmup=3 --runs=15 > "$d/depth2.csv"
+java -cp "$cpclasses" com.chessengine.benchmark.EngineBenchmark --depth=3 --warmup=5 --runs=15 > "$d/depth3.csv"
+javac -cp "$cpclasses" -d target "$base/Profile.java" "$base/Summary.java"
+java -cp "${cpclasses}:target" Profile target/phase02a.jfr 100 > "$d/results.csv"
+cp target/phase02a.jfr "$d/profile.jfr"
+java -cp target Summary "$d/profile.jfr" > "$d/summary.csv"
+# Compare identifiers, run counts, all search counters, score and move.
+for depth in 2 3; do
+    diff <(grep -v '^#' "$base/depth$depth.csv" | cut -d, -f1-4,8-) \
+         <(grep -v '^#' "$d/depth$depth.csv" | cut -d, -f1-4,8-) || exit 1
+done
+diff "$base/results.csv" "$d/results.csv"
