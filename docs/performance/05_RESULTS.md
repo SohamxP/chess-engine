@@ -159,6 +159,71 @@ Legal generation still accounted for 904/1,411 samples (64.1% inclusive). Simula
 
 Stop at 02B. No changes to attack detection, search heuristics, hashing, board representation or undo. Rollback is a revert of the single 02B commit, preserving 02A.
 
+## Phase 02C · Reversible candidate simulation · 2026-12-14
+
+**Keep the change.** All six production cases had lower p50 and allocation in every candidate JVM than in any corresponding baseline JVM. Opening p50 and p95 both improved at both depths. The benefit supports the extra restoration code, with no change to recursive search.
+
+### Scope and invariants
+
+- Game.getAllLegalMoves delegates one row-major scan to LegalMoveGenerator. The scan appends directly to one result list and returns an immutable copy. Per-piece queries use their own scan. Both preserve candidate order, castling transit checks and the generated Move objects used for node authorization.
+- Board.candidateTest captures one independent scratch copy per scan. It runs the existing Board.makeMove and a read-only king-safety check. The finally block restores one or two complete ranks from the unchanged source and copies all flags, en passant coordinates and clocks. This includes promotions, captures, the en passant victim and the castling rook. No per-move undo object or shared scratch state.
+- The predicate is single-scan and requires a fixed source. New rules that write outside the two ranks or add board metadata must update restoration and tests. Full-side generation also avoids intermediate per-piece legal lists. Measurements cover the combined scan change and cannot isolate the contribution of each allocation source.
+- Game.SearchNode snapshots, move authorization, public validation, defensive board access, history recording, adjudication, attack detection and ChessAI are unchanged.
+
+### Verification and reproducibility
+
+- [Baseline](phase02c/baseline.log) at `af6c15b2b39a03cf7e5b1bebdef85c086544b8e2` passed 220 tests. [Candidate](phase02c/maven.log) passed 225 with no failures, errors or skips. Candidate CSV headers include the three tested production Git blob IDs.
+- [Round trips](../../src/test/java/com/chessengine/board/CandidateSimulationTest.java) checked intermediate FEN against fresh copies and exact restoration across siblings, accepted, rejected and throwing checks, both castles, en passant, promotions, rook captures, rights and clocks. [Differential tests](../../src/test/java/com/chessengine/rules/LegalMoveDifferentialTest.java) compared per-piece and full ordered move lists against the 02B algorithm at 1,000 reachable positions (seed 0x02C2026, restart every 100 plies or on termination). Four workers shared an AI and two roots, comparing scans and results with serial runs. Existing session isolation and stale-move tests also passed.
+- Both the existing suite and [direct search perft](phase02c/perft.csv) matched depth 3 counts 8,902 / 97,862 / 2,812 / 9,467 / 62,379 / 89,890 and depth 4 counts 197,281 / 4,085,603.
+- [Parity check](phase02c/compare.py) verified all 108 new benchmark rows against Phase 01 and the archived 02B runs. Moves, scores, nodes, cutoffs, TT hits and quiescence counters matched. [All 15 diagnostic results](phase02c/results.csv) repeated exactly across 100 passes and matched all three previous phases byte for byte.
+- Same [environment](phase02c/environment.txt), [commands](phase02c/commands.txt), [runner](phase02b/benchmark.sh) and fixtures. The [raw files](phase02c/) use b1–b3 for clean 02B classes and c1–c3 for 02C. Order was B1, C1, C2, B2, B3, C3, sequentially, fresh JVM per depth, 3/5 warmups at depth 2/3 and 15 measurements per strategy and position. Timing excludes JFR.
+
+### Incremental results from 02B to 02C
+
+Production alpha-beta search. Figures are medians of three independent JVM summaries per build. Nodes/s uses the reported median node count and rounded p50. [Comparison CSV](phase02c/comparison.csv) includes min, median and max for every metric.
+
+| Position, depth | p50 ms | p95 ms | Median bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | 0.867 → 0.537 (-38.1%) | 1.297 → 0.975 (-24.8%) | 1,430,232 → 600,784 (-58.0%) | 99,193 → 160,149 (+61.5%) |
+| tactical, 2 | 0.818 → 0.537 (-34.4%) | 1.003 → 0.774 (-22.8%) | 2,285,576 → 859,600 (-62.4%) | 195,599 → 297,952 (+52.3%) |
+| endgame, 2 | 0.055 → 0.046 (-16.4%) | 0.072 → 0.061 (-15.3%) | 170,544 → 97,960 (-42.6%) | 418,182 → 500,000 (+19.6%) |
+| start, 3 | 3.038 → 1.941 (-36.1%) | 3.356 → 2.376 (-29.2%) | 11,828,128 → 4,534,152 (-61.7%) | 219,223 → 343,122 (+56.5%) |
+| tactical, 3 | 4.581 → 2.814 (-38.6%) | 5.341 → 3.144 (-41.1%) | 15,048,704 → 5,386,712 (-64.2%) | 209,561 → 341,151 (+62.8%) |
+| endgame, 3 | 0.180 → 0.121 (-32.8%) | 0.213 → 0.156 (-26.8%) | 608,976 → 353,104 (-42.0%) | 477,778 → 710,744 (+48.8%) |
+
+**Opening check.** Depth 2 p50 ranged from 0.866–1.460 to 0.410–0.818 ms and p95 from 1.288–1.993 to 0.813–1.130 ms. Depth 3 p50 ranged from 2.972–3.218 to 1.891–2.048 ms and p95 from 3.298–4.721 to 2.155–2.561 ms. No opening regression was observed. These are small local samples with uncontrolled background activity. Each run's p95 is the maximum of 15. One candidate depth-3 endgame run reached 0.384 ms p95, above the baseline range of 0.176–0.223 ms, despite a lower median p95.
+
+### Cumulative results from Phase 01 to 02C
+
+Each change uses the original single-run Phase 01 value as its denominator and the 02C median as its endpoint.
+
+| Position, depth | p50 | p95 | Bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | -64.6% | -55.4% | -84.4% | +182.1% |
+| tactical, 2 | -79.7% | -74.8% | -90.6% | +392.6% |
+| endgame, 2 | -67.4% | -62.8% | -79.2% | +206.5% |
+| start, 3 | -78.6% | -74.7% | -86.3% | +367.2% |
+| tactical, 3 | -84.1% | -83.4% | -91.2% | +530.8% |
+| endgame, 3 | -75.6% | -70.2% | -80.0% | +309.9% |
+
+### JFR and decision boundary
+
+Same diagnostic workload including service sessions, one warmup and 100 recorded passes. [02B summary](phase02b/summary.csv), [02C recording](phase02c/profile.jfr) and [02C summary](phase02c/summary.csv). Compare the stable Game.getAllLegalMoves stack across versions. The old helper's line-27 simulation classification refers to the old code and is excluded from interpretation.
+
+| Search measurement | 02B | 02C |
+|---|---:|---:|
+| Execution samples | 1,411 | 1,030 |
+| Full legal list, inclusive | 1,004 (71.2%) | 631 (61.3%) |
+| Attack detection | 413 (29.3%) | 371 (36.0%) |
+| Weighted search allocation | 12.56 GB | 4.48 GB |
+| Board.copy weight | 6.54 GB (52.1%) | 0.74 GB (16.5%) |
+| Board.copy within full legal lists | 6.44 GB | 0.32 GB |
+| JVM collections / summed pauses | 57 / 26.49 ms | 29 / 16.28 ms |
+
+Attack detection is the largest separate execution group. Pseudo-legal move generation has the largest separate sampled allocation weight (2.23 GB, 49.8%). Inclusive categories overlap. Changing sample shares do not establish absolute method timings. Thread allocation counters in the paired table are the per-search measurements.
+
+Stop after 02C. Revert only the 02C commit if a regression appears. No recursive make/unmake or other performance work was undertaken.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -166,6 +231,7 @@ Stop at 02B. No changes to attack detection, search heuristics, hashing, board r
 | 001 | Baseline and diagnosis | This ledger and phase01/ | Tables and CSVs above | N/A | Passed | Archived |
 | 002A | Direct board copy | Board.java, tests, ledger and phase02a/ | Phase 01 table | Paired table above | 217 passed, exact parity | Keep, stop for approval |
 | 002B | Reuse generated moves | Game, ChessAI, SearchNodeTest, ledger and phase02b/ | Fresh 403f854 runs | Paired table above | 220 passed, exact parity | Keep, stop for approval |
+| 002C | Scratch candidate board | Board, Game, LegalMoveGenerator, tests, ledger and phase02c/ | Fresh af6c15b runs | Paired table above | 225 passed, exact parity | Keep, stop for approval |
 
 ## Regression gate
 
@@ -174,8 +240,8 @@ Stop at 02B. No changes to attack detection, search heuristics, hashing, board r
 - [x] Benchmark parity and root immutability
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
-- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A and 02B.
-- [x] Same-machine before/after runs for Phases 02A and 02B.
+- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A, 02B and 02C.
+- [x] Same-machine before/after runs for Phases 02A, 02B and 02C.
 
 ## No invented claims
 

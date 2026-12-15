@@ -1,0 +1,20 @@
+# PlySense Java search baseline
+# generated_utc=2026-12-15T01:08:12.530541Z
+# java_version=25.0.1
+# java_vm=OpenJDK 64-Bit Server VM
+# os=Mac OS X/aarch64
+# processors=10
+# max_heap_bytes=4294967296
+# git_sha=af6c15b2b39a03cf7e5b1bebdef85c086544b8e2+Board-d0865fe3170cfa63bdc00d779f8f22e4cf4c0fdb+Game-c3dc5a9871767f44cf57d927f99fd0690c7a386b+LegalMoveGenerator-809fd85809c4b6480ac8e0eececbc71a394274aa
+# depth=2 warmup=3 runs=15
+# Caveat: run after build, while idle; latency and allocation vary by machine and JIT.
+position,strategy,depth,runs,median_ms,p95_ms,median_allocated_bytes,median_nodes,median_cutoffs,median_tt_hits,median_quiescence_nodes,score_cp,best_uci
+start,without-pruning,2,15,5.441,6.210,3342896,477,0,0,457,0,d2d4
+start,alpha-beta-tt-repeated,2,15,0.985,1.271,760184,86,59,0,66,0,d2d4
+start,alpha-beta-tt,2,15,0.818,1.130,610048,86,59,0,66,0,d2d4
+tactical,without-pruning,2,15,18.941,25.329,23009056,4152,0,0,4133,-503,d1g4
+tactical,alpha-beta-tt-repeated,2,15,0.835,1.077,1024184,160,105,0,141,-503,d1g4
+tactical,alpha-beta-tt,2,15,0.617,1.211,848304,160,105,0,141,-503,d1g4
+endgame,without-pruning,2,15,0.079,0.096,172672,42,0,0,36,0,e2e4
+endgame,alpha-beta-tt-repeated,2,15,0.054,0.089,108480,23,15,0,17,0,e2e4
+endgame,alpha-beta-tt,2,15,0.043,0.048,95320,23,15,0,17,0,e2e4

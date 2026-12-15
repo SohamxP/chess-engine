@@ -1,5 +1,7 @@
 package com.chessengine.board;
 
+import java.util.function.Predicate;
+
 public class Board {
     private final char[][] squares;
     private boolean whiteToMove;
@@ -138,6 +140,10 @@ public class Board {
     private Board(Board source) {
         squares = new char[8][];
         for (int r = 0; r < 8; r++) squares[r] = source.squares[r].clone();
+        copyState(source);
+    }
+
+    private void copyState(Board source) {
         whiteToMove = source.whiteToMove;
         whiteKingSide = source.whiteKingSide;
         whiteQueenSide = source.whiteQueenSide;
@@ -147,6 +153,27 @@ public class Board {
         enPassantCol = source.enPassantCol;
         halfmoveClock = source.halfmoveClock;
         fullmoveNumber = source.fullmoveNumber;
+    }
+
+    /**
+     * One scan of a fixed source position. The predicate may inspect the temporary
+     * board only during the call. Keep each simulation local to its caller.
+     */
+    public Predicate<Move> candidateTest(Predicate<Board> check) {
+        Board scratch = copy();
+        return move -> {
+            int from = move.getFromRow();
+            int to = move.getToRow();
+            try {
+                scratch.makeMove(move);
+                return check.test(scratch);
+            } finally {
+                // Even the castling rook and en passant victim are on these ranks.
+                System.arraycopy(squares[from], 0, scratch.squares[from], 0, 8);
+                if (to != from) System.arraycopy(squares[to], 0, scratch.squares[to], 0, 8);
+                scratch.copyState(this);
+            }
+        };
     }
 
     public String toFen() {

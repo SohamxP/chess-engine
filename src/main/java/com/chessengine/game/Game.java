@@ -6,7 +6,6 @@ import com.chessengine.board.Move;
 import com.chessengine.rules.AttackDetector;
 import com.chessengine.rules.LegalMoveGenerator;
 import com.chessengine.rules.MoveGenerator;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -139,13 +138,7 @@ public class Game {
 
     /** Lists all legal moves for the side to move. Useful for AI search. */
     public List<Move> getAllLegalMoves() {
-        List<Move> result = new ArrayList<>();
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                result.addAll(getLegalMoves(row, col));
-            }
-        }
-        return List.copyOf(result);
+        return legalMoveGenerator.generateAllLegalMoves(board);
     }
 
     /**
