@@ -61,6 +61,11 @@ public final class ChessAI {
 
         SearchStats stats = new SearchStats();
         Map<String, Transposition> table = new HashMap<>();
+        // Reuse quiet refutations across iterations of this search only.
+        Killers[] killers = enhanced ? new Killers[depth] : null;
+        if (enhanced) {
+            for (int ply = 1; ply < depth; ply++) killers[ply] = new Killers();
+        }
         if (!sharedMoves) root = root.regenerateMoves();
         List<Move> rootMoves = orderedMoves(root, null);
         Move chosen = null;
@@ -74,7 +79,7 @@ public final class ChessAI {
             for (Move move : rootMoves) {
                 SearchNode child = root.child(move);
                 int score = -negamax(child, iteration - 1, -INFINITY,
-                        enhanced ? -alpha : INFINITY, 1, stats, table, enhanced, sharedMoves);
+                        enhanced ? -alpha : INFINITY, 1, stats, table, killers, enhanced, sharedMoves);
                 if (score > bestScore) {
                     bestScore = score;
                     bestMove = move;
@@ -89,7 +94,7 @@ public final class ChessAI {
     }
 
     private int negamax(SearchNode position, int remaining, int alpha, int beta, int ply,
-                        SearchStats stats, Map<String, Transposition> table,
+                        SearchStats stats, Map<String, Transposition> table, Killers[] killers,
                         boolean enhanced, boolean sharedMoves) {
         if (remaining == 0) {
             return quiescence(position, alpha, beta, ply, 0, stats, enhanced, sharedMoves);
@@ -123,11 +128,13 @@ public final class ChessAI {
         int best = -INFINITY;
         Move bestMove = null;
         if (!sharedMoves) position = position.regenerateMoves();
-        for (Move move : orderedMoves(position, preferred)) {
+        Board board = position.getBoard();
+        Killers pair = enhanced ? killers[ply] : null;
+        for (Move move : orderedMoves(position, board, preferred, pair)) {
             int score = -negamax(position.child(move), remaining - 1,
                     enhanced ? -beta : -INFINITY,
                     enhanced ? -alpha : INFINITY,
-                    ply + 1, stats, table, enhanced, sharedMoves);
+                    ply + 1, stats, table, killers, enhanced, sharedMoves);
             if (score > best) {
                 best = score;
                 bestMove = move;
@@ -136,6 +143,7 @@ public final class ChessAI {
                 alpha = Math.max(alpha, score);
                 if (alpha >= beta) {
                     stats.cutoffs++;
+                    pair.record(board, move);
                     break;
                 }
             }
@@ -209,14 +217,18 @@ public final class ChessAI {
     }
 
     private List<Move> orderedMoves(SearchNode position, Move preferred) {
-        Board board = position.getBoard();
+        return orderedMoves(position, position.getBoard(), preferred, null);
+    }
+
+    static List<Move> orderedMoves(SearchNode position, Board board, Move preferred, Killers pair) {
+        // Sort the node's own objects. A matching hint never authorizes a child.
         List<Move> moves = new ArrayList<>(position.legalMoves());
         moves.sort(Comparator.comparingInt((Move move) ->
-                (move.equals(preferred) ? 1_000_000 : 0) + priority(board, move)).reversed());
+                (move.equals(preferred) ? 1_000_000 : 0) + priority(board, move, pair)).reversed());
         return moves;
     }
 
-    private static int priority(Board board, Move move) {
+    private static int priority(Board board, Move move, Killers pair) {
         char mover = board.getPiece(move.getFromRow(), move.getFromCol());
         char target = board.getPiece(move.getToRow(), move.getToCol());
         int score = 0;
@@ -226,8 +238,25 @@ public final class ChessAI {
         } else if (Character.toLowerCase(mover) == 'p'
                 && move.getFromCol() != move.getToCol()) score += 10_000;
         if (move.getPromotion() != '\0') score += 7_000 + PositionEvaluator.pieceValue(move.getPromotion());
+        // Quiet center scores span 0..6. Both bonuses stay below every tactic.
+        if (score == 0 && pair != null) score = pair.bonus(move);
         return score + 6 - Math.min(Math.abs(move.getToCol() - 3), Math.abs(move.getToCol() - 4))
                 - Math.min(Math.abs(move.getToRow() - 3), Math.abs(move.getToRow() - 4));
+    }
+
+    static final class Killers {
+        private Move first;
+        private Move second;
+
+        void record(Board board, Move move) {
+            if (isTactical(board, move) || move.equals(first)) return;
+            second = first;
+            first = move;
+        }
+
+        int bonus(Move move) {
+            return move.equals(first) ? 20 : move.equals(second) ? 10 : 0;
+        }
     }
 
     private enum Bound { EXACT, LOWER, UPPER }

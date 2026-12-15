@@ -1,0 +1,13 @@
+id,depth,forced_move,expected,pruned,plain
+sicilian,4,e1d1,123,123,123
+queens-gambit,4,e8d7,1008,1008,1008
+italian,4,e1d1,88,88,88
+french,3,e8d8,110,110,110
+french,4,c3d4,-284,-284,-284
+english,4,e8f8,863,863,863
+kiwipete,2,a1d1,475,475,475
+kiwipete,3,a1d1,475,475,475
+kiwipete,4,a1d1,475,475,475
+countercheck,2,a4d1,-814,-814,-814
+countercheck,3,a4d1,-814,-814,-814
+countercheck,4,a4d1,-814,-814,-814

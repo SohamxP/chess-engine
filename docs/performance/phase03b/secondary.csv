@@ -1,0 +1,13 @@
+depth,version,position,median_ms,p95_ms,median_allocated_bytes,median_nodes
+2,base,start,0.498,0.909,600784.0,86.0
+2,base,tactical,0.509,0.776,859768.0,160.0
+2,base,endgame,0.043,0.063,98696.0,23.0
+2,cand,start,0.73,1.17,615088.0,88.0
+2,cand,tactical,0.656,1.143,850112.0,160.0
+2,cand,endgame,0.042,0.058,95560.0,23.0
+3,base,start,1.917,2.108,4532176.0,666.0
+3,base,tactical,2.731,3.001,5408600.0,960.0
+3,base,endgame,0.125,0.142,358376.0,86.0
+3,cand,start,1.925,2.114,4459632.0,655.0
+3,cand,tactical,2.74,2.985,5339896.0,952.0
+3,cand,endgame,0.118,0.146,353184.0,86.0

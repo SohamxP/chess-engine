@@ -352,6 +352,53 @@ The [frozen corpus](phase03a/corpus.tsv) and runner are unchanged. Three sequent
 
 **Cost of correctness.** Nodes increased in 20 cases, fell in four and stayed equal in 78. Kiwipete had the largest absolute increase (+2,193 nodes at depth 4) and relative increase (+5.55% nodes and +5.45% bytes at depth 3). French depth 2 had the largest observed p95 increase (+9.33%). Total nodes fell from 588,569 to 581,670, driven by countercheck depths 3 and 4 (−12,575 combined). Excluding those two cases adds 5,676 nodes overall. [Comparison script](phase03q/compare.py) reports ratios as corrected / archived. These separate timing runs support a new baseline only. No speedup or playing-strength claim. Stopped before heuristics.
 
+## Phase 03B · Killer moves · 2026-12-15
+
+### Scope and method
+
+The candidate adds two quiet cutoff moves at each internal search ply. One search owns the pairs across all its iterations. A new distinct cutoff moves to the front and the previous first choice becomes second. Captures, en passant and promotions cannot enter the pairs. A TT match remains first, followed by tactics, the two quiet hints by recency, and the other quiet moves. The existing stable sort and center score break ties. Only generated move objects reach child creation. Root order, strict root tie handling, quiescence rules, evaluation, game state and APIs are unchanged.
+
+- [Environment](phase03b/environment.txt) and [commands](phase03b/commands.txt) identify corrected baseline `511ba02` and candidate ChessAI blob `2eefaa8c91c670bf9126e5c864af607e6bdc8b9d`. The M4 used Temurin 25.0.1+8 with default G1 and 4 GiB maximum heap. Baseline classes were saved before rebuilding the candidate.
+- The unchanged [32-position corpus](phase03a/corpus.tsv) passed its SHA-256 check. The [runner](phase03a/Corpus.java) used three depth-2 preheat passes, five warmups and 20 timed searches per case. Six independent sequential JVMs ran in paired order [B1](phase03b/base-1.csv), [C1](phase03b/cand-1.csv), [C2](phase03b/cand-2.csv), [B2](phase03b/base-2.csv), [B3](phase03b/base-3.csv), [C3](phase03b/cand-3.csv). Each build contributed 6,120 measurements. B denotes baseline and C denotes candidate. Diagnostics were excluded from timing.
+- [Baseline](phase03b/base-summary.csv) and [candidate](phase03b/cand-summary.csv) use the [same summarizer](phase03a/summarize.py). Nearest-rank p50/p95 and allocated bytes per search are summarized by the median of three JVM estimates with per-case ranges. [Analysis](phase03b/compare.py) weights cases equally for the geometric mean of baseline/candidate p50 and the median percentage change. Positive reductions mean lower candidate values. Work and allocation totals sum one representative search per case including all iterative passes. The selected depth-5 subset is smaller and cheaper.
+
+### Correctness and ordering evidence
+
+- [Baseline Maven](phase03b/baseline.log) passed 235 tests. [Candidate clean verify](phase03b/maven.log) passed 239 with zero skips. [Four new tests](../../src/test/java/com/chessengine/ai/KillerMoveTest.java) cover recency, duplicates, replacement, independent pairs, captures, en passant, promotion, stale objects, ordering and concurrent searches on one engine. All [eight perft counts](phase03b/perft.csv) matched.
+- The baseline exactly reproduced Phase 03-Q scores, moves and work counters. All 102 candidate scores and moves matched. No move changes required full-window investigation. Legal moves, root identity and deterministic results were checked throughout. [Unpruned comparisons](phase03b/reference.csv) matched on score and move for all 68 completions. The four-second cap expired at depth 1 for kiwipete, central-tension and countercheck and at depth 2 for queens-gambit, italian, french, promotion-net and castle-ep. Deeper unpruned checks there were skipped.
+- [Instrumented copies](phase03b/instrument.py) and [probe](phase03b/Probe.java) reproduced uninstrumented counters for both [baseline](phase03b/base-probe.csv) and [candidate](phase03b/cand-probe.csv). All 37,376 checked candidate quiescence visits at nonterminal positions searched a reply without static evaluation. Maximum qply remained 11 and all [12 witness scores](phase03b/cand-witnesses.csv) matched in both modes. TT hits went from 4,999 to 4,996. Neither build found any adequate-depth exact, lower or upper entry, so no score reuse was newly exercised. These runs do not establish TT bound correctness on other workloads.
+- Across one corpus pass, 47,244 legal quiet hints matched after excluding TT choices. Of those, 17,033 were reached and 12,062 caused cutoffs, out of 15,274 total quiet move cutoffs. These include moves that might also have cut off without the heuristic. Total cutoffs fell from 395,775 to 343,771 and quiescence visits from 542,920 to 453,358.
+
+### Performance
+
+[Aggregates](phase03b/aggregate.csv) show baseline → candidate medians across cases in milliseconds. The percentage column takes the median of individual case p50 reductions, which can differ from comparing the two column medians. Counts use strict p50 comparisons. Pair ranges show geometric mean speedups across the three independent pairs.
+
+| Depth | Faster / tied / slower | Geometric mean | Pair range | Median p50 reduction | p50 ms | p95 ms | Nodes | Allocation reduction |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 11 / 0 / 21 | 1.052× | 1.033–1.078× | −2.39% | 0.474 → 0.403 | 0.486 → 0.414 | 20,249 → 18,765 (−7.33%) | 7.19% |
+| 3 | 15 / 0 / 17 | 1.039× | 1.019–1.055× | −1.08% | 2.464 → 2.520 | 2.600 → 2.564 | 93,807 → 88,457 (−5.70%) | 5.86% |
+| 4 | 26 / 0 / 6 | 1.170× | 1.154–1.188× | 9.18% | 13.888 → 13.504 | 14.392 → 13.884 | 452,869 → 371,277 (−18.02%) | 17.87% |
+| 5 | 4 / 0 / 2 | 1.073× | 1.036–1.086× | 7.65% | 2.458 → 2.276 | 2.524 → 2.395 | 14,745 → 12,159 (−17.54%) | 17.08% |
+| All | 56 / 0 / 46 | 1.085× | 1.065–1.104× | 1.88% | 2.464 → 2.144 | 2.600 → 2.251 | 581,670 → 490,658 (−15.65%) | 15.56% |
+
+[Case changes](phase03b/changes.csv) and [variability](phase03b/report.txt) show 51 faster, 14 within ±2% and 37 slower using a descriptive noise band. Across the three pairs 50 were faster every time and 32 never faster. JVM p50 ranges separated in favor of the candidate for 48 cases and the baseline for 19. Median per-case p95 reduction was 2.49%. Total allocated bytes fell from 4,237,432,216 to 3,578,290,160. Summed case p50 fell by 309.4 ms, of which Italian depth 4 contributed 101.0 ms.
+
+The five worst p50 regressions occurred in every pair. Poisoned-rook depth 4 rose 8.87% (13.781 → 15.003 ms, 198 extra nodes), back-rank depth 2 rose 8.80%, rook-pawn depth 2 rose 7.84%, locked-wings depth 2 rose 7.78% and central-tension depth 4 rose 7.61%. All five searched more nodes. The worst p95 was English depth 2 (+24.43%, 1.035 → 1.288 ms) despite 14 fewer nodes. Timing varies with JIT and background load. No statistical significance is assumed.
+
+### Secondary comparison and decision
+
+The original [three-position benchmark](phase03b/secondary.csv) used the same paired order, separate JVMs per depth, 3/5 warmups and 15 samples at depths 2/3. Each p95 is the slowest of 15. All strategies agreed on moves and scores. Production medians across runs follow.
+
+| Position | Depth 2 p50 / p95 ms | Depth 3 p50 / p95 ms |
+|---|---:|---:|
+| Start | 0.498 / 0.909 → 0.730 / 1.170 | 1.917 / 2.108 → 1.925 / 2.114 |
+| Tactical | 0.509 / 0.776 → 0.656 / 1.143 | 2.731 / 3.001 → 2.740 / 2.985 |
+| Endgame | 0.043 / 0.063 → 0.042 / 0.058 | 0.125 / 0.142 → 0.118 / 0.146 |
+
+Given the short depth-2 regressions, the separate [warmed repeat](phase03b/warm.csv) reused [WarmSearch](phase02d/WarmSearch.java) with six additional alternating JVM pairs, 100 warmup passes and 150 timed passes of the six production calls. The sum was slower in every pair. Median p50 rose 2.53% (5.212 → 5.344 ms) and p95 rose from 5.798 to 5.879 ms. Start depth 2 rose from 0.246 to 0.265 ms and tactical from 0.407 to 0.420 ms. These shallow positions offer little pruning benefit to offset the ordering work.
+
+**Keep the heuristic for the expanded workload.** Every primary JVM pair gained in geometric mean latency, including at depth 4 where 26 of 32 cases improved and both median per-case latency and p95 fell. That measured benefit and the allocation savings justify two hints per internal ply despite the shallow regressions. Workloads concentrated on the original six shallow searches could be slower. No strength or Elo inference. Reverting this isolated commit restores the corrected baseline. Stop after Phase 03B.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -363,6 +410,7 @@ The [frozen corpus](phase03a/corpus.tsv) and runner are unchanged. Three sequent
 | 002D | Direct attack matching | AttackDetector, tests, ledger and phase02d/ | Fresh 4c92d0c runs | Paired table above | 229 passed, exact parity | Keep, stop for approval |
 | 003A | Frozen benchmark and correctness audit | phase03a/ and ledger | 44e67c5 | No candidate | Pre-existing checked-leaf issue | Stop before heuristic |
 | 003Q | Resolve checked quiescence | ChessAI, QuiescenceTest, ledger and phase03q/ | 97689d6 | Corrected baseline | 235 tests, eight perft checks, 12 witnesses | Keep, stop for approval |
+| 003B | Two quiet killers per internal ply | ChessAI, KillerMoveTest, ledger and phase03b/ | 511ba02 | 1.085× geometric mean on 102 cases | 239 tests, eight perft checks, score and move parity | Keep with shallow regressions, stop for approval |
 
 ## Regression gate
 
