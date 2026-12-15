@@ -1,0 +1,12 @@
+Commit: 8b7e4e531a37949852d515e626a7515ef51605c8
+Running java
+PASS java
+Running search
+PASS search
+Running web-unit
+PASS web-unit
+Running web-build
+PASS web-build
+Running web-e2e
+PASS web-e2e
+PASS all local regression stages (Docker and deployment not run)

@@ -1,0 +1,25 @@
+{
+  "commit": "8b7e4e531a37949852d515e626a7515ef51605c8",
+  "gitStatus": "?? docs/performance/03_SEARCH.md\n?? docs/performance/04_BROWSER.md\n?? docs/performance/phase04a/\n?? web/package-lock.json\n?? web/scripts/browser-baseline.mjs",
+  "node": "v22.23.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M4",
+  "logicalCPUs": 10,
+  "totalMemory": 17179869184,
+  "runs": 3,
+  "limitMs": 600000,
+  "fixturesSha256": "9799e29edca608871798ac42ea95850ebbf29ee88837806363b2d4fc3cccb870",
+  "packageLockSha256": "87e69f7ba44b5ed46558025bcfd66152952cf81c7fa3b63517045aea01b24dfc",
+  "sourceBlobs": {
+    "analysis.ts": "0921151d3189fd041ce9119c5aa149d90f4de7354aa00252ee5f725df8e1c2e4",
+    "analysisCache.ts": "9ac6d23ef97e17299ce72897892e0b0c5a1cb1202227d886c9c41739b0145234",
+    "review.ts": "8af24438d9c86b480f7af8d3bd1c3a7abe30be7490b9177f6955c747bf02dbc1"
+  },
+  "mode": "Vite dev module harness, headless Chromium; not UI rendering or production bundle",
+  "engineFiles": {
+    "stockfish-19-lite-single.js": "ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a",
+    "stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de"
+  },
+  "browser": "160.0.8195.19"
+}

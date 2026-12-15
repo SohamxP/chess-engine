@@ -1,0 +1,122 @@
+[
+  {
+    "game": "short-24ply",
+    "searches": 30,
+    "groups": [
+      {
+        "workers": 1,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 893,
+        "medianDeepMs": 663.8000000119209,
+        "differences": [
+          0,
+          0,
+          0
+        ],
+        "depth16Differences": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "workers": 2,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 603.1999999880791,
+        "medianDeepMs": 375.80000001192093,
+        "differences": [
+          4,
+          4,
+          4
+        ],
+        "depth16Differences": [
+          4,
+          4,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "game": "medium-80ply",
+    "searches": 129,
+    "groups": [
+      {
+        "workers": 1,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 5157.300000011921,
+        "medianDeepMs": 4820.300000011921,
+        "differences": [
+          0,
+          0,
+          0
+        ],
+        "depth16Differences": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "workers": 2,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 4439.099999964237,
+        "medianDeepMs": 4106.800000011921,
+        "differences": [
+          47,
+          47,
+          47
+        ],
+        "depth16Differences": [
+          47,
+          47,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "game": "long-150ply",
+    "searches": 199,
+    "groups": [
+      {
+        "workers": 1,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 7671,
+        "medianDeepMs": 7026.799999952316,
+        "differences": [
+          0,
+          0,
+          0
+        ],
+        "depth16Differences": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "workers": 2,
+        "attempted": 3,
+        "completed": 3,
+        "medianTotalMs": 3966.899999976158,
+        "medianDeepMs": 3318.5,
+        "differences": [
+          47,
+          47,
+          47
+        ],
+        "depth16Differences": [
+          47,
+          47,
+          47
+        ]
+      }
+    ]
+  }
+]

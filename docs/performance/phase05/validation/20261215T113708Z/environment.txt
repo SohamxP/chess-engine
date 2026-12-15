@@ -1,0 +1,20 @@
+Tue Dec 15 11:37:08 UTC 2026
+ M docs/performance/05_RESULTS.md
+?? docs/performance/03_SEARCH.md
+?? docs/performance/04_BROWSER.md
+?? docs/performance/phase04a/
+?? docs/performance/phase04b/
+?? docs/performance/phase05/
+?? web/package-lock.json
+?? web/scripts/browser-baseline.mjs
+?? web/scripts/browser-worker-replay.mjs
+openjdk version "25.0.1" 2025-10-21 LTS
+OpenJDK Runtime Environment Temurin-25.0.1+8 (build 25.0.1+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.1+8 (build 25.0.1+8-LTS, mixed mode, sharing)
+Apache Maven 3.9.12 (848fbb4bf2d427b72bdb2471c22fced7ebd9a7a1)
+Maven home: /opt/homebrew/Cellar/maven/3.9.12/libexec
+Java version: 25.0.2, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk/25.0.2/libexec/openjdk.jdk/Contents/Home
+Default locale: en_US, platform encoding: UTF-8
+OS name: "mac os x", version: "27.2.1", arch: "aarch64", family: "mac"
+v22.23.1
+10.9.8
