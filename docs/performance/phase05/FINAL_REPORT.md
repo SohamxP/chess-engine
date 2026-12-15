@@ -2,7 +2,7 @@
 
 Date: 2026-12-15. Production source evaluated: `8b7e4e531a37949852d515e626a7515ef51605c8` (merge of PR #30). This report closes the browser investigation, not the deployment gate. No browser production changes are proposed. Final local regression passed all 357 tests. Deployment readiness remains pending.
 
-## 1. Shipped Java changes (merged, not verified deployed)
+## 1. Java engine optimizations — merged and validated
 
 See [Phase 03C results](../05_RESULTS.md#phase-03c--final-java-and-api-validation--2026-12-15), [Java PR summary](../phase03c/PR.md) and [PR #30](https://github.com/SohamxP/chess-engine/pull/30). The original production baseline is `a82a26e`; final production engine is `6c4a14a`. Results were recorded in Phase 03C, not rerun for this report.
 
