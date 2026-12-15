@@ -104,12 +104,68 @@ Unchanged Phase 01 diagnostics, one warmup pass and 100 recorded passes across d
 
 **Boundary and rollback** — Phase 02A ends here. No further optimizations or browser work. If a regression appears, revert the single Phase 02A commit and rerun the Phase 01 commands in a fresh output directory. The separate baseline commit stays intact.
 
+## Phase 02B · Reuse validated moves · 2026-12-14
+
+**Keep the change.** Against three fresh runs of `403f854`, tactical and endgame searches used less time and memory at both depths. All six production cases allocated fewer bytes. Opening latency varied and showed no reliable improvement.
+
+### What changed
+
+Previously ChessAI copied the game and called Game.makeMove, regenerating legal moves for the source piece on every edge. The root, negamax and quiescence now traverse Game.SearchNode in all three strategies. Each node owns a private game snapshot and immutable scan. Ordering copies references. A transposition move supplies ordering priority only.
+
+The read-only traversal type is visible across Java packages. Its constructors and the actual move application are private. Child creation requires an ongoing position and an identity match in that node's own list. An equal move from another scan, a previous occurrence of the same position or external coordinates cannot authorize a child. A linear identity scan and a node object per position are the tradeoff. Generators currently allocate fresh move objects. Future move interning would require revisiting this invariant.
+
+Only a fresh copy of the node's exact position is advanced. Both paths use the same board mutation and repetition recording. Public makeMove and playMove retain their checks, including analysis versus terminal play behavior. API sessions still call playMove for both sides. Board access remains defensive. The repeated-generation control still regenerates at move ordering.
+
+### Evidence and correctness
+
+- The [environment](phase02b/environment.txt) matched Phase 02A. [Commands](phase02b/commands.txt) and [benchmark runner](phase02b/benchmark.sh) used the same unmodified positions, JVM settings, warmups (3/5) and 15 measurements per row. [Raw files](phase02b/) use a1–a3 for clean `403f8546fdfee03ec044712e76f9829a87103ff9` and b1–b3 for the candidate. Candidate headers add Game and ChessAI Git blob IDs to the parent SHA. The original compiled classes were kept outside Maven clean.
+- [Baseline](phase02b/baseline.log) passed 217 tests. [Candidate](phase02b/maven.log) passed 220, zero failures, errors or skips. SearchNodeTest covers foreign, stale, forged and illegal moves, defensive snapshots, sibling traversal, special moves, clocks, history, claims and fivefold termination. Concurrent session search and undo, API rejection, draw rules and input preservation also passed.
+- Existing perft tests and [direct search traversal](phase02b/SearchPerft.java) matched [all eight counts](phase02b/perft.csv). Depth 3 gave 8,902 / 97,862 / 2,812 / 9,467 / 62,379 / 89,890 and depth 4 gave 197,281 / 4,085,603.
+- [Comparison](phase02b/compare.py) verified 18 benchmark rows per run against both archives (108 new rows). Best moves, scores, median nodes, cutoffs, TT hits and quiescence nodes matched exactly. [All 15 diagnostics](phase02b/results.csv) matched both previous CSVs byte for byte and repeated exactly during 100 recorded passes.
+
+### Incremental results from Phase 02A to 02B
+
+Each depth ran in a fresh JVM in A1, B1, B2, A2, A3, B3 order. Entries are medians of three JVM summaries for the production strategy. Approximate nodes/s uses the displayed p50. [Ranges and archived values](phase02b/comparison.csv) include each minimum and maximum. With 15 samples, each JVM's p95 is its maximum. These are descriptive results from one machine, with uncontrolled background activity.
+
+| Position, depth | p50 ms | p95 ms | Median bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | 0.716 → 0.667 (-6.8%) | 1.064 → 1.211 (+13.8%) | 1,513,984 → 1,430,232 (-5.5%) | 120,112 → 128,936 |
+| tactical, 2 | 0.803 → 0.688 (-14.3%) | 1.058 → 0.802 (-24.2%) | 3,111,184 → 2,285,576 (-26.5%) | 199,253 → 232,558 |
+| endgame, 2 | 0.061 → 0.055 (-9.8%) | 0.083 → 0.067 (-19.3%) | 198,672 → 169,784 (-14.5%) | 377,049 → 418,182 |
+| start, 3 | 3.107 → 3.167 (+1.9%) | 4.397 → 3.444 (-21.7%) | 12,490,800 → 11,812,144 (-5.4%) | 214,355 → 210,294 |
+| tactical, 3 | 5.665 → 4.167 (-26.4%) | 6.007 → 4.298 (-28.5%) | 20,529,056 → 15,007,400 (-26.9%) | 169,462 → 230,382 |
+| endgame, 3 | 0.191 → 0.150 (-21.5%) | 0.219 → 0.177 (-19.2%) | 740,200 → 604,120 (-18.4%) | 450,262 → 573,333 |
+
+The tactical and endgame p50 ranges did not overlap between builds at either depth. Opening depth 3 overlapped (3.037–3.196 vs 3.044–3.202 ms), with a 1.9% higher median. Opening depth 2 p95 rose 13.8%, including one 3.318 ms run. The lower allocations were consistent even in the opening. No general opening speedup is established.
+
+### Cumulative results from Phase 01 to 02B
+
+Direct change from the single archived Phase 01 run to the Phase 02B median. The original Phase 01 table above supplies the starting values.
+
+| Position, depth | p50 | p95 | Bytes/search |
+|---|---:|---:|---:|
+| start, 2 | -56.0% | -44.6% | -62.8% |
+| tactical, 2 | -74.0% | -73.9% | -75.1% |
+| endgame, 2 | -61.0% | -59.1% | -63.9% |
+| start, 3 | -65.1% | -63.4% | -64.2% |
+| tactical, 3 | -76.5% | -77.3% | -75.4% |
+| endgame, 3 | -69.8% | -66.2% | -65.8% |
+
+### JFR and stopping point
+
+The unchanged Phase 01 workload ran once after the timing runs. [Recording](phase02b/profile.jfr) and [summary](phase02b/summary.csv) compared with [02A](phase02a/summary.csv) show 151/1,615 → 1/1,411 search execution samples containing LegalMoveGenerator.isLegalMove. The [remaining stack](phase02b/validation-stack.txt) checks legal en passant availability inside repetitionKey. No recursive search call to Game.makeMove remains.
+
+Legal generation still accounted for 904/1,411 samples (64.1% inclusive). Simulation and attack detection accounted for 405 and 413 samples respectively. Board.copy remained the largest allocation source at 6.54 of 12.56 GB weighted search allocation (52.1%). G1 collections changed from 63 to 57, summed pauses from 28.75 to 26.49 ms and longest pause from 0.953 to 1.058 ms. These are sampled stack distributions and whole-recording GC observations. Use the thread counters above for bytes per search.
+
+Stop at 02B. No changes to attack detection, search heuristics, hashing, board representation or undo. Rollback is a revert of the single 02B commit, preserving 02A.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
 |---|---|---|---|---|---|---|
 | 001 | Baseline and diagnosis | This ledger and phase01/ | Tables and CSVs above | N/A | Passed | Archived |
 | 002A | Direct board copy | Board.java, tests, ledger and phase02a/ | Phase 01 table | Paired table above | 217 passed, exact parity | Keep, stop for approval |
+| 002B | Reuse generated moves | Game, ChessAI, SearchNodeTest, ledger and phase02b/ | Fresh 403f854 runs | Paired table above | 220 passed, exact parity | Keep, stop for approval |
 
 ## Regression gate
 
@@ -118,8 +174,8 @@ Unchanged Phase 01 diagnostics, one warmup pass and 100 recorded passes across d
 - [x] Benchmark parity and root immutability
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
-- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01 and 02A.
-- [x] Same-machine before/after runs for Phase 02A.
+- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A and 02B.
+- [x] Same-machine before/after runs for Phases 02A and 02B.
 
 ## No invented claims
 
