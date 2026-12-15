@@ -456,9 +456,29 @@ Spring game creation defaults to depth 2 and rejects values outside 1–3. Local
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
 - [x] Web tests, build and E2E in Phase 03C.
-- [ ] Browser-specific cache, cancellation, resume, memory and worker profiling remain deferred.
+- [x] Browser cache, cancellation, resume and worker timing profiled in Phase 04A; replay completed in Phase 04B.
+- [ ] Reliable worker memory, CPU/energy and device-level UI profiling remain unmeasured.
+- [x] Final local regression passed: 357/357 tests.
+- [ ] Production deployment readiness review remains pending.
 - [x] Same-machine before/after runs for Phases 02A, 02B, 02C and 02D.
 
 ## No invented claims
 
 Only report measurable improvements with machine, workload and commit context. A projected gain is not a result. If unsuccessful, report the result and revert or flag the experiment.
+
+## Phase 04A / 04B / 05 · Browser investigation and closeout · 2026-12-15
+
+[Final report](phase05/FINAL_REPORT.md) records baseline data, fixed-workload replay, decision, evidence fingerprints and remaining gates. Java PR #30 merged at `8b7e4e5`, preserving ten original commits. Browser production source unchanged.
+
+- 27 normal browser baseline passes completed. Cold medians: 915.1 / 5,183.0 / 7,729.6 ms for 24 / 80 / 150 plies. Some warm passes continue capped depth-16 verification. Deep search dominates cold latency; cache overhead is not a primary optimization target. Resume output variation remains a limitation.
+- Worker replay: 18 executions, 2,148 searches completed, all 27 workers terminated. Single-worker exact baseline reproduction 1,074/1,074; two-worker median speedups 1.480× / 1.162× / 1.934×, but 294 differing results and 36 changed best moves across repeated workloads. Reject for drop-in production use; no accuracy loss or gain established.
+- Retain current browser implementation. No further production performance PR justified. Final regression runner: `bash docs/performance/phase05/validate.sh`. Public deployment and resource-risk review remain pending.
+
+## Phase 05 — Final local validation
+
+- Java: 243/243 tests passed.
+- Frontend: 78/78 unit tests passed.
+- Playwright: 36/36 E2E tests passed.
+- Search benchmark and production frontend build passed.
+- Evidence: phase05/validation/20261215T113708Z/
+- Docker and production deployment not run locally.

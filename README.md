@@ -37,6 +37,33 @@ A fixed-position, seven-run depth-2 CI comparison observed
 with identical search results. This is a bounded experiment, not a general
 claim about all devices or playing strength.
 
+## Performance optimization
+
+JFR-guided profiling identified board copying, legal move
+generation and allocation pressure as major search bottlenecks.
+The engine was optimized using direct board cloning, reversible
+move simulation, legal move reuse and killer move ordering.
+
+| Metric | Result |
+| --- | ---: |
+| Java search speedup | 5.41x |
+| Search memory allocation | 90.44% reduction |
+| Local REST API throughput | 4,448 to 11,782 req/s |
+| Local API p99 latency | 39.71 to 8.24 ms |
+| Regression tests | 357/357 passed |
+
+Search measurements cover 102 benchmark cases across three
+independent JVM pairs, using equivalent corrected search
+semantics. API measurements use 16 concurrent local clients
+on an Apple M4 and do not represent deployed capacity.
+
+A separate browser experiment achieved up to 1.93x faster
+Stockfish workload execution with two workers, but was rejected
+because evaluation equivalence was not preserved.
+
+**[Full performance report](docs/performance/phase05/FINAL_REPORT.md)**
+| [Benchmark methodology and evidence](docs/performance/05_RESULTS.md)
+
 ## Engine correctness and reproducible benchmarks
 
 The custom Java engine is checked against published legal-move **perft**
