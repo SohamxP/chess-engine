@@ -1,0 +1,4 @@
+search 987 attack 303 toLowerCase 0 isUpperCase 0
+attackedAlong 112 with case conversion or classification 0
+isKingInCheck 5 with case conversion or classification 0
+isSquareAttacked 186 with case conversion or classification 0

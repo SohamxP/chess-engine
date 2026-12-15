@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LegalMoveDifferentialTest {
     private final MoveGenerator pseudo = new MoveGenerator();
-    private final AttackDetector attacks = new AttackDetector();
+    private final ReferenceAttackDetector attacks = new ReferenceAttackDetector();
 
     // af6c15b reference: each candidate gets a fresh board, including rejected moves.
     private List<Move> reference(Board board, int row, int col) {

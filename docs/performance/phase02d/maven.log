@@ -1,0 +1,135 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.chessengine:chess-engine >--------------------
+[INFO] Building PlySense 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.1:clean (default-clean) @ chess-engine ---
+[INFO] Deleting /Users/soham/Projects/ChessEngine/target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ chess-engine ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ chess-engine ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug parameters release 25] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ chess-engine ---
+[INFO] skip non existing resourceDirectory /Users/soham/Projects/ChessEngine/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ chess-engine ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 34 source files with javac [debug parameters release 25] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ chess-engine ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.chessengine.benchmark.EngineBenchmarkTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.chessengine.benchmark.EngineBenchmarkTest
+[INFO] Running com.chessengine.benchmark.PerftTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.chessengine.benchmark.PerftTest
+[INFO] Running com.chessengine.board.BoardCopyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.chessengine.board.BoardCopyTest
+[INFO] Running com.chessengine.board.CandidateSimulationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chessengine.board.CandidateSimulationTest
+[INFO] Running com.chessengine.board.FenParserTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chessengine.board.FenParserTest
+[INFO] Running com.chessengine.game.GameTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chessengine.game.GameTest
+[INFO] Running com.chessengine.game.SpecialMovesTest
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.827 s -- in com.chessengine.game.SpecialMovesTest
+[INFO] Running com.chessengine.game.CheckResolutionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.game.CheckResolutionTest
+[INFO] Running com.chessengine.game.GameStatusTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.chessengine.game.GameStatusTest
+[INFO] Running com.chessengine.game.SearchNodeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chessengine.game.SearchNodeTest
+[INFO] Running com.chessengine.ai.SearchMoveReuseTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.chessengine.ai.SearchMoveReuseTest
+[INFO] Running com.chessengine.ai.EnhancedSearchTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.chessengine.ai.EnhancedSearchTest
+[INFO] Running com.chessengine.ai.ChessAITest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.chessengine.ai.ChessAITest
+[INFO] Running com.chessengine.rules.QueenMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.chessengine.rules.QueenMoveGeneratorTest
+[INFO] Running com.chessengine.rules.LegalMovePositionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.LegalMovePositionTest
+[INFO] Running com.chessengine.rules.BishopMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.BishopMoveGeneratorTest
+[INFO] Running com.chessengine.rules.LegalMoveDifferentialTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in com.chessengine.rules.LegalMoveDifferentialTest
+[INFO] Running com.chessengine.rules.LegalMoveGeneratorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.chessengine.rules.LegalMoveGeneratorTest
+[INFO] Running com.chessengine.rules.AttackDifferentialTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.chessengine.rules.AttackDifferentialTest
+[INFO] Running com.chessengine.rules.KingSafetyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.KingSafetyTest
+[INFO] Running com.chessengine.rules.RookMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.RookMoveGeneratorTest
+[INFO] Running com.chessengine.rules.PawnMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.PawnMoveGeneratorTest
+[INFO] Running com.chessengine.rules.KingMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.chessengine.rules.KingMoveGeneratorTest
+[INFO] Running com.chessengine.rules.AttackDetectorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.chessengine.rules.AttackDetectorTest
+[INFO] Running com.chessengine.rules.MoveGeneratorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.chessengine.rules.MoveGeneratorTest
+[INFO] Running com.chessengine.rules.KnightMoveGeneratorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.chessengine.rules.KnightMoveGeneratorTest
+[INFO] Running com.chessengine.api.HealthControllerTest
+21:33:05.174 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.chessengine.api.HealthControllerTest]: HealthControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:33:05.213 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.chessengine.api.ChessApiApplication for test class com.chessengine.api.HealthControllerTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-14T21:33:05.351-06:00  INFO 79038 --- [           main] c.chessengine.api.HealthControllerTest   : Starting HealthControllerTest using Java 25.0.1 with PID 79038 (started by soham in /Users/soham/Projects/ChessEngine)
+2026-12-14T21:33:05.352-06:00  INFO 79038 --- [           main] c.chessengine.api.HealthControllerTest   : No active profile set, falling back to 1 default profile: "default"
+2026-12-14T21:33:05.621-06:00  INFO 79038 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-14T21:33:05.621-06:00  INFO 79038 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-14T21:33:05.621-06:00  INFO 79038 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-14T21:33:05.629-06:00  INFO 79038 --- [           main] c.chessengine.api.HealthControllerTest   : Started HealthControllerTest in 0.381 seconds (process running for 1.792)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/soham/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.790 s -- in com.chessengine.api.HealthControllerTest
+[INFO] Running com.chessengine.api.StandardAlgebraicNotationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.chessengine.api.StandardAlgebraicNotationTest
+[INFO] Running com.chessengine.api.SessionIsolationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.chessengine.api.SessionIsolationTest
+[INFO] Running com.chessengine.api.ChessGameApiTest
+2026-12-14T21:33:05.933-06:00  INFO 79038 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.chessengine.api.ChessGameApiTest]: ChessGameApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-14T21:33:05.934-06:00  INFO 79038 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.chessengine.api.ChessApiApplication for test class com.chessengine.api.ChessGameApiTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in com.chessengine.api.ChessGameApiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 229, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ chess-engine ---
+[INFO] Building jar: /Users/soham/Projects/ChessEngine/target/chess-engine-1.0.0.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.7:repackage (repackage) @ chess-engine ---
+[INFO] Replacing main artifact /Users/soham/Projects/ChessEngine/target/chess-engine-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /Users/soham/Projects/ChessEngine/target/chess-engine-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.588 s
+[INFO] Finished at: 2026-12-14T21:33:06-06:00
+[INFO] ------------------------------------------------------------------------

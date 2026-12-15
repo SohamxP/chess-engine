@@ -224,6 +224,68 @@ Attack detection is the largest separate execution group. Pseudo-legal move gene
 
 Stop after 02C. Revert only the 02C commit if a regression appears. No recursive make/unmake or other performance work was undertaken.
 
+## Phase 02D · Direct attack matching · 2026-12-14
+
+**Keep the simpler piece comparisons.** In a separate warmed check the median time for a pass through six searches fell 3.35%, with a lower median in five of six JVM pairs. Standard opening tail latency was mixed. There is no consistent allocation gain.
+
+### Investigation and choice
+
+The [stack breakdown](phase02d/attacks.awk) groups each main-thread search execution sample by its deepest AttackDetector frame. The [02C counts](phase02d/attacks-before.txt) partition the 371 attack samples out of 1,030 total. Inlining and sampling limit attribution, especially to individual lines.
+
+| Priority | Baseline observation | Decision |
+|---|---|---|
+| 1. Piece matching | 175 samples in matches, all with Character.toLowerCase on the stack. 155 came from knight probes and 20 from king probes. | Select the exact pawn, knight and king symbols by attacking color once per piece type and compare directly. Small, local and stateless. |
+| 2. Sliding rays | 141 samples in attackedAlong. Direction vectors are already static and each ray stops at the first blocker. | No evidence separating direction arithmetic from square reads. Reworking blocker logic carries greater rule risk. |
+| 3. Fixed offsets and temporary arrays | 52 remaining isSquareAttacked samples. Knight offsets are already static. The pawn loop has a two-element array in source, but no sampled attack allocations. | No demonstrated allocation bottleneck here. No lookup tables added. |
+| 4. King lookup | Only 3 samples in isKingInCheck outside the square check. | A cache would add state to every copy, move and restoration without strong evidence. |
+
+Pseudo-legal generation creates move objects and lists before legality checks. It accounted for 49.8% of 02C weighted allocation in the summary's MoveGenerator bucket. This is separate from the detector. No move generators were rewritten.
+
+The only production edit is in [AttackDetector](../../src/main/java/com/chessengine/rules/AttackDetector.java). It uses the existing case-sensitive chess alphabet. Bounds, offsets, attack order, pins, ray blocking, adjacent kings and castling checks follow the same paths. Board metadata, scratch restoration, independent search nodes and move authorization are unchanged.
+
+### Verification
+
+- [Clean baseline](phase02d/baseline.log) at `4c92d0c8af9ec6d9264086e0e58d413631d0f34b` passed 225 tests. [Candidate](phase02d/maven.log) passed 229 with zero failures, errors or skips. The CSV headers identify the parent and AttackDetector Git blob.
+- The [frozen 02C implementation](../../src/test/java/com/chessengine/rules/ReferenceAttackDetector.java) supplies the oracle for both ordered legal moves and [attack maps](../../src/test/java/com/chessengine/rules/AttackDifferentialTest.java). Seed 0x2D2026 produced 1,000 distinct reachable piece placements, with 128,000 square/color comparisons plus both king checks. Fixtures also cover pinned knights, adjacent kings, discovered and double checks, castling through attack, promotion and en passant.
+- The existing seeded legal-list comparison, node identity checks, parallel searches, session isolation and scratch round trips (including exceptions) passed. [Search perft](phase02d/perft.csv) matched 8,902 / 97,862 / 2,812 / 9,467 / 62,379 / 89,890 at depth 3 and 197,281 / 4,085,603 at depth 4.
+- [Parity checks](phase02d/compare.py) matched every move, score, node count, cutoff, TT hit and quiescence count reported in all 108 new rows against Phase 01 and archived 02C. [Diagnostic output](phase02d/results.csv) was identical to all previous phases across 15 fixtures, repeated over 100 passes.
+
+### Incremental results from 02C to 02D
+
+[Environment](phase02d/environment.txt), [commands](phase02d/commands.txt) and [raw files](phase02d/) follow the 02C protocol. Clean baseline classes and the candidate ran sequentially in C1, D1, D2, C2, C3, D3 order. Each depth used a fresh JVM with 3/5 warmups respectively and 15 samples per position and strategy. These are medians of three JVM summaries for production search. Approximate nodes/s uses the reported p50. [Variability](phase02d/comparison.csv) includes minima and maxima for all metrics.
+
+| Position, depth | p50 ms | p95 ms | Median bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | 0.473 → 0.440 (-7.0%) | 0.897 → 1.661 (+85.2%) | 610,048 → 600,784 (-1.5%) | 181,818 → 195,455 (+7.5%) |
+| tactical, 2 | 0.485 → 0.457 (-5.8%) | 0.706 → 0.681 (-3.5%) | 855,896 → 858,080 (+0.3%) | 329,897 → 350,109 (+6.1%) |
+| endgame, 2 | 0.046 → 0.045 (-2.2%) | 0.063 → 0.062 (-1.6%) | 97,960 → 98,152 (+0.2%) | 500,000 → 511,111 (+2.2%) |
+| start, 3 | 1.938 → 1.909 (-1.5%) | 2.075 → 2.097 (+1.1%) | 4,573,088 → 4,576,944 (+0.1%) | 343,653 → 348,874 (+1.5%) |
+| tactical, 3 | 2.951 → 2.618 (-11.3%) | 3.112 → 2.711 (-12.9%) | 5,385,400 → 5,296,368 (-1.7%) | 325,313 → 366,692 (+12.7%) |
+| endgame, 3 | 0.132 → 0.111 (-15.9%) | 0.150 → 0.133 (-11.3%) | 353,840 → 346,528 (-2.1%) | 651,515 → 774,775 (+18.9%) |
+
+**Opening and variability.** Opening depth-2 p95 rose 85.2% (ranges 0.794–1.349 vs 0.890–1.767 ms). Depth-3 p95 rose 1.1% with overlapping ranges. Each p95 is the maximum of just 15 measurements. Both opening p50 ranges also overlap. Tactical and endgame p50 ranges separated at both depths. The standard results alone do not establish a consistent opening benefit.
+
+**Supplementary check.** Because of the opening tail result, [WarmSearch](phase02d/WarmSearch.java) ran six additional fresh JVM pairs, alternating which build went first. Each JVM ran 100 warmup and 150 measured passes through the same three production searches at depth 2 then 3. Each pass summed the six timed calls, checking deterministic results outside timing. [Raw summaries](phase02d/warm.csv) are in nanoseconds. Across six JVM medians, the summed pass fell from 5.453 to 5.271 ms and p95 from 5.898 to 5.782 ms. Opening p95 fell from 0.282 to 0.271 ms at depth 2 and 2.054 to 1.949 ms at depth 3. The short-run tail increase did not recur under sustained load. Its cause remains unresolved. These measurements are separate from the standard tables, with uncontrolled background activity and no claim of statistical significance.
+
+### Cumulative results from Phase 01 to 02D
+
+Direct change from the original single-run Phase 01 values to the 02D standard-run medians.
+
+| Position, depth | p50 | p95 | Bytes/search | Approx. nodes/s |
+|---|---:|---:|---:|---:|
+| start, 2 | -71.0% | -24.0% | -84.4% | +244.3% |
+| tactical, 2 | -82.7% | -77.8% | -90.6% | +478.8% |
+| endgame, 2 | -68.1% | -62.2% | -79.2% | +213.3% |
+| start, 3 | -78.9% | -77.7% | -86.1% | +375.0% |
+| tactical, 3 | -85.3% | -85.7% | -91.3% | +578.0% |
+| endgame, 3 | -77.6% | -74.6% | -80.4% | +346.8% |
+
+### JFR and stopping point
+
+[Recording](phase02d/profile.jfr), [summary](phase02d/summary.csv) and [detector breakdown](phase02d/attacks-after.txt) use the unchanged diagnostic workload. Attack stacks went from 371/1,030 (36.0%) to 303/987 (30.7%). The new breakdown had 186 square-check, 112 sliding-ray and 5 king-lookup samples. No sampled attack stack contained Character.toLowerCase. Sampling shares are relative and do not quantify absolute method speed. Pseudo-legal generation remained the largest separate allocation group at 1.80 of 4.47 GB weighted search allocation. G1 recorded 29 collections in both runs with summed pauses of 16.28 → 16.12 ms.
+
+No new board state or recursive changes. Stop after 02D. Revert only the local 02D commit if needed. GitHub was explicitly updated through accepted 02C before this experiment.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -232,6 +294,7 @@ Stop after 02C. Revert only the 02C commit if a regression appears. No recursive
 | 002A | Direct board copy | Board.java, tests, ledger and phase02a/ | Phase 01 table | Paired table above | 217 passed, exact parity | Keep, stop for approval |
 | 002B | Reuse generated moves | Game, ChessAI, SearchNodeTest, ledger and phase02b/ | Fresh 403f854 runs | Paired table above | 220 passed, exact parity | Keep, stop for approval |
 | 002C | Scratch candidate board | Board, Game, LegalMoveGenerator, tests, ledger and phase02c/ | Fresh af6c15b runs | Paired table above | 225 passed, exact parity | Keep, stop for approval |
+| 002D | Direct attack matching | AttackDetector, tests, ledger and phase02d/ | Fresh 4c92d0c runs | Paired table above | 229 passed, exact parity | Keep, stop for approval |
 
 ## Regression gate
 
@@ -240,8 +303,8 @@ Stop after 02C. Revert only the 02C commit if a regression appears. No recursive
 - [x] Benchmark parity and root immutability
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
-- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A, 02B and 02C.
-- [x] Same-machine before/after runs for Phases 02A, 02B and 02C.
+- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A, 02B, 02C and 02D.
+- [x] Same-machine before/after runs for Phases 02A, 02B, 02C and 02D.
 
 ## No invented claims
 

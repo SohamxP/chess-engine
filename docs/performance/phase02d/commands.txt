@@ -1,0 +1,52 @@
+# Recorded commands from project root, zsh. Use fresh output paths for a rerun.
+# C = clean 4c92d0c. D = same tree with the Phase 02D edits.
+# Keep the baseline class files across Maven clean.
+set -e
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+prior=docs/performance/phase02b
+prev=docs/performance/phase02c
+d=docs/performance/phase02d
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+which jfr
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/baseline.log" 2>&1
+tmp=$(mktemp -d /tmp/phase02d.XXXXXX)
+cp -R target/classes target/test-classes "$tmp/"
+bash "$prior/benchmark.sh" "$d/c1" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA"
+jfr print --events jdk.ExecutionSample --stack-depth 64 "$prev/profile.jfr" | awk -f "$d/attacks.awk" > "$d/attacks-before.txt"
+# With Phase 02D production and test edits applied, before committing
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+set -e
+base=docs/performance/phase01
+candidate="$GITHUB_SHA+AttackDetector-$(git hash-object src/main/java/com/chessengine/rules/AttackDetector.java)"
+for run in d1 d2 c2 c3 d3; do
+    case "$run" in
+        c*) bash "$prior/benchmark.sh" "$d/$run" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA" ;;
+        d*) bash "$prior/benchmark.sh" "$d/$run" "$cpclasses" "$candidate" ;;
+    esac
+    grep ',alpha-beta-tt,' "$d/$run-depth3.csv"
+done
+javac -cp "$cpclasses" -d target "$base/Profile.java" "$base/Summary.java" "$prior/SearchPerft.java"
+java -cp "${cpclasses}:target" Profile target/phase02d.jfr 100 > "$d/results.csv"
+cp target/phase02d.jfr "$d/profile.jfr"
+java -cp target Summary "$d/profile.jfr" > "$d/summary.csv"
+diff "$prev/results.csv" "$d/results.csv"
+java -cp "${cpclasses}:target" SearchPerft > "$d/perft.csv"
+diff "$prev/perft.csv" "$d/perft.csv"
+head -14 "$d/summary.csv"
+jfr print --events jdk.ExecutionSample --stack-depth 64 "$d/profile.jfr" | awk -f "$d/attacks.awk" > "$d/attacks-after.txt"
+python3 "$d/compare.py" > "$d/comparison.csv"
+javac -cp "${cpclasses}:target" -d target "$d/WarmSearch.java"
+echo 'run,fixture,p50_ns,p95_ns' > "$d/warm.csv"
+for run in c1 d1 d2 c2 c3 d3 d4 c4 c5 d5 d6 c6; do
+    case "$run" in
+        c*) classes="$tmp/classes:$tmp/test-classes" ;;
+        d*) classes="$cpclasses" ;;
+    esac
+    java -cp "${classes}:target" WarmSearch "$run" >> "$d/warm.csv"
+done

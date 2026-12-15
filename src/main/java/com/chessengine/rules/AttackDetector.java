@@ -23,41 +23,32 @@ public class AttackDetector {
                col >= 0 && col < 8;
     }
 
-    private boolean matches(
-            char piece, char type, boolean byWhite) {
-
-        return Character.toLowerCase(piece) == type
-            && Character.isUpperCase(piece) == byWhite;
-    }
-
     public boolean isSquareAttacked(
             Board board, int row, int col, boolean byWhite) {
 
         // Pawn attacks: white pawns attack upward.
+        char pawn = byWhite ? 'P' : 'p';
         int pawnRow = row + (byWhite ? 1 : -1);
 
         for (int dc : new int[]{-1, 1}) {
             int pawnCol = col + dc;
 
-            if (inside(pawnRow, pawnCol) &&
-                matches(board.getPiece(pawnRow, pawnCol),
-                        'p', byWhite)) {
+            if (inside(pawnRow, pawnCol) && board.getPiece(pawnRow, pawnCol) == pawn) {
                 return true;
             }
         }
 
-        // Knight attacks
+        char knight = byWhite ? 'N' : 'n';
         for (int[] offset : KNIGHT_OFFSETS) {
             int r = row + offset[0];
             int c = col + offset[1];
 
-            if (inside(r, c) &&
-                matches(board.getPiece(r, c), 'n', byWhite)) {
+            if (inside(r, c) && board.getPiece(r, c) == knight) {
                 return true;
             }
         }
 
-        // Adjacent enemy king attacks
+        char king = byWhite ? 'K' : 'k';
         for (int dr = -1; dr <= 1; dr++) {
             for (int dc = -1; dc <= 1; dc++) {
                 if (dr == 0 && dc == 0) continue;
@@ -65,8 +56,7 @@ public class AttackDetector {
                 int r = row + dr;
                 int c = col + dc;
 
-                if (inside(r, c) &&
-                    matches(board.getPiece(r, c), 'k', byWhite)) {
+                if (inside(r, c) && board.getPiece(r, c) == king) {
                     return true;
                 }
             }

@@ -1,0 +1,157 @@
+# collections=29 sum_pause_ns=16117869 longest_pause_ns=1039625
+group,execution_samples,allocation_samples,weighted_bytes
+bucket AttackDetector.,303,0,0
+bucket Board.copy,2,224,781230984
+bucket Board.makeMove,63,0,0
+bucket ChessAI.orderedMoves,109,26,32369104
+bucket Game.getAllLegalMoves,145,162,559453432
+bucket Game.getSearchKey,13,29,34669552
+bucket Game.repetitionKey,148,331,1156290744
+bucket MoveGenerator.,72,422,1802977248
+bucket PositionEvaluator.,16,0,0
+bucket other,116,86,103577896
+copy with Board.<init>,1,196,747709864
+copy with Board.candidateTest,0,80,350702168
+copy with Board.copy,2,224,781230984
+copy with ChessAI.negamax,2,206,760487768
+copy with ChessAI.orderedMoves,1,32,35715016
+copy with ChessAI.quiescence,0,124,407794648
+copy with ChessAI.runSearch,2,224,781230984
+copy with ChessAI.search,2,224,781230984
+copy with ChessGameService.aiMove,1,31,41901416
+copy with Game$SearchNode.<init>,0,79,349654624
+copy with Game$SearchNode.child,1,135,418272816
+copy with Game$SearchNode.getBoard,1,87,359815624
+copy with Game.applyLegalMove,0,1,1047544
+copy with Game.getAllLegalMoves,0,79,349654624
+copy with Game.getBoard,1,87,359815624
+copy with Game.inspectForSearch,0,79,349654624
+copy with Game.recordPosition,0,1,1047544
+copy with Game.repetitionKey,0,1,1047544
+copy with Game.searchRoot,0,2,3142544
+copy with Game.snapshot,1,57,70713192
+copy with LegalMoveGenerator.generateAllLegalMoves,0,79,349654624
+copy with LegalMoveGenerator.generateLegalMoves,0,1,1047544
+copy with LegalMoveGenerator.isLegalMove,0,1,1047544
+copy with LegalMoveGenerator.kingSafetyTest,0,80,350702168
+inclusive 0x00000ff001042b00.test,281,0,0
+inclusive 0x00000ff001042d60.test,369,0,0
+inclusive 0x00000ff001047120.accept,4,15,17702888
+inclusive 0x00000ff0010479a0.applyAsInt,87,0,0
+inclusive AttackDetector.attackedAlong,112,0,0
+inclusive AttackDetector.isKingInCheck,291,0,0
+inclusive AttackDetector.isSquareAttacked,298,0,0
+inclusive BishopMoveGenerator.generateMoves,5,27,294121480
+inclusive Board.<init>,1,196,747709864
+inclusive Board.candidateTest,0,87,359082504
+inclusive Board.copy,2,224,781230984
+inclusive Board.getPiece,2,0,0
+inclusive Board.lambda$candidateTest$0,369,0,0
+inclusive Board.makeMove,63,0,0
+inclusive Board.toFen,103,120,149057160
+inclusive ChessAI.isTactical,4,0,0
+inclusive ChessAI.lambda$orderedMoves$0,87,0,0
+inclusive ChessAI.negamax,908,1142,4102063600
+inclusive ChessAI.orderedMoves,110,58,68084120
+inclusive ChessAI.priority,87,0,0
+inclusive ChessAI.quiescence,395,430,1298254840
+inclusive ChessAI.runSearch,987,1280,4470568960
+inclusive ChessAI.search,987,1280,4470568960
+inclusive ChessGameService.aiMove,164,231,784496104
+inclusive Game$SearchNode.<init>,665,790,2862297608
+inclusive Game$SearchNode.child,798,1132,4036486024
+inclusive Game$SearchNode.getBoard,1,87,359815624
+inclusive Game$SearchNode.getSearchKey,13,29,34669552
+inclusive Game$SearchNode.isInCheck,35,0,0
+inclusive Game.<init>,37,107,380125944
+inclusive Game.applyLegalMove,94,169,712873824
+inclusive Game.getAllLegalMoves,567,616,2404318976
+inclusive Game.getBoard,1,87,359815624
+inclusive Game.getCurrentPositionCount,95,171,453788480
+inclusive Game.getSearchKey,13,29,34669552
+inclusive Game.hasInsufficientMaterial,2,0,0
+inclusive Game.inspectForSearch,664,790,2862297608
+inclusive Game.isInCheck,35,0,0
+inclusive Game.lambda$getSearchKey$0,4,15,17702888
+inclusive Game.recordPosition,87,169,712873824
+inclusive Game.repetitionKey,148,332,1157338288
+inclusive Game.searchRoot,3,5,6285112
+inclusive Game.snapshot,38,169,457124328
+inclusive Game.statusForMoves,97,171,453788480
+inclusive KingMoveGenerator.generateMoves,7,32,39702488
+inclusive KnightMoveGenerator.generateMoves,11,46,58454296
+inclusive LegalMoveGenerator.<init>,0,37,294252056
+inclusive LegalMoveGenerator.appendLegalMoves,518,455,1590735816
+inclusive LegalMoveGenerator.generateAllLegalMoves,567,616,2404318976
+inclusive LegalMoveGenerator.generateLegalMoves,0,2,2095064
+inclusive LegalMoveGenerator.isLegalMove,0,2,2095064
+inclusive LegalMoveGenerator.kingSafetyTest,0,92,364320248
+inclusive LegalMoveGenerator.lambda$kingSafetyTest$0,281,0,0
+inclusive MoveGenerator.<init>,0,47,307766328
+inclusive MoveGenerator.generateMoves,72,375,1495210920
+inclusive PawnMoveGenerator.addMove,0,91,625749648
+inclusive PawnMoveGenerator.generateMoves,16,159,968955224
+inclusive PositionEvaluator.evaluate,16,0,0
+inclusive QueenMoveGenerator.<init>,0,11,12362832
+inclusive QueenMoveGenerator.generateMoves,13,67,81601824
+inclusive RookMoveGenerator.generateMoves,9,44,52375608
+list residual com.chessengine.board.Board.lambda$candidateTest$0:168,31,0,0
+list residual com.chessengine.rules.LegalMoveGenerator.appendLegalMoves:44,1,0,0
+list residual com.chessengine.rules.LegalMoveGenerator.appendLegalMoves:49,2,0,0
+list residual com.chessengine.rules.LegalMoveGenerator.appendLegalMoves:54,54,0,0
+list residual com.chessengine.rules.LegalMoveGenerator.generateAllLegalMoves:24,0,8,9427904
+list residual com.chessengine.rules.LegalMoveGenerator.generateAllLegalMoves:31,41,0,0
+list residual com.chessengine.rules.LegalMoveGenerator.lambda$kingSafetyTest$0:39,5,0,0
+list residual java.lang.Character.toLowerCase:11251,3,0,0
+list residual java.lang.invoke.DirectMethodHandle.allocateInstance:500,0,12,13618080
+list residual java.util.ArrayList.grow:240,0,11,13410208
+list residual java.util.ArrayList.iterator:1030,0,2,413296
+list residual java.util.Arrays.copyOf:3478,0,100,281880640
+list residual java.util.ImmutableCollections.listFromArray:207,0,26,237560680
+list residual java.util.ImmutableCollections.listFromArray:208,8,0,0
+list residual java.util.ImmutableCollections.listFromArray:211,0,3,3142624
+main,997,1299,4554667760
+outside 0x00000ff001042b00.test,4,0,0
+outside 0x00000ff001042d60.test,4,0,0
+outside 0x00000ff00104c848.apply,0,1,206712
+outside AttackDetector.isKingInCheck,4,0,0
+outside AttackDetector.isSquareAttacked,3,0,0
+outside Board.<init>,0,2,2095096
+outside Board.candidateTest,0,3,3038768
+outside Board.copy,0,2,2095096
+outside Board.lambda$candidateTest$0,4,0,0
+outside Board.toFen,0,2,2095040
+outside ChessGameService$Session.<init>,2,0,0
+outside ChessGameService.aiMove,3,8,10371608
+outside ChessGameService.create,3,3,4190104
+outside ChessGameService.humanMove,3,4,4086312
+outside ChessGameService.parseMove,2,0,0
+outside ChessGameService.parseSquare,2,0,0
+outside ChessGameService.sessionStatus,2,3,4190096
+outside ChessGameService.undo,0,3,2301736
+outside ChessGameService.view,5,13,15712016
+outside Game.canClaimFiftyMoveRule,0,2,3142584
+outside Game.canClaimThreefoldRepetition,0,4,4086304
+outside Game.getAllLegalMoves,4,11,14457816
+outside Game.getCurrentPositionCount,0,5,5237680
+outside Game.getStatus,2,12,14561632
+outside Game.makeMove,0,1,1047552
+outside Game.playMove,0,5,5237744
+outside Game.repetitionKey,0,5,5237680
+outside Game.statusForMoves,0,4,4190136
+outside GameView$MoveView.of,0,1,206712
+outside GameView$MoveView.square,0,1,206712
+outside KnightMoveGenerator.generateMoves,0,1,1047528
+outside LegalMoveGenerator.appendLegalMoves,4,9,12466600
+outside LegalMoveGenerator.generateAllLegalMoves,4,11,14457816
+outside LegalMoveGenerator.generateLegalMoves,0,1,1047552
+outside LegalMoveGenerator.isLegalMove,0,1,1047552
+outside LegalMoveGenerator.kingSafetyTest,0,3,3038768
+outside LegalMoveGenerator.lambda$kingSafetyTest$0,4,0,0
+outside MoveGenerator.generateMoves,0,8,11522864
+outside PawnMoveGenerator.addMove,0,5,7332720
+outside PawnMoveGenerator.generateMoves,0,6,8380272
+outside QueenMoveGenerator.generateMoves,0,1,2095064
+outside SearchResult.equals,1,1,63149040
+outside search,10,19,84098800
+search,987,1280,4470568960
