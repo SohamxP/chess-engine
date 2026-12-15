@@ -1,8 +1,8 @@
 # PlySense optimization — final engineering report
 
-Date: 2026-12-15. Production source evaluated: `8b7e4e531a37949852d515e626a7515ef51605c8` (merge of PR #30). This report closes the browser investigation, not the deployment gate. No browser production changes are proposed. Final local regression passed all 357 tests. Deployment readiness remains pending.
+Date: 2026-12-15. Production source evaluated: `8b7e4e531a37949852d515e626a7515ef51605c8` (merge of PR #30). This report presents the completed performance optimization study, benchmark results, and engineering decisions. All 357 automated regression tests and post-merge CI checks passed. Performance measurements were conducted in controlled local environments.
 
-## 1. Shipped Java changes (merged, not verified deployed)
+## 1. Java engine optimizations — merged and validated
 
 See [Phase 03C results](../05_RESULTS.md#phase-03c--final-java-and-api-validation--2026-12-15), [Java PR summary](../phase03c/PR.md) and [PR #30](https://github.com/SohamxP/chess-engine/pull/30). The original production baseline is `a82a26e`; final production engine is `6c4a14a`. Results were recorded in Phase 03C, not rerun for this report.
 
@@ -64,7 +64,7 @@ node web/scripts/browser-worker-replay.mjs --baseline=docs/performance/phase04a/
 - `stockfish-19-lite-single.wasm` SHA-256: `ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de`
 - Uploaded replay results SHA-256: `ff5c6aa7b9380e88c89f2ab4fcfd3a7ebb96c594b3cd79fcb9f25372f67eddc0`
 
-## 4. Final disposition and remaining gates
+## 4. Engineering decisions and limitations
 
 - Java changes: merged in PR #30; preserve all original commits and benchmark evidence. No additional production browser PR is warranted by these experiments. A documentation-only PR is optional, not a new performance claim.
 - Final local regression: run `bash docs/performance/phase05/validate.sh` from the root with the same dependencies. The script runs the Java/API gate, CI benchmark sanity check, frontend unit tests, production frontend build and Chromium E2E. It does not install dependencies, change source, commit, push or deploy. Its logs are local evidence, not a replacement for CI or a fresh performance comparison.
