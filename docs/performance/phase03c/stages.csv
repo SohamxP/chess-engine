@@ -1,0 +1,17 @@
+version,depth,stage,n,p50_ai_ms,max_ai_ms
+original,1,early,16,0.8087,2.5084
+original,1,middle,46,1.163,8.9894
+original,1,endgame,2,1.1872,1.2896
+original,2,early,24,8.2763,57.1152
+original,2,middle,50,11.6864,42.96
+original,2,endgame,15,3.5231,6.7458
+original,3,early,8,32.4306,159.912
+original,3,middle,4,38.3164,49.5311
+final,1,early,16,0.3374,1.1672
+final,1,middle,46,0.5105,2.8146
+final,1,endgame,2,0.3909,0.4271
+final,2,early,24,2.2876,6.0
+final,2,middle,50,2.775,9.9612
+final,2,endgame,15,1.3153,2.6426
+final,3,early,8,7.9095,25.1393
+final,3,middle,4,5.8522,6.564

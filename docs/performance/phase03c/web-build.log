@@ -1,0 +1,17 @@
+> plysense-web@1.0.0 prebuild
+> node scripts/copy-stockfish.mjs
+
+Staged Stockfish Lite browser worker for local game review.
+
+> plysense-web@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.2.2 building client environment for production...
+transforming...
+✓ 47 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.68 kB │ gzip:   0.41 kB
+dist/assets/index-DtGglWlk.css   33.56 kB │ gzip:   7.86 kB
+dist/assets/index-DKEv07Sv.js   334.04 kB │ gzip: 104.36 kB
+✓ built in 424ms

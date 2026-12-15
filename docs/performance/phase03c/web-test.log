@@ -1,0 +1,22 @@
+> plysense-web@1.0.0 test
+> vitest run
+
+
+ RUN  v4.0.7 /Users/soham/Projects/ChessEngine/target/validation/web
+
+ ✓ src/review.test.ts (12 tests) 5ms
+ ✓ src/chess.test.ts (12 tests) 7ms
+ ✓ src/archive.test.ts (7 tests) 17ms
+ ✓ src/analysis.test.ts (5 tests) 7ms
+ ✓ src/adaptiveTraining.test.ts (10 tests) 24ms
+ ✓ src/pgnImport.test.ts (8 tests) 35ms
+ ✓ src/practice.test.ts (6 tests) 23ms
+ ✓ src/mistakePatterns.test.ts (7 tests) 33ms
+ ✓ src/analysisCache.test.ts (3 tests) 2ms
+ ✓ src/captures.test.ts (3 tests) 2ms
+ ✓ src/gameLibrary.test.ts (5 tests) 30ms
+
+ Test Files  11 passed (11)
+      Tests  78 passed (78)
+   Start at  04:27:25
+   Duration  270ms (transform 575ms, setup 0ms, collect 909ms, tests 185ms, environment 1ms, prepare 30ms)

@@ -399,6 +399,41 @@ Given the short depth-2 regressions, the separate [warmed repeat](phase03b/warm.
 
 **Keep the heuristic for the expanded workload.** Every primary JVM pair gained in geometric mean latency, including at depth 4 where 26 of 32 cases improved and both median per-case latency and p95 fell. That measured benefit and the allocation savings justify two hints per internal ply despite the shallow regressions. Workloads concentrated on the original six shallow searches could be slower. No strength or Elo inference. Reverting this isolated commit restores the corrected baseline. Stop after Phase 03B.
 
+## Phase 03C · Final Java and API validation · 2026-12-15
+
+**Ready for PR #1 review.** Keep production commit `6c4a14a` unchanged. Local main `a82a26e` supplies the original engine. Corrected pre-heuristic baseline `511ba02` isolates killer ordering. See the [PR summary](phase03c/PR.md), [reproduction guide](phase03c/README.md) and [environment](phase03c/environment.txt).
+
+### Production policy
+
+Spring game creation defaults to depth 2 and rejects values outside 1–3. Local HTTP checks confirmed both limits. The [three-way comparison](phase03c/policy.csv) used nine independent JVMs and 12 fixtures at depths 1–3. At default depth 2 with four workers, off / on / 4+ delivered 2,175 / 2,789 / 2,145 searches per second. Search p95 was 8.83 / 6.10 / 8.90 ms. The same ordering held for serial throughput and depth-3 throughput. A new depth gate would discard these gains. No policy change or limit increase. Depth 1 has no node savings and a variable throughput penalty. The earlier shallow six-call regression remains relevant for other mixes.
+
+### Cumulative results
+
+[Complete runs](phase03c/cumulative.csv) used all 102 frozen cases across 32 roots with three independent JVMs per build. Each case has 21 measured searches after warmup. The [case file](phase03c/cases.csv) preserves JVM p50 variability and pooled p95. The original/final pair order alternated. The corrected original was a temporary build changing only checked quiescence. All comparisons below are measured separately.
+
+| Comparison | Geometric speedup | Median case p50 reduction | Median case p95 ms | Allocated bytes reduction | Node reduction | Slower p50 cases |
+|---|---:|---:|---:|---:|---:|---:|
+| Original → corrected original | 1.004× | −0.02% | 14.277 → 13.466 | 1.37% | 1.17% | 52 |
+| Corrected original → 511ba02 | 4.886× | 79.61% | 13.466 → 2.725 | 88.67% | 0% | 0 |
+| 511ba02 → 6c4a14a | 1.107× | 3.54% | 2.725 → 2.363 | 15.56% | 15.65% | 30 |
+| Corrected original → final | 5.406× | 81.29% | 13.466 → 2.363 | 90.44% | 15.65% | 0 |
+| Original → final | 5.428× | 81.41% | 14.277 → 2.363 | 90.57% | 16.64% | 0 |
+
+[Regression details](phase03c/deltas.txt) include the intentional −354 → −425 cp correction at countercheck depth 3. Every final score and move matched the corrected original. Across the branch, all cases improved latency and allocation. Search work grew in 21 cases, up to 13.70% at promotion depth 2. Original/final pair speedups ranged from 5.407× to 5.487×. The shorter sampling protocol and separate off runs limit comparisons with Phase 03B.
+
+### HTTP and regression gate
+
+[Local HTTP](phase03c/http.csv) used one server launch per version, 640 new games at each of 1/4/8/16 clients and five measured calls per game. No errors or timeouts across 25,600 requests. Mixed throughput rose from 889 to 2,579 requests/s at one client and from 4,448 to 11,782 at 16. [Default-depth AI reply p95](phase03c/tails.csv) fell from 2.698 to 0.858 ms serially and 12.774 to 3.407 ms at 16. [Longer games](phase03c/stages.csv) reached middlegames and endgames via legal play. The PR summary details CPU, heap, GC, p99, all levels and limitations. These are loopback results.
+
+- [243 Maven tests](phase03c/maven.log), [eight perft checks](phase03c/perft.csv), [12 witnesses](phase03c/witnesses.csv), [draw checks](phase03c/draws.txt), concurrency, session isolation and root immutability passed. [Unpruned reference](phase03c/reference.csv) agreed in 68 completed cases with eight timeouts.
+- [Synthetic TT tests](phase03c/tt.log) passed. The [corpus](phase03c/probe.csv) still had zero adequate-depth score hits. [Isolated stress](phase03c/stress.csv) reached q16 / absolute ply 18 on the countercheck chain. All completed checks resolved legally. Two additional expensive unpruned runs exceeded eight seconds. Worst-case time and stack consumption remain unbounded by an explicit production resource budget.
+- [78 web tests](phase03c/web-test.log), [build](phase03c/web-build.log) and [36 E2E checks](phase03c/web-e2e.log) passed. No browser optimization or public deployment. Branch review found no unrelated files, credential pattern matches or artifacts over 1 MB. Stop pending approval.
+
+### Résumé metrics
+
+- Optimized a Java chess engine for 5.43× geometric mean speedup and 90.6% fewer allocated bytes across 102 benchmark cases in three independent JVM pairs.
+- Increased local Spring Boot throughput from 4,448 to 11,782 requests/s at 16 clients while reducing mixed-request p99 from 39.7 to 8.2 ms.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -411,6 +446,7 @@ Given the short depth-2 regressions, the separate [warmed repeat](phase03b/warm.
 | 003A | Frozen benchmark and correctness audit | phase03a/ and ledger | 44e67c5 | No candidate | Pre-existing checked-leaf issue | Stop before heuristic |
 | 003Q | Resolve checked quiescence | ChessAI, QuiescenceTest, ledger and phase03q/ | 97689d6 | Corrected baseline | 235 tests, eight perft checks, 12 witnesses | Keep, stop for approval |
 | 003B | Two quiet killers per internal ply | ChessAI, KillerMoveTest, ledger and phase03b/ | 511ba02 | 1.085× geometric mean on 102 cases | 239 tests, eight perft checks, score and move parity | Keep with shallow regressions, stop for approval |
+| 003C | Production policy and final validation | TT tests, ledger and phase03c/ | a82a26e and 511ba02 | 6c4a14a unchanged | Java, API and web gates passed | Ready for review |
 
 ## Regression gate
 
@@ -419,7 +455,8 @@ Given the short depth-2 regressions, the separate [warmed repeat](phase03b/warm.
 - [x] Benchmark parity and root immutability
 - [x] Repetition, 50/75-move and 3/5-fold rules
 - [x] Promotion, castling, en passant and undo
-- [ ] Web tests, build, E2E, cold/warm cache, cancellation, resume, browser memory, worker termination and cache versioning were outside Phases 01, 02A, 02B, 02C and 02D.
+- [x] Web tests, build and E2E in Phase 03C.
+- [ ] Browser-specific cache, cancellation, resume, memory and worker profiling remain deferred.
 - [x] Same-machine before/after runs for Phases 02A, 02B, 02C and 02D.
 
 ## No invented claims
