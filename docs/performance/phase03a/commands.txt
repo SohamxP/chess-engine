@@ -1,0 +1,32 @@
+# zsh, repository root at 44e67c5. Use a fresh output directory for new measurements.
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+d=docs/performance/phase03a
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+which jfr
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+# Corpus was frozen with shasum -a 256 "$d/corpus.tsv" > "$d/corpus.sha256".
+# Pilot omitted from baseline statistics. Zero warmups disables preheating.
+javac -cp "$cpclasses" -d target "$d/Corpus.java"
+java -cp "${cpclasses}:target" Corpus "$d/corpus.tsv" 0 1 > "$d/pilot.csv"
+set -eC
+shasum -a 256 -c "$d/corpus.sha256"
+javac -cp "$cpclasses" -d target "$d/Corpus.java"
+for run in 1 2 3; do
+    java -cp "${cpclasses}:target" Corpus "$d/corpus.tsv" 5 20 > "$d/baseline-$run.csv"
+    wc -l "$d/baseline-$run.csv"
+done
+python3 "$d/summarize.py" > "$d/summary.csv"
+python3 "$d/instrument.py"
+javac -sourcepath target/classes -cp "${cpclasses}:target" -d target target/AuditAI.java "$d/Audit.java" "$d/Replay.java" "$d/Reference.java" docs/performance/phase02b/SearchPerft.java
+java -cp "${cpclasses}:target" SearchPerft > "$d/perft.csv"
+diff docs/performance/phase02d/perft.csv "$d/perft.csv"
+java -cp "${cpclasses}:target" Reference "$d/corpus.tsv" > "$d/draws.txt"
+java -cp "${cpclasses}:target" Audit "$d/corpus.tsv" > "$d/audit.csv" 2> "$d/lines.txt"
+java -cp "${cpclasses}:target" Replay "$d/corpus.tsv" "$d/lines.txt" > "$d/replay.txt"
+python3 "$d/reference.py" > "$d/reference.csv"

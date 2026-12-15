@@ -286,6 +286,43 @@ Direct change from the original single-run Phase 01 values to the 02D standard-r
 
 No new board state or recursive changes. Stop after 02D. Revert only the local 02D commit if needed. GitHub was explicitly updated through accepted 02C before this experiment.
 
+## Phase 03A · Expanded baseline and search audit · 2026-12-15
+
+**Stopped at the correctness gate.** At [ChessAI.java lines 165–167](../../src/main/java/com/chessengine/ai/ChessAI.java#L165-L167), the quiescence limit returns static evaluation before checking whether the moving side is in check. This pre-existing behavior changed a root score in a controlled diagnostic. No production edits, killer heuristic, search optimization or strength claims. Geometric speedup, median improvement and regression counts require a candidate and are therefore unavailable.
+
+### Frozen corpus and baseline
+
+- Local `44e67c55a916d9c44c9f8dd1b3454d77dbd2134c` on perf/java-engine. [Environment](phase03a/environment.txt) matches 02D except HEAD. [Commands](phase03a/commands.txt) use Temurin 25.0.1+8, default G1 and a 4 GiB max heap on the same M4.
+- [Corpus](phase03a/corpus.tsv) and [SHA-256](phase03a/corpus.sha256) frozen before measurement. Six openings, six tactical positions, six quiet middlegames, six endgames, five rules fixtures and three history fixtures. The first three historical benchmark positions are represented by start, poisoned-rook and pawns. The original EngineBenchmark is unchanged.
+- [Runner](phase03a/Corpus.java) replays UCI sequences through legal play. The [pilot](phase03a/pilot.csv) sized the workload and is excluded. [JVM 1](phase03a/baseline-1.csv), [JVM 2](phase03a/baseline-2.csv) and [JVM 3](phase03a/baseline-3.csv) ran sequentially. Each preheated on three depth-2 passes, then ran five warmups and 20 measurements per case. All 32 roots at depths 2–4 plus six smaller depth-5 cases gave 102 cases and 6,120 recorded searches. The depth-5 subset is deliberately cheaper.
+- The runner times only production search and records per-thread allocated bytes. It checks legal moves, root identity and deterministic results including all counters. The [summarizer](phase03a/summarize.py) checks cross-JVM identity and computes nearest-rank p50/p95 within each JVM, then the median across JVMs. The [per-case table](phase03a/summary.csv) includes ranges, approximate nodes/s, quiescence nodes, cutoffs, TT hits, scores and UCI moves. Local timings are descriptive. No CI latency thresholds.
+
+| Depth | Cases | Median case p50 ms | Median case p95 ms | Median case bytes | Total nodes for one pass | Quiescence nodes |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 | 32 | 0.485 | 0.499 | 1,105,612 | 20,069 | 19,331 |
+| 3 | 32 | 2.559 | 2.743 | 5,533,200 | 97,242 | 93,477 |
+| 4 | 32 | 14.407 | 14.736 | 28,980,732 | 456,513 | 425,607 |
+| 5 | 6 | 2.565 | 2.784 | 6,649,628 | 14,745 | 11,388 |
+
+### Material quiescence finding
+
+[Instrumentation](phase03a/instrument.py) generates a separate class under target. The [audit](phase03a/Audit.java) first requires the traced baseline to equal each original SearchResult. It then tests sensitivity by allowing exactly one extra reply only at checked nonterminal leaves at quiescence ply eight. This bounded probe can itself reach another checked leaf. Its score is diagnostic, not a proposed fix or an independent exact value.
+
+- [Audit rows](phase03a/audit.csv) cover iterative-deepening visits, including repeated positions and earlier iterations. In 25 of 102 searches, 2,870 visits reached the cap in check. Of those, 69 had only one legal reply and it captured a piece on its destination.
+- [Witness lines](phase03a/lines.txt) record the largest static change per case with a sole capturing reply leading to a nonterminal, unchecked position. Fields are fixture and requested depth, UCI line, checked FEN, static cp, forced move and resulting cp from the same side. [Independent replay](phase03a/Replay.java) verified [all 12 recorded lines](phase03a/replay.txt) through public checked play. For example, Kiwipete depth 2 ends a line in check at −431 cp for White. The only legal move, a1d1, takes the checking queen and yields +475 cp.
+- At **countercheck depth 3**, the root changed from −354 to −425 cp under the probe. Both chose c4c5. The other 101 scores and all 102 selected moves matched. The recorded witness for a search need not be the line responsible for its root change.
+- Terminal adjudication runs before the cutoff, so the demonstrated failure involves a live checked position with available evasions. Both search modes share this cutoff. Agreement with the unpruned reference cannot certify it.
+
+### Other checks
+
+- TT lookup uses an adequate-depth guard, exact returns, lower bounds to raise alpha and upper bounds to lower beta. Stores compare the result to the original window. Of 4,993 hits, none qualified for score reuse in this corpus. They supplied preferred moves only. The audit therefore does not dynamically establish correct bound reuse.
+- Mate scores include ply. The current table is per search, and the full FEN, side to move and repetition counts constrain a hit to the same ply. No cross-ply hit occurred. The back-rank fixture returned e1e8 and +99,999 at depths 2–4. Revisit mate normalization if identity or table lifetime changes.
+- Stable root ordering and strict greater-than replacement preserve first-best ties. No measured nondeterminism. [Draw checks](phase03a/draws.txt) confirm that identical rook FENs with different histories diverge after h7h8 (fivefold vs ongoing). Claimed draws return zero and no move. The engine intentionally does not auto-claim. Mate/stalemate precede automatic draw tests.
+- [Maven](phase03a/maven.log) passed all 229 tests with zero skips. [Search perft](phase03a/perft.csv) matched the six depth-3 and both depth-4 references.
+- [Reference comparisons](phase03a/reference.csv) used [separate JVMs](phase03a/reference.py) and [public searches](phase03a/Reference.java) with a four-second wall limit per case including startup. All 68 completed cases agreed on score and move (29/24/9/6 at depths 1/2/3/4). Eight timed out, including countercheck at depth 1. Deeper unpruned runs on those fixtures were skipped. There is no unpruned depth-3 countercheck result.
+
+**Decision** — Resolve the in-check quiescence policy separately before testing killer moves. No heuristic or production fix was made.
+
 ## Experiments
 
 | ID | Scope | Files | Before | After | Correctness | Decision |
@@ -295,6 +332,7 @@ No new board state or recursive changes. Stop after 02D. Revert only the local 0
 | 002B | Reuse generated moves | Game, ChessAI, SearchNodeTest, ledger and phase02b/ | Fresh 403f854 runs | Paired table above | 220 passed, exact parity | Keep, stop for approval |
 | 002C | Scratch candidate board | Board, Game, LegalMoveGenerator, tests, ledger and phase02c/ | Fresh af6c15b runs | Paired table above | 225 passed, exact parity | Keep, stop for approval |
 | 002D | Direct attack matching | AttackDetector, tests, ledger and phase02d/ | Fresh 4c92d0c runs | Paired table above | 229 passed, exact parity | Keep, stop for approval |
+| 003A | Frozen benchmark and correctness audit | phase03a/ and ledger | 44e67c5 | No candidate | Pre-existing checked-leaf issue | Stop before heuristic |
 
 ## Regression gate
 
