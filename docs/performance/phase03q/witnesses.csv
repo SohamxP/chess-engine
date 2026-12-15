@@ -1,0 +1,13 @@
+id,requested_depth,iteration,forced_move,old_cp,expected_cp,new_cp,unpruned_cp
+sicilian,4,4,e1d1,-780,123,123,123
+queens-gambit,4,4,e8d7,104,1008,1008,1008
+italian,4,4,e1d1,-815,88,88,88
+french,3,3,e8d8,-793,110,110,110
+french,4,4,c3d4,-1190,-284,-284,-284
+english,4,4,e8f8,-39,863,863,863
+kiwipete,2,2,a1d1,-431,475,475,475
+kiwipete,3,2,a1d1,-431,475,475,475
+kiwipete,4,2,a1d1,-431,475,475,475
+countercheck,2,2,a4d1,-1717,-814,-814,-814
+countercheck,3,2,a4d1,-1717,-814,-814,-814
+countercheck,4,2,a4d1,-1717,-814,-814,-814

@@ -1,0 +1,7 @@
+search 1030 attack 371 toLowerCase 175 isUpperCase 0
+matches 175 with case conversion or classification 175
+attackedAlong 141 with case conversion or classification 0
+isKingInCheck 3 with case conversion or classification 0
+isSquareAttacked 52 with case conversion or classification 0
+matches called at line 69 20
+matches called at line 55 155

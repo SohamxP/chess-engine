@@ -1,0 +1,20 @@
+# PlySense Java search baseline
+# generated_utc=2026-12-15T10:04:59.470808Z
+# java_version=25.0.1
+# java_vm=OpenJDK 64-Bit Server VM
+# os=Mac OS X/aarch64
+# processors=10
+# max_heap_bytes=4294967296
+# git_sha=511ba02a4832bb8591fb2bf062eeef0b385699f5+ChessAI-2eefaa8c91c670bf9126e5c864af607e6bdc8b9d
+# depth=3 warmup=5 runs=15
+# Caveat: run after build, while idle; latency and allocation vary by machine and JIT.
+position,strategy,depth,runs,median_ms,p95_ms,median_allocated_bytes,median_nodes,median_cutoffs,median_tt_hits,median_quiescence_nodes,score_cp,best_uci
+start,without-pruning,3,15,100.036,102.956,188627568,27447,0,0,27027,24,d2d4
+start,alpha-beta-tt-repeated,3,15,2.348,2.615,5041792,655,549,20,576,24,d2d4
+start,alpha-beta-tt,3,15,1.967,2.136,4483352,655,549,20,576,24,d2d4
+tactical,without-pruning,3,15,254.025,257.470,445204336,77363,0,0,76885,-501,d1g4
+tactical,alpha-beta-tt-repeated,3,15,3.536,3.911,6418480,952,670,19,820,-501,d1g4
+tactical,alpha-beta-tt,3,15,2.709,2.985,5372520,952,670,19,820,-501,d1g4
+endgame,without-pruning,3,15,0.437,0.514,1241344,293,0,0,251,0,e2e4
+endgame,alpha-beta-tt-repeated,3,15,0.135,0.167,393376,86,65,6,63,0,e2e4
+endgame,alpha-beta-tt,3,15,0.114,0.139,356120,86,65,6,63,0,e2e4

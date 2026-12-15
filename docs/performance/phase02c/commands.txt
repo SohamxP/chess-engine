@@ -1,0 +1,40 @@
+# Recorded commands from project root, zsh. Use fresh output paths for a rerun.
+# B = clean af6c15b. C = same tree with the Phase 02C edits.
+# Keep the baseline class files across Maven clean.
+set -e
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+prior=docs/performance/phase02b
+d=docs/performance/phase02c
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+which jfr
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/baseline.log" 2>&1
+tmp=$(mktemp -d /tmp/phase02c.XXXXXX)
+cp -R target/classes target/test-classes "$tmp/"
+bash "$prior/benchmark.sh" "$d/b1" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA"
+# With Phase 02C production and test edits applied, before committing
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+set -e
+base=docs/performance/phase01
+candidate="$GITHUB_SHA+Board-$(git hash-object src/main/java/com/chessengine/board/Board.java)+Game-$(git hash-object src/main/java/com/chessengine/game/Game.java)+LegalMoveGenerator-$(git hash-object src/main/java/com/chessengine/rules/LegalMoveGenerator.java)"
+for run in c1 c2 b2 b3 c3; do
+    case "$run" in
+        b*) bash "$prior/benchmark.sh" "$d/$run" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA" ;;
+        c*) bash "$prior/benchmark.sh" "$d/$run" "$cpclasses" "$candidate" ;;
+    esac
+    grep ',alpha-beta-tt,' "$d/$run-depth3.csv"
+done
+javac -cp "$cpclasses" -d target "$base/Profile.java" "$base/Summary.java" "$prior/SearchPerft.java"
+java -cp "${cpclasses}:target" Profile target/phase02c.jfr 100 > "$d/results.csv"
+cp target/phase02c.jfr "$d/profile.jfr"
+java -cp target Summary "$d/profile.jfr" > "$d/summary.csv"
+diff "$prior/results.csv" "$d/results.csv"
+java -cp "${cpclasses}:target" SearchPerft > "$d/perft.csv"
+diff "$prior/perft.csv" "$d/perft.csv"
+head -14 "$d/summary.csv"
+python3 "$d/compare.py" > "$d/comparison.csv"

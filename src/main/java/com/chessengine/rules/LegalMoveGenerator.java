@@ -4,6 +4,7 @@ import com.chessengine.board.Board;
 import com.chessengine.board.Move;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class LegalMoveGenerator {
     private final MoveGenerator moveGenerator = new MoveGenerator();
@@ -14,20 +15,43 @@ public class LegalMoveGenerator {
         if (board == null || !moveGenerator.isInsideBoard(row, col)) return legalMoves;
         char piece = board.getPiece(row, col);
         if (piece == '.') return legalMoves;
-        boolean white = Character.isUpperCase(piece);
+        appendLegalMoves(board, row, col, piece, kingSafetyTest(board, Character.isUpperCase(piece)), legalMoves);
+        return legalMoves;
+    }
+
+    /** One scratch board for the entire side, in the original row-major order. */
+    public List<Move> generateAllLegalMoves(Board board) {
+        List<Move> result = new ArrayList<>();
+        boolean white = board.isWhiteToMove();
+        Predicate<Move> safe = kingSafetyTest(board, white);
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                char piece = board.getPiece(row, col);
+                if (piece != '.' && Character.isUpperCase(piece) == white) {
+                    appendLegalMoves(board, row, col, piece, safe, result);
+                }
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private Predicate<Move> kingSafetyTest(Board board, boolean white) {
+        return board.candidateTest(candidate -> !attackDetector.isKingInCheck(candidate, white));
+    }
+
+    private void appendLegalMoves(Board board, int row, int col, char piece,
+                                  Predicate<Move> safe, List<Move> legalMoves) {
         for (Move move : moveGenerator.generateMoves(board, row, col)) {
             if (Character.toLowerCase(piece) == 'k'
                     && Math.abs(move.getToCol() - col) == 2) {
+                boolean white = Character.isUpperCase(piece);
                 // Castling is illegal out of check or through an attacked transit square.
                 if (attackDetector.isKingInCheck(board, white)) continue;
                 int transitCol = col + (move.getToCol() > col ? 1 : -1);
                 if (attackDetector.isSquareAttacked(board, row, transitCol, !white)) continue;
             }
-            Board simulated = board.copy();
-            simulated.makeMove(move);
-            if (!attackDetector.isKingInCheck(simulated, white)) legalMoves.add(move);
+            if (safe.test(move)) legalMoves.add(move);
         }
-        return legalMoves;
     }
 
     public boolean isLegalMove(Board board, Move move) {

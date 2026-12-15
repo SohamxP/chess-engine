@@ -1,0 +1,40 @@
+# zsh from the repository root. Use an empty output directory populated with
+# Trace.java, trace.py and compare.py from this directory for a fresh replay.
+export JAVA_HOME=$(/usr/libexec/java_home); export PATH="$JAVA_HOME/bin:$PATH"; d=docs/performance/phase03q; a=docs/performance/phase03a; cpclasses=target/classes:target/test-classes;
+# Start at 97689d6 with no production edits.
+{ git rev-parse HEAD; mvn -v; java -XX:+PrintCommandLineFlags -version; sw_vers; which jfr; sysctl machdep.cpu.brand_string hw.memsize hw.ncpu; } > "$d/environment.txt" 2>&1
+mvn --batch-mode clean verify > "$d/before-maven.log" 2>&1
+set -e
+git diff --exit-code 44e67c5 97689d6 -- src
+shasum -a 256 -c "$a/corpus.sha256"
+python3 "$a/instrument.py"
+javac -cp "$cpclasses" -d target "$a/Corpus.java" target/AuditAI.java "$a/Audit.java" "$a/Replay.java"
+java -cp "${cpclasses}:target" Audit "$a/corpus.tsv" > "$d/before-audit.csv" 2> "$d/before-lines.txt"
+diff "$a/audit.csv" "$d/before-audit.csv"
+diff "$a/lines.txt" "$d/before-lines.txt"
+java -cp "${cpclasses}:target" Replay "$a/corpus.tsv" "$d/before-lines.txt" > "$d/before-replay.txt"
+# Add only QuiescenceTest.java. Confirm four failed assertions.
+mvn --batch-mode -Dtest=QuiescenceTest test > "$d/red.log" 2>&1 || test $? -eq 1
+# Apply only the Phase 03-Q ChessAI.java diff.
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+set -eC
+git hash-object src/main/java/com/chessengine/ai/ChessAI.java > "$d/production-blob.txt"
+shasum -a 256 -c "$a/corpus.sha256"
+javac -cp "$cpclasses" -d target "$a/Corpus.java" "$a/Reference.java" "$a/Replay.java" docs/performance/phase02b/SearchPerft.java
+java -cp "${cpclasses}:target" SearchPerft > "$d/perft.csv"
+diff "$a/perft.csv" "$d/perft.csv"
+java -cp "${cpclasses}:target" Replay "$a/corpus.tsv" "$a/lines.txt" > "$d/replay.txt"
+java -cp "${cpclasses}:target" Reference "$a/corpus.tsv" > "$d/draws.txt"
+diff "$a/draws.txt" "$d/draws.txt"
+for run in 1 2 3; do
+    java -cp "${cpclasses}:target" Corpus "$a/corpus.tsv" 5 20 > "$d/baseline-$run.csv"
+    wc -l "$d/baseline-$run.csv"
+done
+python3 "$a/reference.py" > "$d/reference.csv"
+set -e
+sed 's|here = Path(__file__).parent|here = Path("docs/performance/phase03q")|; s|here / "corpus.tsv"|here.parent / "phase03a" / "corpus.tsv"|' "$a/summarize.py" > target/SummarizeQ.py
+python3 target/SummarizeQ.py > "$d/summary.csv"
+python3 "$d/trace.py"
+javac -sourcepath target/classes -cp "${cpclasses}:target" -d target target/BeforeQ.java target/AfterQ.java "$d/Trace.java"
+java -cp "${cpclasses}:target" Trace "$a/corpus.tsv" "$a/lines.txt" > "$d/depths.csv" 2> "$d/witnesses.csv"
+python3 "$d/compare.py" > "$d/report.txt"

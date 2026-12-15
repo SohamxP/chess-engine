@@ -1,0 +1,35 @@
+base checked 45594 maxQ 11
+base exact 0
+base lower 0
+base upper 0
+cand checked 37376 maxQ 11
+cand exact 0
+cand lower 0
+cand upper 0
+reference matches 68 timeouts [('queens-gambit', '2'), ('italian', '2'), ('french', '2'), ('kiwipete', '1'), ('central-tension', '1'), ('promotion-net', '2'), ('countercheck', '1'), ('castle-ep', '2')]
+worst p50_ms_reduction_pct
+poisoned-rook 4 -8.8718 -8.1832 -4.1843 -3.6257 0
+back-rank 2 -8.8017 -6.8013 -2.2222 -2.2664 0
+rook-pawn 2 -7.8407 -12.719 -2.8571 -4.1036 0
+locked-wings 2 -7.7776 -15.5532 -3.4286 -3.0772 0
+central-tension 4 -7.6061 -9.8028 -4.6602 -4.6401 0
+worst p95_ms_reduction_pct
+english 2 -3.2786 -24.4304 4.7619 3.8374 1
+locked-wings 2 -7.7776 -15.5532 -3.4286 -3.0772 0
+rook-pawn 2 -7.8407 -12.719 -2.8571 -4.1036 0
+central-tension 4 -7.6061 -9.8028 -4.6602 -4.6401 0
+poisoned-rook 4 -8.8718 -8.1832 -4.1843 -3.6257 0
+worst nodes_reduction_pct
+promotion 2 -1.002 1.6063 -13.6986 -2.1497 1
+promotion 3 -2.3907 -2.0235 -8.1967 -1.6998 0
+promotion 4 3.4494 2.848 -5.125 4.2589 3
+central-tension 4 -7.6061 -9.8028 -4.6602 -4.6401 0
+poisoned-rook 4 -8.8718 -8.1832 -4.1843 -3.6257 0
+p50_ms largest saving ('italian', 4) 101.03895800000001 total saving 309.4107449999998
+totals 2275.2842060000003 1965.8734609999997
+nodes largest saving ('italian', 4) 23786.0 total saving 91012.0
+totals 581670.0 490658.0
+bytes largest saving ('italian', 4) 184397672.0 total saving 659142056.0
+totals 4237432216.0 3578290160.0
+faster in 0/1/2/3 pairs [32, 13, 7, 50]
+non-overlapping ranges faster/slower 48 19

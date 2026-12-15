@@ -1,0 +1,23 @@
+jdk.ExecutionSample {
+  startTime = 18:49:32.518 (2026-12-14)
+  sampledThread = "main" (javaThreadId = 3)
+  state = "STATE_RUNNABLE"
+  stackTrace = [
+    com.chessengine.board.Board.makeMove(Move) line: 94
+    com.chessengine.rules.LegalMoveGenerator.generateLegalMoves(Board, int, int) line: 27
+    com.chessengine.rules.LegalMoveGenerator.isLegalMove(Board, Move) line: 44
+    com.chessengine.game.Game.repetitionKey() line: 295
+    com.chessengine.game.Game.recordPosition() line: 274
+    com.chessengine.game.Game.applyLegalMove(Move) line: 168
+    com.chessengine.game.Game$SearchNode.child(Move) line: 77
+    com.chessengine.ai.ChessAI.negamax(Game$SearchNode, int, int, int, int, ChessAI$SearchStats, Map, boolean, boolean) line: 127
+    com.chessengine.ai.ChessAI.negamax(Game$SearchNode, int, int, int, int, ChessAI$SearchStats, Map, boolean, boolean) line: 127
+    com.chessengine.ai.ChessAI.runSearch(Game, int, boolean, boolean) line: 76
+    com.chessengine.ai.ChessAI.search(Game, int) line: 36
+    com.chessengine.api.ChessGameService.aiMove(UUID) line: 98
+    Profile.session(int) line: 28
+    Profile.main(String[]) line: 64
+  ]
+}
+
+

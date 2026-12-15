@@ -1,0 +1,6 @@
+fifty-claim FIFTY_MOVE_RULE claimed=SearchResult[bestMove=null, scoreCentipawns=0, depth=2, nodesVisited=1, alphaBetaCutoffs=0, transpositionHits=0, quiescenceNodes=0]
+auto-draw-edge FIFTY_MOVE_RULE claimed=SearchResult[bestMove=null, scoreCentipawns=0, depth=2, nodesVisited=1, alphaBetaCutoffs=0, transpositionHits=0, quiescenceNodes=0]
+knight-repeat THREEFOLD_REPETITION claimed=SearchResult[bestMove=null, scoreCentipawns=0, depth=2, nodesVisited=1, alphaBetaCutoffs=0, transpositionHits=0, quiescenceNodes=0]
+rook-cycle 4k3/7r/8/8/8/8/8/R3K3 b - - 15 8 count=4 after h7h8=DRAW_FIVEFOLD_REPETITION
+rook-cycle THREEFOLD_REPETITION claimed=SearchResult[bestMove=null, scoreCentipawns=0, depth=2, nodesVisited=1, alphaBetaCutoffs=0, transpositionHits=0, quiescenceNodes=0]
+rook-fresh 4k3/7r/8/8/8/8/8/R3K3 b - - 15 8 count=1 after h7h8=IN_PROGRESS

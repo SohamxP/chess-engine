@@ -1,0 +1,3 @@
+position=start depth=3 nodes=8902 duration_seconds=0.015
+position=kiwipete depth=3 nodes=97862 duration_seconds=0.068
+position=endgame depth=3 nodes=2812 duration_seconds=0.009

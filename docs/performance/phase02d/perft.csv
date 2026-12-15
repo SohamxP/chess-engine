@@ -1,0 +1,9 @@
+position,depth,expected,actual
+start,3,8902,8902
+kiwipete,3,97862,97862
+endgame,3,2812,2812
+castling,3,9467,9467
+promotion,3,62379,62379
+tactical,3,89890,89890
+start,4,197281,197281
+kiwipete,4,4085603,4085603

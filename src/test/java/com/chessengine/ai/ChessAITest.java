@@ -161,8 +161,10 @@ public class ChessAITest {
 
     @Test void rejectsZeroAndNegativeDepth() {
         Game game = new Game();
+        String before = game.getSearchKey();
         assertThrows(IllegalArgumentException.class, () -> ai.search(game, 0));
         assertThrows(IllegalArgumentException.class, () -> ai.searchWithoutPruning(game, -1));
+        assertEquals(before, game.getSearchKey());
     }
 
     @Test void rejectsNullGame() {

@@ -1,0 +1,41 @@
+# Recorded commands from project root, zsh. Use fresh output paths for a rerun.
+# A = clean 403f854. B = same tree with the two production files and SearchNodeTest
+# from the Phase 02B commit. Keep the baseline class files across Maven clean.
+set -e
+export JAVA_HOME=$(/usr/libexec/java_home)
+export PATH="$JAVA_HOME/bin:$PATH" GITHUB_SHA=$(git rev-parse HEAD)
+d=docs/performance/phase02b
+cpclasses=target/classes:target/test-classes
+git rev-parse HEAD
+mvn -v
+java -XX:+PrintCommandLineFlags -version
+sw_vers
+which jfr
+sysctl machdep.cpu.brand_string hw.memsize hw.ncpu
+mvn --batch-mode clean verify > "$d/baseline.log" 2>&1
+tmp=$(mktemp -d /tmp/phase02b.XXXXXX)
+cp -R target/classes target/test-classes "$tmp/"
+bash "$d/benchmark.sh" "$d/a1" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA"
+
+# After applying only the Phase 02B source and test edits, before committing:
+mvn --batch-mode clean verify > "$d/maven.log" 2>&1
+set -e
+base=docs/performance/phase01
+candidate="$GITHUB_SHA+Game-$(git hash-object src/main/java/com/chessengine/game/Game.java)+ChessAI-$(git hash-object src/main/java/com/chessengine/ai/ChessAI.java)"
+for run in b1 b2 a2 a3 b3; do
+    case "$run" in
+        a*) bash "$d/benchmark.sh" "$d/$run" "$tmp/classes:$tmp/test-classes" "$GITHUB_SHA" ;;
+        b*) bash "$d/benchmark.sh" "$d/$run" "$cpclasses" "$candidate" ;;
+    esac
+    grep ',alpha-beta-tt,' "$d/$run-depth3.csv"
+done
+javac -cp "$cpclasses" -d target "$base/Profile.java" "$base/Summary.java"
+java -cp "${cpclasses}:target" Profile target/phase02b.jfr 100 > "$d/results.csv"
+cp target/phase02b.jfr "$d/profile.jfr"
+java -cp target Summary "$d/profile.jfr" > "$d/summary.csv"
+diff docs/performance/phase02a/results.csv "$d/results.csv"
+head -15 "$d/summary.csv"
+javac -cp "$cpclasses" -d target "$d/SearchPerft.java"
+java -cp "${cpclasses}:target" SearchPerft > "$d/perft.csv"
+python3 "$d/compare.py" > "$d/comparison.csv"
+jfr print --events jdk.ExecutionSample --stack-depth 64 "$d/profile.jfr" | awk 'BEGIN{RS="jdk.ExecutionSample "}/LegalMoveGenerator.isLegalMove/{print "jdk.ExecutionSample "$0}' > "$d/validation-stack.txt"

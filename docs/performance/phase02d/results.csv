@@ -1,0 +1,16 @@
+position,depth,move,cp,nodes,cutoffs,hits,qnodes
+start,1,d2d4,24,20,19,0,20
+start,2,d2d4,0,86,59,0,66
+start,3,d2d4,24,666,553,20,587
+tactical,1,d1e2,-503,39,24,0,39
+tactical,2,d1g4,-503,160,105,0,141
+tactical,3,d1g4,-501,960,679,19,828
+endgame,1,e2e4,24,6,5,0,6
+endgame,2,e2e4,0,23,15,0,17
+endgame,3,e2e4,0,86,65,6,63
+rights,1,e5f6,-153,36,33,0,36
+rights,2,e5f6,-153,778,478,0,745
+rights,3,e5f6,-129,1955,1535,33,1825
+threefold,1,d2d4,24,20,19,0,20
+threefold,2,d2d4,0,86,59,0,66
+threefold,3,d2d4,24,666,553,20,587
