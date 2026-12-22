@@ -33,6 +33,7 @@ public final class BitboardSearch {
     private final int[][][] history = new int[2][64][64];
     private final int[][] pvTable = new int[MAX_ABS_PLY + 1][MAX_ABS_PLY + 1];
     private final int[] pvLength = new int[MAX_ABS_PLY + 1];
+    private final int[] seeGainBuf = new int[32];
 
     // Per-search runtime state
     private SearchLimits limits;
@@ -409,7 +410,7 @@ public final class BitboardSearch {
 
             // SEE bad-capture pruning in quiescence (never when in check or promoting)
             if (!inCheck && config.useQSeePruning() && BitMove.isCapture(move) && !BitMove.isPromotion(move)) {
-                if (StaticExchangeEvaluator.see(pos, move) < 0) continue;
+                if (StaticExchangeEvaluator.see(pos, move, seeGainBuf) < 0) continue;
             }
 
             if (!pos.makeMove(move)) continue;
@@ -453,7 +454,7 @@ public final class BitboardSearch {
                     mvv += MVV_LVA_VAL[BitMove.promoPiece(BitMove.promo(m), true)];
                 }
                 if (config.useSEE() && BitMove.isCapture(m) && !BitMove.isPromotion(m)) {
-                    int seeVal = StaticExchangeEvaluator.see(pos, m);
+                    int seeVal = StaticExchangeEvaluator.see(pos, m, seeGainBuf);
                     score = (seeVal >= 0 ? 1_000_000 : -1_000_000) + seeVal * 10 + mvv;
                 } else {
                     score = 1_000_000 + mvv;

@@ -27,7 +27,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M1 | Repository audit and reproducible baseline | **Complete** |
 | M2 | Board representation and low-level optimization | **Complete** |
 | M3 | Search algorithm optimization | **Complete** |
-| M4 | JVM profiling and memory engineering | Pending |
+| M4 | JVM profiling and memory engineering | **Complete** |
 | M5 | Parallel search and concurrency | Pending |
 | M6 | UCI compatibility and playing-strength evaluation | Pending |
 | M7 | Position evaluation | Pending |
@@ -147,6 +147,18 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - **Fixed-time 30 ms tactical check:** `CONSERVATIVE` avg depth `5.63` vs `FULL` avg depth **`10.75`** (`8/8` forced mates/best tactics found; `b1b7` is also mate-in-2 alongside `b1b8`).
 - **Validation:** `mvn test`: **252/252 passed** (`BitboardSearchTest` verifies legacy parity, mate normalization, SEE, fixed-node & cancellation limits).
 - **Limitation:** Search node reductions do not guarantee higher Elo until verified in M6 tournament matches. Legacy `ChessAI` retained for `TranspositionTest` reflection compatibility.
+
+## M4 Results — JFR Allocation Profiling, Zero-Alloc SEE & TT Sizing
+- **Methodology:** JFR (`settings=profile`) on 7.27M-node sustained search (8 passes × 6 positions × 150K nodes), bounded TT memory sweep (`1–64 MiB`, 909K nodes), and 3 independent JVM forks × 5 warmups × 10 trials at depth 6 (`-Xmx2g`, Temurin 25.0.1, Apple M4). Note: JMH not downloaded offline; multi-fork runner provides explicit min/p50/max/mean/sd distributions.
+- **Top JFR hotspot eliminated:** `int[] gain = new int[32]` inside `StaticExchangeEvaluator.see()` caused **92.6% (`432.7 MB`) of all search allocations**. Added zero-allocation `see(pos, move, int[] gain)` reusing a thread-local buffer in `BitboardSearch`.
+- **Before → After (7.27M nodes):**
+  - Search allocation: `428.95 MB` (`58.97 B/node`) → **`1.11 MB` (`0.15 B/node`, `99.74%` reduction; root FEN parsing only)**.
+  - GC pauses: `4 pauses / 5.12 ms` → **`0 pauses / 0.00 ms`**.
+  - Sustained throughput: `5.28M NPS` (`1,378 ms`) → **`6.34M NPS` (`1,147 ms`, `+20.2%` NPS)**.
+  - JFR search-loop allocations: **0 `com.chessengine` samples** after fix (only `TranspositionTable.<init>` at startup).
+- **TT memory-budget sweep (`tt_sizes_after.csv`, 909K nodes):** `1 MiB` (`84.9%` fill, `73K` collisions, `218.5 ms`) → `2–4 MiB` (`61–38%` fill, `33.2–33.6%` hit rate, **`133.8–134.0 ms`, `6.79M NPS`**) → `8–64 MiB` (`33.9–34.1%` hit rate, flat `137.6–142.4 ms`).
+- **3-fork depth-6 trials (`fork_1..3.csv`, 466K nodes):** median p50 `73.43 ms` (`71.98–74.26 ms`), `6.35M NPS`, **`0` GC pauses**.
+- **Validation:** `mvn test`: **252/252 passed**. Binary `*.jfr` recordings excluded from Git staging; summaries saved in `jfr_before.txt` and `jfr_after.txt`.
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 

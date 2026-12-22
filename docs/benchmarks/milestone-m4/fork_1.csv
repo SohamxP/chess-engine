@@ -1,0 +1,2 @@
+workload,min_ms,p50_ms,max_ms,mean_ms,sd_ms,nodes,p50_alloc_bytes,p50_nps,gc_count,gc_ms
+d6_6pos,71.620,74.259,120.659,82.177,16.362,466388,138328,6280537,0,0

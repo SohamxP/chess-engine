@@ -1,0 +1,47 @@
+=== JFR SUMMARY: docs/benchmarks/milestone-m4/m4_before.jfr ===
+exec_samples=129 alloc_samples=480 alloc_weight_bytes=467203976
+gc_pause_events=4 gc_total_pause_ms=5.117 gc_max_pause_ms=1.872
+
+--- Top 15 CPU Leaf Frames ---
+              28 ( 21.7%) com.chessengine.engine.BitboardPosition.generatePseudoLegal
+              16 ( 12.4%) com.chessengine.engine.BitboardPosition.isSquareAttacked
+              12 (  9.3%) com.chessengine.engine.BitboardSearch.negamax
+              10 (  7.8%) com.chessengine.engine.BitboardEvaluator$BaselineEvaluator.evaluate
+              10 (  7.8%) com.chessengine.engine.BitboardSearch.scoreMoves
+              10 (  7.8%) com.chessengine.engine.BitboardPosition.unmakeMove
+               9 (  7.0%) com.chessengine.engine.StaticExchangeEvaluator.leastValuableAttacker
+               8 (  6.2%) com.chessengine.engine.BitboardSearch.pickBestMove
+               8 (  6.2%) com.chessengine.engine.BitboardSearch.quiescence
+               5 (  3.9%) com.chessengine.engine.BitboardPosition.makeMove
+               3 (  2.3%) com.chessengine.engine.BitAttacks.rookAttacks
+               3 (  2.3%) com.chessengine.engine.BitAttacks.negRay
+               2 (  1.6%) com.chessengine.engine.BitboardPosition.isRepetitionSinceIrreversible
+               1 (  0.8%) com.chessengine.engine.BitMove.isCapture
+               1 (  0.8%) com.chessengine.engine.BitboardPosition.repetitionHash
+
+--- Top 15 Inclusive com.chessengine CPU Frames ---
+             129 (100.0%) com.chessengine.engine.BitboardSearch.negamax
+             129 (100.0%) com.chessengine.engine.BitboardSearch.search
+             129 (100.0%) com.chessengine.engine.BitboardSearch.searchRoot
+              54 ( 41.9%) com.chessengine.engine.BitboardSearch.quiescence
+              32 ( 24.8%) com.chessengine.engine.BitboardPosition.generatePseudoLegal
+              19 ( 14.7%) com.chessengine.engine.BitboardPosition.makeMove
+              18 ( 14.0%) com.chessengine.engine.BitboardPosition.isSquareAttacked
+              11 (  8.5%) com.chessengine.engine.StaticExchangeEvaluator.see
+              11 (  8.5%) com.chessengine.engine.BitboardPosition.unmakeMove
+              10 (  7.8%) com.chessengine.engine.BitboardEvaluator$BaselineEvaluator.evaluate
+              10 (  7.8%) com.chessengine.engine.BitboardPosition.isInCheck
+              10 (  7.8%) com.chessengine.engine.BitboardSearch.scoreMoves
+               9 (  7.0%) com.chessengine.engine.StaticExchangeEvaluator.leastValuableAttacker
+               8 (  6.2%) com.chessengine.engine.BitboardSearch.pickBestMove
+               7 (  5.4%) com.chessengine.engine.BitAttacks.rookAttacks
+
+--- Top 12 Allocated Classes (weighted bytes) ---
+       449380712 ( 96.2%) [I
+        16777248 (  3.6%) [J
+         1046016 (  0.2%) [B
+
+--- Top 15 Deepest com.chessengine Allocation Sites (weighted bytes) ---
+       432655304 ( 92.6%) com.chessengine.engine.StaticExchangeEvaluator.see
+        16777248 (  3.6%) com.chessengine.engine.TranspositionTable.<init>
+          522752 (  0.1%) com.chessengine.board.FenParser.parse

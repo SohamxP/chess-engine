@@ -1,0 +1,46 @@
+=== JFR SUMMARY: docs/benchmarks/milestone-m4/m4_after.jfr ===
+exec_samples=111 alloc_samples=4 alloc_weight_bytes=34040216
+gc_pause_events=0 gc_total_pause_ms=0.000 gc_max_pause_ms=0.000
+
+--- Top 15 CPU Leaf Frames ---
+              25 ( 22.5%) com.chessengine.engine.BitboardPosition.generatePseudoLegal
+              11 (  9.9%) com.chessengine.engine.BitboardSearch.negamax
+              11 (  9.9%) com.chessengine.engine.BitboardSearch.scoreMoves
+              11 (  9.9%) com.chessengine.engine.BitboardPosition.isSquareAttacked
+              10 (  9.0%) com.chessengine.engine.StaticExchangeEvaluator.leastValuableAttacker
+               9 (  8.1%) com.chessengine.engine.BitboardSearch.pickBestMove
+               6 (  5.4%) com.chessengine.engine.BitboardPosition.makeMove
+               6 (  5.4%) com.chessengine.engine.BitboardPosition.unmakeMove
+               5 (  4.5%) com.chessengine.engine.BitboardSearch.quiescence
+               4 (  3.6%) com.chessengine.engine.BitboardEvaluator$BaselineEvaluator.evaluate
+               3 (  2.7%) com.chessengine.engine.BitboardPosition.isInCheck
+               3 (  2.7%) com.chessengine.engine.BitboardPosition.isRepetitionSinceIrreversible
+               2 (  1.8%) com.chessengine.engine.TranspositionTable.store
+               1 (  0.9%) jdk.jfr.internal.ShutdownHook.run
+               1 (  0.9%) com.chessengine.engine.StaticExchangeEvaluator.see
+
+--- Top 15 Inclusive com.chessengine CPU Frames ---
+             110 ( 99.1%) com.chessengine.engine.BitboardSearch.search
+             109 ( 98.2%) com.chessengine.engine.BitboardSearch.negamax
+             109 ( 98.2%) com.chessengine.engine.BitboardSearch.searchRoot
+              48 ( 43.2%) com.chessengine.engine.BitboardSearch.quiescence
+              26 ( 23.4%) com.chessengine.engine.BitboardPosition.generatePseudoLegal
+              14 ( 12.6%) com.chessengine.engine.BitboardPosition.makeMove
+              11 (  9.9%) com.chessengine.engine.StaticExchangeEvaluator.see
+              11 (  9.9%) com.chessengine.engine.BitboardSearch.scoreMoves
+              11 (  9.9%) com.chessengine.engine.BitboardPosition.isSquareAttacked
+              10 (  9.0%) com.chessengine.engine.BitboardPosition.isInCheck
+              10 (  9.0%) com.chessengine.engine.StaticExchangeEvaluator.leastValuableAttacker
+               9 (  8.1%) com.chessengine.engine.BitboardSearch.pickBestMove
+               6 (  5.4%) com.chessengine.engine.BitboardPosition.unmakeMove
+               4 (  3.6%) com.chessengine.engine.BitboardEvaluator$BaselineEvaluator.evaluate
+               3 (  2.7%) com.chessengine.engine.BitboardPosition.isRepetitionSinceIrreversible
+
+--- Top 12 Allocated Classes (weighted bytes) ---
+        16777248 ( 49.3%) [J
+        16723352 ( 49.1%) [Ljdk.internal.classfile.impl.Util$Writable;
+          539616 (  1.6%) [B
+
+--- Top 15 Deepest com.chessengine Allocation Sites (weighted bytes) ---
+        16777248 ( 49.3%) com.chessengine.engine.TranspositionTable.<init>
+          539616 (  1.6%) com.chessengine.board.FenParser.parse

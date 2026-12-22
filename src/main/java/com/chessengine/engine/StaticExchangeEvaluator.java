@@ -14,13 +14,17 @@ public final class StaticExchangeEvaluator {
     private StaticExchangeEvaluator() { }
 
     public static int see(BitboardPosition pos, int move) {
+        return see(pos, move, new int[32]);
+    }
+
+    /** Zero-allocation overload using a caller-provided buffer of length >= 32. */
+    public static int see(BitboardPosition pos, int move, int[] gain) {
         int to = BitMove.to(move);
         int from = BitMove.from(move);
         int piece = BitMove.piece(move);
         int captured = BitMove.captured(move);
         int promo = BitMove.promo(move);
 
-        int[] gain = new int[32];
         int d = 0;
 
         int initialGain = captured != BitMove.NO_PIECE ? SEE_VALUE[captured] : 0;
