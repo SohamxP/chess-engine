@@ -504,7 +504,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
                 <Select v-model="selectedFen" :options="FEN_PRESETS" />
               </div>
               <div class="space-y-1">
-                <label class="text-xs font-medium text-[var(--ink-secondary)]">Bitboard layer (Operand A)</label>
+                <label class="block text-xs font-medium text-[var(--ink-secondary)]">Bitboard layer (Operand A)</label>
                 <Select v-model="maskMode" :options="MASK_OPTIONS" />
               </div>
               <div class="space-y-1">

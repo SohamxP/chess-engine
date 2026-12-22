@@ -23,7 +23,7 @@ flowchart LR
 ### Key Architectural Decisions
 - **Preserve the authoritative REST layer:** `Board`/`Game` (`char[8][8]`) continues to drive REST legality checks, SAN notation, undo snapshots, and draw claims — preserving 100% API compatibility while acting as a live **differential test oracle** for the bitboard engine.
 - **Bitboard search core (`com.chessengine.engine`):** 64-bit piece bitboards + `int[64]` mailbox, precomputed knight/king/pawn masks and classical ray sliding tables (~5 KB, L1-resident), 32-bit `BitMove` encoding, reversible make/unmake with fixed-size undo/repetition stacks, and caller-provided `int[]` move buffers.
-- **Lockless transposition table:** Flat power-of-two primitive `long[]` arrays (16 bytes/entry) using XOR key verification (`keys[i] = key ^ data`) to prevent torn reads under concurrent Lazy SMP without mutexes.
+- **Striped `StampedLock` transposition table (not fully lock-free):** Flat power-of-two primitive `long[]` arrays (16 bytes/entry) using 1,024-stripe `StampedLock` (`writeLock` on `store()`, wait-free `tryOptimisticRead()` + `validate(stamp)` + `VarHandle.getOpaque`/`setOpaque` on `probe()`, full 64-bit key stored directly). Earlier two-word lockless XOR was rejected during the M10 JMM audit because competing writers could leave permanently mismatched `(key_W2 ^ d_W2, d_W1)` pairs enabling false colliding hits.
 
 ## 2. Measured Progression (M1 → M8)
 

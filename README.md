@@ -4,7 +4,19 @@
 
 PlySense is a full-stack chess game plus a private, spaced-recall training system built from *your own games*. Its focus is the thinking process: you can write down your plan, try a different legal move, compare that decision to your original move with local Stockfish analysis, and return when the position is due. No account, LLM API, or paid analysis service required.
 
-**[Try PlySense](https://openfile-chess.onrender.com/)** · [Architecture diagram](docs/architecture/README.md) · [v1.0 release notes](docs/release/v1.0.md) · [Demo walkthrough](docs/demo/README.md)
+**[Try PlySense](https://openfile-chess.onrender.com/)** · [Architecture diagram](docs/architecture/README.md) · [v1.0 release notes](docs/release/v1.0.md) · [Demo walkthrough](docs/demo/README.md) · [Engineering Case Study](docs/ENGINEERING_CASE_STUDY.md) · [Reproducibility](docs/REPRODUCIBILITY.md)
+
+## Vue 3 + Frappe UI Frontend & Engineering Showcase (`web-vue/`)
+
+Branch `feat/frappe-ui-showcase` adds a parallel **Vue 3 + Vite + TypeScript + actual Frappe UI (`frappe-ui@1.3.0`)** frontend under `web-vue/` while keeping the original React 19 frontend (`web/`) intact as a rollback option.
+
+- **Product routes:** `/` (landing page with canonical evidence strip), `/play` (authoritative Java bitboard engine), `/review/:id?` (private browser Stockfish 19 Lite WASM analysis), `/games` (IndexedDB library, PGN import, JSON backup/restore), `/practice` (Decision Lab spaced repetition), `/patterns` (rule-backed mistake patterns).
+- **Engineering Lab deep links (lazy-loaded):** `/lab`, `/lab/search` (step-by-step algorithm trees + recorded M3/M10 results), `/lab/bitboards` (exact Java 64-bit representation, `BitMove` packing, SplitMix64 Zobrist, perft & `python-chess` diff), `/lab/jvm` (JFR allocation findings + XOR race vs striped `StampedLock`), `/lab/strength` (paired tournaments, PGN replay, Lazy SMP scaling), `/lab/architecture` (selectable system map, open-loop saturation, deterministic admission-control simulator).
+- **Deployment switch (not yet applied to production):** update `Dockerfile` stage 1 from `web/` to `web-vue/`; rollback by reverting stage 1 to `web/`. SPA deep-link refresh works with Spring Boot static serving; ensure fallback routing to `index.html` is added before switching production routes if serving deep links directly without hash routing.
+
+```sh
+cd web-vue && npm ci && npm test && npm run build
+```
 
 ### How it works
 

@@ -71,7 +71,10 @@ async function importSelected() {
   try {
     const choices = pgnPreview.value.games
       .filter((g) => selectedPgnIds.value.has(g.game.id))
-      .map((parsed) => ({ parsed, humanWhite: true }));
+      .map((parsed) => ({
+        parsed: JSON.parse(JSON.stringify(parsed)) as typeof parsed,
+        humanWhite: true,
+      }));
     const res = await importLibraryPgn(choices);
     games.value = res.games;
     message.value = `Imported ${res.imported} game${res.imported === 1 ? '' : 's'} (${res.duplicates} duplicate, ${res.full} skipped at capacity).`;

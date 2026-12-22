@@ -39,4 +39,18 @@ mkdir -p target/m1-bench/classes
 
 | M10 | 3-fork `c8ee578` vs `FINAL`, holdout 100 ms tournament, open-loop pure `/ai` benchmark | `docs/benchmarks/milestone-m10/` |
 
+## Vue 3 + Frappe UI Showcase (`web-vue/`, Milestones F1–F9)
+```sh
+cd web-vue
+npm ci --no-audit --no-fund
+npm test          # 86 unit tests (domain logic, bitboard mirror, search sims, canonical lab datasets)
+npm run build     # vue-tsc --noEmit && vite build (stages Stockfish 19 Lite WASM)
+npm run test:e2e  # Playwright against live Spring Boot API on :8080 + Vite on :5174
+```
+If using a pre-installed Playwright Chromium binary locally:
+```sh
+PLAYWRIGHT_EXECUTABLE_PATH=/path/to/chrome-headless-shell npm --prefix web-vue run test:e2e
+```
+Note: `web/` (React 19) remains untouched as a rollback frontend.
+
 Note: Binary `*.jfr` recordings are generated locally and intentionally excluded from Git commits; text summaries (`jfr_summary.txt`, `jfr_before.txt`, `jfr_after.txt`) are committed.

@@ -208,7 +208,7 @@ const labModules = [
           v-for="item in evidenceStrip"
           :key="item.label"
           :to="item.to"
-          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--accent-primary)]/50"
+          class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 transition-[border-color] hover:border-[var(--accent-primary)]/50"
         >
           <div class="flex items-baseline justify-between gap-2">
             <span class="tabular-nums text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">

@@ -535,7 +535,7 @@ onUnmounted(() => {
                     <button
                       v-if="row.white"
                       type="button"
-                      class="w-full rounded px-2 py-1 text-left font-mono text-xs transition-colors"
+                      class="w-full rounded px-2 py-1 text-left font-mono text-xs"
                       :class="
                         activePly === row.white.ply
                           ? 'bg-[var(--accent-primary)] font-semibold text-white'
@@ -550,7 +550,7 @@ onUnmounted(() => {
                     <button
                       v-if="row.black"
                       type="button"
-                      class="w-full rounded px-2 py-1 text-left font-mono text-xs transition-colors"
+                      class="w-full rounded px-2 py-1 text-left font-mono text-xs"
                       :class="
                         activePly === row.black.ply
                           ? 'bg-[var(--accent-primary)] font-semibold text-white'

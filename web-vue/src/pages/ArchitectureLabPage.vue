@@ -239,10 +239,10 @@ const bugFixes = [
             :href="`https://github.com/SohamxP/chess-engine/blob/main/${selectedComp.source}`"
             target="_blank"
             rel="noreferrer"
-            class="inline-flex items-center gap-1 font-mono text-xs text-[var(--accent-primary)] hover:underline"
+            class="inline-flex max-w-full items-start gap-1 font-mono text-xs text-[var(--accent-primary)] hover:underline"
           >
-            {{ selectedComp.source }}
-            <ExternalLink class="h-3 w-3" />
+            <span class="break-all">{{ selectedComp.source }}</span>
+            <ExternalLink class="mt-0.5 h-3 w-3 shrink-0" />
           </a>
         </div>
       </div>
@@ -258,7 +258,7 @@ const bugFixes = [
       />
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-semibold text-[var(--ink-primary)]">Open-Loop 100% Pure `/ai` d3 Middlegame Saturation</h2>
+        <h2 class="text-lg font-semibold text-[var(--ink-primary)]">Open-Loop 100% Pure <code class="font-mono text-base">/ai</code> d3 Middlegame Saturation</h2>
         <ProvenanceTag kind="recorded" label="milestone-m10/open_loop_saturation.json" />
       </div>
 
@@ -303,7 +303,7 @@ const bugFixes = [
       <div class="grid gap-4 pt-2 lg:grid-cols-2">
         <div class="rounded-lg border border-[var(--border-subtle)] p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-[var(--ink-primary)]">Pure `/ai` d3 (max-concurrent=2, q=4)</h3>
+            <h3 class="text-sm font-semibold text-[var(--ink-primary)]">Pure <code class="font-mono text-xs">/ai</code> d3 (max-concurrent=2, q=4)</h3>
             <Badge theme="green" variant="subtle" size="sm">Pure Search</Badge>
           </div>
           <p class="text-[11px] text-[var(--ink-muted)]">1,695/1,695 completed · 0 503s · 100% met 50 ms SLO · 32 MiB heap used.</p>

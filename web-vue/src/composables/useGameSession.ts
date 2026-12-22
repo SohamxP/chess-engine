@@ -70,7 +70,7 @@ export function useGameSession() {
     } catch {
       // Ignore restricted sessionStorage.
     }
-    void saveGameSnapshot(state).catch(() => {
+    void saveGameSnapshot(JSON.parse(JSON.stringify(state)) as GameState).catch(() => {
       // Local backup errors should not break live gameplay.
     });
   }

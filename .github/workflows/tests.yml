@@ -56,6 +56,18 @@ jobs:
       - name: Run real-browser E2E tests against the Java API
         working-directory: web
         run: npm run test:e2e
+      - name: Install Vue + Frappe UI frontend dependencies
+        working-directory: web-vue
+        run: npm ci --no-audit --no-fund
+      - name: Run Vue frontend unit tests
+        working-directory: web-vue
+        run: npm test
+      - name: Type-check and build Vue + Frappe UI showcase
+        working-directory: web-vue
+        run: npm run build
+      - name: Run Vue + Frappe UI Playwright E2E tests
+        working-directory: web-vue
+        run: npm run test:e2e
       - name: Build production Docker image
         run: docker build --tag plysense:ci .
       - name: Smoke test deployed site and API from the Docker image

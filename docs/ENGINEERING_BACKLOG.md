@@ -265,7 +265,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F6 | JVM allocation, JFR & transposition table concurrency lab | **Complete** |
 | F7 | Playing strength tournaments & parallel search scaling lab | **Complete** |
 | F8 | Serving infrastructure, architecture explorer & admission-control sim | **Complete** |
-| F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | Pending |
+| F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | **Complete** |
 
 ### F1 — React Baseline Audit & Foundation
 
@@ -341,6 +341,35 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built client-side deterministic admission-control simulator (Frappe UI `Slider` controls for `maxConcurrent` and `queueCapacity`) showing queueing, HTTP 503 shedding, and recovery without generating any backend traffic.
 - Added concise Engineering Case Study summary (M10 bugs caught + copyable local reproduction steps).
 - **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`3.15 s`, zero warnings; lazy `ArchitectureLabPage` `12.35 kB` gzip).
+
+### F9 — Release Audit & Verification
+- **Real bugs caught & fixed during F9 verification:**
+  1. **Vue 3 reactive `Proxy` → IndexedDB cloning error** (`Failed to execute 'put' on 'IDBObjectStore': [object Object] could not be cloned`) in `SavedGamesPage.vue` PGN import and `useGameSession.ts` auto-save — fixed by serializing plain snapshots before passing to `gameLibrary.ts`.
+  2. **Dark-mode transition mid-fade on evidence cards** (`LandingPage.vue`) — switched `transition-colors` to `transition-[border-color]` so theme toggle renders instantaneously with crisp contrast.
+  3. **Move history highlight cross-fade** (`PlayPage.vue`), **literal backticks** on `/ai` headings, and **source-link horizontal overflow** (`ArchitectureLabPage.vue`).
+- **Bundle & Route-Splitting Comparison (React `web/` vs Vue 3 + Frappe UI `web-vue/`):**
+  | Metric | React 19 (`web/`) | Vue 3 + Frappe UI (`web-vue/`) | Delta |
+  |---|---:|---:|---:|
+  | Initial JS (`/` gzip) | `104.35 kB` (single chunk) | **`93.84 kB`** (`88.60` core + `5.24` Landing) | **`-10.1%` smaller** |
+  | Initial CSS (`/` gzip) | `7.86 kB` | `41.14 kB` (Frappe UI + Tailwind preset) | **`+33.28 kB` (regression noted)** |
+  | Total initial transfer (excl. fonts/WASM) | `112.21 kB` | `134.98 kB` | `+22.77 kB` |
+  | Lazy-loaded chunks | 1 monolithic JS bundle | **55 split chunks** (`Play` `7.92`, `Review` `7.46`, `SavedGames` `4.08`, `Practice` `4.15`, `Patterns` `2.59`, `Search/Bitboard` `12.39`, `JVM/TT` `6.82`, `Strength` `15.81`, `Arch` `12.40` kB gzip; `chess.js` `12.82` kB gzip) | Heavy labs & engine never loaded on `/` |
+  | Stockfish 19 Lite WASM | Lazy (`1.8 MB`) | Lazy (`1.8 MB`) | Parity preserved |
+- **Test & Audit Gates:**
+  - `web-vue` Vitest: **`86/86` passed** (14 test files: domain parity, `bitboard.ts`, `searchSim.ts`, canonical `labData.ts` integrity).
+  - `web-vue` `vue-tsc --noEmit` + `vite build`: **`0` errors, `0` warnings**.
+  - `web-vue` `npm ci --dry-run`: **passed** (reproducible lockfile).
+  - `web-vue` `npm audit --omit=dev`: **`0` high/critical**; 3 moderate build-time advisories in `postcss-selector-parser` via `@tailwindcss/typography` pinned by `frappe-ui@1.3.0` (fix requires breaking downgrade to `frappe-ui@0.1.109` — intentionally not forced).
+  - Playwright E2E (`web-vue/e2e/showcase.e2e.ts` vs live Spring Boot `:8080` + Vite `:5174`): **`4/4` passed** (`12.2 s`) covering landing (1440/768/375, light/dark, zero overflow), real Java engine gameplay (`e2→e4`, AI move, live telemetry, history nav, undo), PGN import + IndexedDB + real Stockfish 19 Lite WASM review worker, and all 6 Engineering Lab deep links.
+  - Java `mvn --batch-mode clean verify`: **`268/268` passed** (`6.4 s`).
+  - Docker build & smoke test (`plysense:f9-check`, existing React rollback Dockerfile): **`HEALTHZ=ok`, `READYZ=ok`, `CREATE_GAME=ok`**.
+  - CI updated (`.github/workflows/tests.yml`) to validate `web-vue/` while preserving `web/` rollback checks.
+  - Docs updated: `README.md`, `docs/ENGINEERING_CASE_STUDY.md` (updated TT description to striped `StampedLock`), `docs/REPRODUCIBILITY.md`, `docs/ENGINEERING_BACKLOG.md`.
+  - Screenshots captured & visually inspected: `docs/screenshots/frappe-ui/` (11 PNGs, ~1.4 MB total).
+  - Secret/private-path scan: clean.
+- **Deployment switch & rollback instructions (not applied):**
+  - To switch production: update `Dockerfile` stage 1 (`COPY web-vue/package*.json` / `COPY web-vue/`), and add a Spring Boot SPA view controller forwarding non-`/api`/non-`/healthz`/non-`/readyz` deep links (`/play`, `/review/**`, `/games`, `/practice`, `/patterns`, `/lab/**`) to `index.html` so direct browser refresh on deep links serves the Vue router cleanly.
+  - To roll back: revert `Dockerfile` stage 1 to `web/`.
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
