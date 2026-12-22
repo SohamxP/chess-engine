@@ -26,7 +26,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 |---|---|---|
 | M1 | Repository audit and reproducible baseline | **Complete** |
 | M2 | Board representation and low-level optimization | **Complete** |
-| M3 | Search algorithm optimization | Pending |
+| M3 | Search algorithm optimization | **Complete** |
 | M4 | JVM profiling and memory engineering | Pending |
 | M5 | Parallel search and concurrency | Pending |
 | M6 | UCI compatibility and playing-strength evaluation | Pending |
@@ -132,6 +132,21 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
   - `generateLegal`: `start` **`521.8 ns / 0.0 B`** (`7.1×` vs M1), `kiwipete` **`954.7 ns / 0.0 B`** (`3.8×` vs M1), `rook-pawn` **`298.7 ns / 0.0 B`** (`3.4×` vs M1).
 - **Validation:** `mvn test`: **247/247 passed**.
 - **Limitation:** `ChessAI` has not yet switched to `BitboardPosition` (happens in M3 so M2 isolates representation gains cleanly and keeps `TranspositionTest` reflection compatibility). `m2a_profile.jfr` omitted from Git staging.
+
+## M3 Results — Bitboard Search, Lockless TT & Ablation Study
+- Implemented thread-local zero-allocation search stack under `com.chessengine.engine`: `SearchConfig`, `SearchLimits` (fixed-depth, fixed-node, deadline, `AtomicBoolean` cancel), `TranspositionTable` (16 B/entry flat primitive arrays, lockless XOR key verification, mate-score normalization, depth/bound/age replacement, telemetry), `BitboardEvaluator` (`BASELINE` matches legacy `PositionEvaluator` identically), `StaticExchangeEvaluator` (with x-ray discovery), `BitboardSearch` (PV extraction, PVS, aspiration windows, killers, history, LMR, NMP with zugzwang guard, check extension, checked-evasion-safe Q-search with lazy SEE pruning, bounded `MAX_ABS_PLY=64`).
+- **Fixed bug caught by tests:** Off-by-one `while (--d > 0)` in `StaticExchangeEvaluator` failed to propagate `d=1` recaptures; fixed to `while (d > 0) { ...; d--; }`.
+- **Ablation (32-position corpus, depth 4 totals, `docs/benchmarks/milestone-m3/ablation.csv`):**
+  - `plain_ab`: `101.74 ms`, `546,403` nodes, `93.4%` Q, EBF `5.79`
+  - `conservative_tt_k` (Zobrist TT + killers): `42.33 ms`, `305,026` nodes, `91.3%` Q, EBF `4.34`, `6,304` TT hits
+  - `plus_pvs`: `33.75 ms`, `251,592` nodes, **`4,099` TT cutoffs** (vs `0` in M1!), `32/32` exact score+move match
+  - `plus_hist`: `27.17 ms`, `225,918` nodes, EBF `3.88`
+  - `plus_see` (**negative result, rejected**): eager SEE in `scoreMoves()` cut nodes by only `4.1%` (`225,918 → 216,576`) while **slowing time by `+68.8%` (`27.17 → 45.87 ms`)** due to computing SEE on unsearched captures.
+  - `plus_nmp`: `30.42 ms`, `163,732` nodes, EBF `2.86`
+  - `full_lazy_qsee` (**selected `SearchConfig.FULL`**, MVV-LVA ordering + lazy SEE in Q-search only): **`18.49 ms`**, **`119,026` nodes**, **`80.1%` Q**, EBF **`2.62`**, **`3,528` TT cutoffs** (`16.7%` faster than `eager_see_qsee` `22.21 ms`!).
+- **Fixed-time 30 ms tactical check:** `CONSERVATIVE` avg depth `5.63` vs `FULL` avg depth **`10.75`** (`8/8` forced mates/best tactics found; `b1b7` is also mate-in-2 alongside `b1b8`).
+- **Validation:** `mvn test`: **252/252 passed** (`BitboardSearchTest` verifies legacy parity, mate normalization, SEE, fixed-node & cancellation limits).
+- **Limitation:** Search node reductions do not guarantee higher Elo until verified in M6 tournament matches. Legacy `ChessAI` retained for `TranspositionTest` reflection compatibility.
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 
