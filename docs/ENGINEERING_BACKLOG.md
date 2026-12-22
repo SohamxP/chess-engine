@@ -259,7 +259,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 |---|---|---|
 | F1 | React audit, untracked file resolution & Vue 3 + Frappe UI foundation | **Complete** |
 | F2 | Product identity, landing page & canonical evidence strip | **Complete** |
-| F3 | Interactive gameplay experience (Java engine authoritative) | Pending |
+| F3 | Interactive gameplay experience (Java engine authoritative) | **Complete** |
 | F4 | Stockfish analysis, game review, library & Decision Lab practice | Pending |
 | F5 | Search algorithms & 64-bit bitboard engineering lab | Pending |
 | F6 | JVM allocation, JFR & transposition table concurrency lab | Pending |
@@ -300,6 +300,13 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Clearly documented the Java engine vs browser Stockfish 19 Lite boundary.
 - Removed the circular manualChunk warning in `vite.config.ts`.
 - **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.61 s`, zero warnings; `index.js` **`85.00 kB` gzip**, lazy `LandingPage.js` **`8.72 kB` gzip**).
+
+### F3 — Gameplay Experience (Java Engine Authoritative)
+- Built reusable `ChessBoard.vue` supporting click-to-move, pointer drag-and-drop with ghost piece, legal destination dots/capture rings, selected/last-move/check highlights, promotion `Dialog` (Frappe UI), flip orientation, piece flight animation (`prefers-reduced-motion` safe), read-only & bitboard highlight modes, and square-level ARIA labels.
+- Built `PlayerStrip.vue` displaying side, captured pieces (`captures.ts`), material delta, turn badge, and thinking spinner.
+- Built `useGameSession.ts` preserving authoritative Java API rules, session persistence across refresh (`sessionStorage` + IndexedDB snapshot auto-save), monotonic request-sequence & `AbortController` stale-response guards, explicit HTTP `503` admission rejection banner with `Retry-After`, request cancellation, undo, resign, draw offer, threefold/50-move draw claims, and PGN export.
+- Built `PlayPage.vue` with explicit **PlySense Java Engine** badge, live `aiStats` telemetry (depth, score, nodes, TT hits, cutoffs, Q-nodes), move history navigation (`←`/`→`/`Home`/`End`), FEN copy, and Frappe UI `Dialog`s for New Game & Resign.
+- **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.75 s`, zero warnings; `index.js` `86.88 kB` gzip, lazy `PlayPage.js` `40.46 kB` gzip, lazy `chess-js` `12.82 kB` gzip). Live browser verification against running Spring Boot API deferred to F9 E2E suite.
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
