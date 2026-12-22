@@ -239,19 +239,19 @@ const evalMicro = computed(() => labDataset.tournaments.eval_micro_m7 as Record<
           />
           <div class="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2 py-1.5">
             <div class="flex gap-1">
-              <Button variant="ghost" size="sm" :disabled="replayPly === 0" @click="replayPly = 0">
+              <Button variant="ghost" size="sm" aria-label="First move" :disabled="replayPly === 0" @click="replayPly = 0">
                 <template #icon><SkipBack class="h-4 w-4" /></template>
               </Button>
-              <Button variant="ghost" size="sm" :disabled="replayPly === 0" @click="replayPly -= 1">
+              <Button variant="ghost" size="sm" aria-label="Previous move" :disabled="replayPly === 0" @click="replayPly -= 1">
                 <template #icon><ChevronLeft class="h-4 w-4" /></template>
               </Button>
             </div>
             <span class="tabular-nums font-mono text-xs">{{ replayPly }} / {{ activeGame.moves.length }}</span>
             <div class="flex gap-1">
-              <Button variant="ghost" size="sm" :disabled="replayPly >= activeGame.moves.length" @click="replayPly += 1">
+              <Button variant="ghost" size="sm" aria-label="Next move" :disabled="replayPly >= activeGame.moves.length" @click="replayPly += 1">
                 <template #icon><ChevronRight class="h-4 w-4" /></template>
               </Button>
-              <Button variant="ghost" size="sm" :disabled="replayPly >= activeGame.moves.length" @click="replayPly = activeGame.moves.length">
+              <Button variant="ghost" size="sm" aria-label="Last move" :disabled="replayPly >= activeGame.moves.length" @click="replayPly = activeGame.moves.length">
                 <template #icon><SkipForward class="h-4 w-4" /></template>
               </Button>
             </div>

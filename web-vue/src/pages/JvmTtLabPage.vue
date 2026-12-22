@@ -296,7 +296,7 @@ const ttConcurrencyComparison = [
         <p class="text-xs leading-relaxed text-[var(--ink-secondary)]">{{ currentRaceStep.note }}</p>
 
         <div class="flex items-center gap-2">
-          <Button variant="subtle" size="sm" :disabled="raceStep === 0" @click="raceStep -= 1">
+          <Button variant="subtle" size="sm" aria-label="Previous step" :disabled="raceStep === 0" @click="raceStep -= 1">
             <template #icon><ChevronLeft class="h-4 w-4" /></template>
           </Button>
           <Button
@@ -308,7 +308,7 @@ const ttConcurrencyComparison = [
             Next step
             <template #suffix><ChevronRight class="h-3.5 w-3.5" /></template>
           </Button>
-          <Button variant="ghost" size="sm" @click="raceStep = 0">
+          <Button variant="ghost" size="sm" aria-label="Reset trace" @click="raceStep = 0">
             <template #icon><RotateCcw class="h-4 w-4" /></template>
           </Button>
         </div>

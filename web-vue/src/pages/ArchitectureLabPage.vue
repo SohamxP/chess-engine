@@ -354,7 +354,7 @@ const bugFixes = [
             </template>
             {{ simPlaying ? 'Pause' : 'Play wave' }}
           </Button>
-          <Button variant="subtle" size="sm" @click="stopSim(); simTick = 0">
+          <Button variant="subtle" size="sm" aria-label="Reset simulation" @click="stopSim(); simTick = 0">
             <template #icon><RotateCcw class="h-3.5 w-3.5" /></template>
           </Button>
         </div>

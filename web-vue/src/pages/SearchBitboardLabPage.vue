@@ -333,7 +333,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
 
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
               <div class="flex items-center gap-1.5">
-                <Button variant="subtle" size="sm" :disabled="stepIndex === 0" @click="stopAutoplay(); stepIndex -= 1">
+                <Button variant="subtle" size="sm" aria-label="Previous step" :disabled="stepIndex === 0" @click="stopAutoplay(); stepIndex -= 1">
                   <template #icon><ChevronLeft class="h-4 w-4" /></template>
                 </Button>
                 <Button variant="solid" size="sm" @click="togglePlay">
@@ -346,12 +346,13 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
                 <Button
                   variant="subtle"
                   size="sm"
+                  aria-label="Next step"
                   :disabled="stepIndex >= sim.steps.length - 1"
                   @click="stopAutoplay(); stepIndex += 1"
                 >
                   <template #icon><ChevronRight class="h-4 w-4" /></template>
                 </Button>
-                <Button variant="ghost" size="sm" @click="stopAutoplay(); stepIndex = 0">
+                <Button variant="ghost" size="sm" aria-label="Reset simulation" @click="stopAutoplay(); stepIndex = 0">
                   <template #icon><RotateCcw class="h-3.5 w-3.5" /></template>
                 </Button>
               </div>
