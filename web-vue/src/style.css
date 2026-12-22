@@ -1,9 +1,9 @@
 @import 'frappe-ui/style.css';
 
 :root {
-  --surface-canvas: #f8f7f4;
+  --surface-canvas: #F7F7F7;
   --surface-card: #ffffff;
-  --surface-elevated: #f1efe9;
+  --surface-elevated: #eeeeee;
   --surface-muted: #ece9e1;
   --border-subtle: #dfddd5;
   --border-strong: #c8c4b8;
@@ -16,8 +16,8 @@
   --accent-text: #ffffff;
 
   /* Chessboard — muted sage & parchment palette */
-  --board-light: #eeece1;
-  --board-dark: #74927a;
+  --board-light: #FFFFDD;
+  --board-dark: #86A666;
   --board-last-light: #dce0a8;
   --board-last-dark: #93ad6f;
   --board-selected: #c8d6a8;
@@ -32,22 +32,22 @@
 }
 
 [data-theme='dark'] {
-  --surface-canvas: #121513;
-  --surface-card: #1a1f1c;
-  --surface-elevated: #222925;
-  --surface-muted: #29312c;
+  --surface-canvas: #191919;
+  --surface-card: #242424;
+  --surface-elevated: #303030;
+  --surface-muted: #353535;
   --border-subtle: #2e3832;
   --border-strong: #404d45;
   --ink-primary: #f0f2ef;
   --ink-secondary: #b4bdb6;
   --ink-muted: #849087;
-  --accent-primary: #5e8f6f;
+  --accent-primary: #B4C99C;
   --accent-primary-hover: #6fa381;
   --accent-soft: #1f3326;
   --accent-text: #0f1611;
 
-  --board-light: #ced3c5;
-  --board-dark: #55705c;
+  --board-light: #FFFFDD;
+  --board-dark: #86A666;
   --board-last-light: #b8c279;
   --board-last-dark: #778e54;
   --board-selected: #8ea970;

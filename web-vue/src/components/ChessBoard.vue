@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChessPiece from "./ChessPiece.vue";
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { Dialog, Button } from 'frappe-ui';
 import {
@@ -254,7 +255,7 @@ function choosePromotion(piece: string) {
 <template>
   <div class="relative w-full select-none">
     <div
-      class="relative grid aspect-square w-full grid-cols-8 overflow-hidden rounded-lg border-2 border-[var(--board-border)] shadow-sm"
+      class="relative grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-lg border-2 border-[var(--board-border)] shadow-sm"
       role="group"
       :aria-label="ariaLabel"
     >
@@ -291,13 +292,13 @@ function choosePromotion(piece: string) {
         <span
           v-if="board[sq]"
           aria-hidden="true"
-          class="pointer-events-none text-[clamp(1.7rem,6.6vw,3.3rem)] leading-none transition-opacity"
+          class="pointer-events-none h-[88%] w-[88%] text-[clamp(1.7rem,6.6vw,3.3rem)] leading-none transition-opacity"
           :class="[
             board[sq] === board[sq].toUpperCase() ? 'chess-glyph-white' : 'chess-glyph-black',
             dragVisual?.from === sq || motion?.from === sq ? 'opacity-25' : 'opacity-100',
           ]"
         >
-          {{ glyphs[board[sq]] }}
+          <ChessPiece :piece="board[sq]" />
         </span>
 
         <span
@@ -328,7 +329,7 @@ function choosePromotion(piece: string) {
         :class="motion.piece === motion.piece.toUpperCase() ? 'chess-glyph-white' : 'chess-glyph-black'"
         :style="flightStyle"
       >
-        {{ glyphs[motion.piece] }}
+        <ChessPiece :piece="motion.piece" />
       </div>
     </div>
 
@@ -336,22 +337,19 @@ function choosePromotion(piece: string) {
       <div
         v-if="dragVisual"
         aria-hidden="true"
-        class="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 text-5xl leading-none drop-shadow-md"
+        class="pointer-events-none fixed h-12 w-12 z-50 -translate-x-1/2 -translate-y-1/2 text-5xl leading-none drop-shadow-md"
         :class="dragVisual.piece === dragVisual.piece.toUpperCase() ? 'chess-glyph-white' : 'chess-glyph-black'"
         :style="{ left: `${dragVisual.x}px`, top: `${dragVisual.y}px` }"
       >
-        {{ glyphs[dragVisual.piece] }}
+        <ChessPiece :piece="dragVisual.piece" />
       </div>
     </Teleport>
 
     <Dialog
       v-model="promotionOpen"
-      :options="{
-        title: 'Promote pawn',
-        size: 'sm',
-      }"
+      title="Promote pawn" size="sm"
     >
-      <template #body-content>
+      <template #default>
         <p class="mb-4 text-sm text-[var(--ink-secondary)]">Choose the piece to promote your pawn to.</p>
         <div class="grid grid-cols-4 gap-2">
           <button
@@ -364,11 +362,11 @@ function choosePromotion(piece: string) {
             @click="choosePromotion(piece)"
           >
             <span
-              class="text-4xl leading-none"
+              class="h-12 w-12 text-4xl leading-none"
               :class="humanWhite ? 'chess-glyph-white' : 'chess-glyph-black'"
               aria-hidden="true"
             >
-              {{ glyphs[humanWhite ? piece : piece.toLowerCase()] }}
+              <ChessPiece :piece="humanWhite ? piece : piece.toLowerCase()" />
             </span>
             <span class="mt-1.5 text-xs font-medium text-[var(--ink-secondary)]">
               {{ PROMOTION_NAMES[piece] }}

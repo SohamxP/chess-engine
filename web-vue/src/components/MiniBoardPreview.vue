@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChessPiece from "./ChessPiece.vue";
 import { computed } from 'vue';
 import { glyphs, isLightSquare, parseFen, squareOrder } from '@/lib/chess';
 
@@ -23,7 +24,7 @@ const squares = computed(() => squareOrder(props.whiteAtBottom));
 <template>
   <figure class="mx-auto w-full max-w-[360px]">
     <div
-      class="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-lg border border-[var(--board-border)] shadow-sm"
+      class="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-lg border border-[var(--board-border)] shadow-sm"
       role="img"
       :aria-label="caption || 'Chess position preview'"
     >
@@ -45,10 +46,10 @@ const squares = computed(() => squareOrder(props.whiteAtBottom));
         <span
           v-if="board[sq]"
           aria-hidden="true"
-          class="text-[clamp(1.25rem,4.5vw,2rem)] leading-none"
+          class="h-[88%] w-[88%] text-[clamp(1.25rem,4.5vw,2rem)] leading-none"
           :class="board[sq] === board[sq].toUpperCase() ? 'chess-glyph-white' : 'chess-glyph-black'"
         >
-          {{ glyphs[board[sq]] }}
+          <ChessPiece :piece="board[sq]" />
         </span>
       </div>
     </div>
