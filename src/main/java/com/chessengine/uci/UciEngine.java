@@ -33,7 +33,7 @@ public final class UciEngine {
     private boolean useNmp = true;
     private boolean useCheckExt = true;
     private boolean useQSee = true;
-    private BitboardEvaluator evaluator = BitboardEvaluator.BASELINE;
+    private BitboardEvaluator evaluator = com.chessengine.engine.TaperedEvaluator.INSTANCE;
 
     private TranspositionTable tt;
     private ParallelSearch parallelSearch;
@@ -91,6 +91,7 @@ public final class UciEngine {
                 send("option name UseNMP type check default true");
                 send("option name UseCheckExtension type check default true");
                 send("option name UseQSeePruning type check default true");
+                send("option name EvalMode type combo default tapered var tapered var baseline");
                 send("uciok");
             }
             case "isready" -> send("readyok");
@@ -140,6 +141,8 @@ public final class UciEngine {
             case "usenmp" -> useNmp = Boolean.parseBoolean(value);
             case "usecheckextension" -> useCheckExt = Boolean.parseBoolean(value);
             case "useqseepruning" -> useQSee = Boolean.parseBoolean(value);
+            case "evalmode" -> evaluator = value.equalsIgnoreCase("baseline")
+                ? BitboardEvaluator.BASELINE : com.chessengine.engine.TaperedEvaluator.INSTANCE;
             default -> { return; }
         }
         rebuildEngine();

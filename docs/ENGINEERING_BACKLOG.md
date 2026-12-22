@@ -30,7 +30,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M4 | JVM profiling and memory engineering | **Complete** |
 | M5 | Parallel search and concurrency | **Complete** |
 | M6 | UCI compatibility and playing-strength evaluation | **Complete** |
-| M7 | Position evaluation | Pending |
+| M7 | Position evaluation | **Complete** |
 | M8 | Production search infrastructure | Pending |
 | M9 | Engineering evidence and release audit | Pending |
 
@@ -181,6 +181,15 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
   - `FULL` vs `CONSERVATIVE` (20K nodes/move): **W/D/L `23/12/5` (`72.5%`)**, rel. Elo **`+168.4`** (`A_STRONGER_SIG`, proving search-tree quality improved beyond raw speed).
   - `FULL` vs `PLAIN_AB` (10 ms/move): **W/D/L `33/5/2` (`88.8%`)**, rel. Elo **`+358.8`** (`A_STRONGER_SIG`).
 - **Validation:** `UciEngineTest` passed (`2/2`); raw PGNs saved under `docs/benchmarks/milestone-m6/`.
+
+## M7 Results — Tapered Evaluation & Match Validation
+- Implemented zero-allocation `TaperedEvaluator` (`MG/EG` phase interpolation max 24, PeSTO-style PSTs, bitboard passed/isolated/doubled pawns, bishop pair, rook open/semi-open files, MG king pawn shield, knight/bishop/rook mobility, opposite-colored bishop endgame scaling). Wired as default `EvalMode=tapered` in `UciEngine` (`baseline` retained for comparison).
+- **Eval microbenchmark (`kiwipete`, 100K iters):** `BASELINE` `98.9 ns` (`0.0 B/op`) vs `TAPERED` `156.0 ns` (`0.0 B/op`).
+- **Head-to-head paired-opening matches (`docs/benchmarks/milestone-m7/matches.json`, 80 games, `0` illegal, `0` crashes):**
+  - `TAPERED` vs `BASELINE` (15 ms/move): **W/D/L `35/4/1` (`92.5%`)**, rel. Elo **`+436.4`** (`A_STRONGER_SIG`, asymmetric logistic 95% CI lower bound `> 0`; half-width `453.7`).
+  - `TAPERED` vs `BASELINE` (20K nodes/move): **W/D/L `30/4/6` (`80.0%`)**, rel. Elo **`+240.8`** (`A_STRONGER_SIG`, half-width `153.0`).
+- **Why no NNUE / ML tuning:** No appropriately licensed, labeled quiet-position corpus or training pipeline exists in this repo; deterministic handcrafted evaluation avoids unvalidated portfolio keywords and delivered a verified `80–92.5%` match score.
+- **Validation:** `mvn test`: **260/260 passed** (`TaperedEvaluatorTest` checks symmetry, passed pawns, bishop pair, open-file rooks, opposite-colored bishop scaling).
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 
