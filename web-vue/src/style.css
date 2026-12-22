@@ -1,0 +1,121 @@
+@import 'frappe-ui/style.css';
+
+:root {
+  --surface-canvas: #f8f7f4;
+  --surface-card: #ffffff;
+  --surface-elevated: #f1efe9;
+  --surface-muted: #ece9e1;
+  --border-subtle: #dfddd5;
+  --border-strong: #c8c4b8;
+  --ink-primary: #1c241f;
+  --ink-secondary: #4e5952;
+  --ink-muted: #707b74;
+  --accent-primary: #2d4c3b;
+  --accent-primary-hover: #243d2f;
+  --accent-soft: #e6efe9;
+  --accent-text: #ffffff;
+
+  /* Chessboard — muted sage & parchment palette */
+  --board-light: #eeece1;
+  --board-dark: #74927a;
+  --board-last-light: #dce0a8;
+  --board-last-dark: #93ad6f;
+  --board-selected: #c8d6a8;
+  --board-check: #d14f43;
+  --board-border: #b8bca9;
+  --piece-white: #fdfdf9;
+  --piece-white-stroke: #1b241e;
+  --piece-black: #1c241f;
+  --piece-black-stroke: rgba(255, 255, 255, 0.25);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --surface-canvas: #121513;
+  --surface-card: #1a1f1c;
+  --surface-elevated: #222925;
+  --surface-muted: #29312c;
+  --border-subtle: #2e3832;
+  --border-strong: #404d45;
+  --ink-primary: #f0f2ef;
+  --ink-secondary: #b4bdb6;
+  --ink-muted: #849087;
+  --accent-primary: #5e8f6f;
+  --accent-primary-hover: #6fa381;
+  --accent-soft: #1f3326;
+  --accent-text: #0f1611;
+
+  --board-light: #ced3c5;
+  --board-dark: #55705c;
+  --board-last-light: #b8c279;
+  --board-last-dark: #778e54;
+  --board-selected: #8ea970;
+  --board-check: #c9483b;
+  --board-border: #3a473e;
+  --piece-white: #f8f9f5;
+  --piece-white-stroke: #161b18;
+  --piece-black: #151917;
+  --piece-black-stroke: rgba(255, 255, 255, 0.35);
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.chess-glyph-white {
+  color: var(--piece-white);
+  -webkit-text-stroke: 1.5px var(--piece-white-stroke);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.chess-glyph-black {
+  color: var(--piece-black);
+  text-shadow: 0 1px 0 var(--piece-black-stroke);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Override Frappe UI semantic surfaces lightly in dark mode for crisp legibility */
+[data-theme='dark'] .bg-white {
+  background-color: var(--surface-card);
+}
+[data-theme='dark'] .text-gray-900,
+[data-theme='dark'] .text-ink-gray-9 {
+  color: var(--ink-primary);
+}
+[data-theme='dark'] .text-gray-700,
+[data-theme='dark'] .text-gray-600,
+[data-theme='dark'] .text-ink-gray-7,
+[data-theme='dark'] .text-ink-gray-6 {
+  color: var(--ink-secondary);
+}
+[data-theme='dark'] .border-gray-200,
+[data-theme='dark'] .border-outline-gray-2 {
+  border-color: var(--border-subtle);
+}
