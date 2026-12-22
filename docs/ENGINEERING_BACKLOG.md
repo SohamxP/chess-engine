@@ -28,7 +28,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M2 | Board representation and low-level optimization | **Complete** |
 | M3 | Search algorithm optimization | **Complete** |
 | M4 | JVM profiling and memory engineering | **Complete** |
-| M5 | Parallel search and concurrency | Pending |
+| M5 | Parallel search and concurrency | **Complete** |
 | M6 | UCI compatibility and playing-strength evaluation | Pending |
 | M7 | Position evaluation | Pending |
 | M8 | Production search infrastructure | Pending |
@@ -159,6 +159,17 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - **TT memory-budget sweep (`tt_sizes_after.csv`, 909K nodes):** `1 MiB` (`84.9%` fill, `73K` collisions, `218.5 ms`) → `2–4 MiB` (`61–38%` fill, `33.2–33.6%` hit rate, **`133.8–134.0 ms`, `6.79M NPS`**) → `8–64 MiB` (`33.9–34.1%` hit rate, flat `137.6–142.4 ms`).
 - **3-fork depth-6 trials (`fork_1..3.csv`, 466K nodes):** median p50 `73.43 ms` (`71.98–74.26 ms`), `6.35M NPS`, **`0` GC pauses**.
 - **Validation:** `mvn test`: **252/252 passed**. Binary `*.jfr` recordings excluded from Git staging; summaries saved in `jfr_before.txt` and `jfr_after.txt`.
+
+## M5 Results — Bounded Lazy SMP Parallel Search
+- Preserved prior rejected parallel result: Phase 04B browser 2-worker Stockfish WASM replay altered 294/1,074 results and remains rejected.
+- Implemented `ParallelSearch` (`AutoCloseable`, capped `1..8` threads, thread-local `BitboardSearch` + `BitboardPosition.copy()`, shared lockless XOR-verified `TranspositionTable`, cooperative `AtomicBoolean` cancellation watcher, single `tt.newSearch()` aging advance).
+- **Scaling (`docs/benchmarks/milestone-m5/parallel_scaling.csv`, depth 8, 4 positions, median of 3 runs, Apple M4 4P+6E):**
+  - 1 thread: `320.0 ms` (`1.000×` TTD), `6.16M NPS` (`1.000` eff), cancel `0.08 ms`
+  - 2 threads: `307.4 ms` (`1.041×` TTD), `12.09M NPS` (`0.982` eff), cancel `1.36 ms`
+  - 4 threads: `304.8 ms` (`1.050×` TTD), `21.76M NPS` (`0.883` eff), cancel `0.72 ms`
+  - 8 threads: `278.0 ms` (`1.151×` TTD), `30.34M NPS` (`0.616` eff), cancel `1.66 ms`
+- **Decision (evidence-driven):** Keep default `threads=1` in the REST service (concurrent HTTP requests already saturate cores, and 1.04–1.15× TTD does not justify multi-thread waste at shallow depths). Keep `ParallelSearch` opt-in for UCI `Threads` (M6). Root-level diversity is limited at d8 because identical workers traverse overlapping subtrees.
+- **Validation:** `mvn test`: **255/255 passed** (`ParallelSearchTest` covers root integrity, legal moves, prompt cancellation, bounds validation).
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 

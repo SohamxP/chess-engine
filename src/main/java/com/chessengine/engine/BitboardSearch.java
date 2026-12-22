@@ -69,6 +69,12 @@ public final class BitboardSearch {
     /** Optional {@code infoCallback} receives completed iteration snapshots (used by UCI). */
     public BitboardSearchResult search(BitboardPosition root, SearchLimits limits,
                                        java.util.function.Consumer<BitboardSearchResult> infoCallback) {
+        return search(root, limits, infoCallback, true);
+    }
+
+    BitboardSearchResult search(BitboardPosition root, SearchLimits limits,
+                                java.util.function.Consumer<BitboardSearchResult> infoCallback,
+                                boolean advanceTtAge) {
         long startNanos = System.nanoTime();
         this.limits = limits;
         this.aborted = false;
@@ -88,7 +94,7 @@ public final class BitboardSearch {
             for (int f = 0; f < 64; f++) Arrays.fill(history[s][f], 0);
         }
 
-        if (config.useTT() && tt != null) {
+        if (advanceTtAge && config.useTT() && tt != null) {
             tt.newSearch();
         }
 
