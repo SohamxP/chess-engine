@@ -258,7 +258,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | Milestone | Scope | Status |
 |---|---|---|
 | F1 | React audit, untracked file resolution & Vue 3 + Frappe UI foundation | **Complete** |
-| F2 | Product identity, landing page & canonical evidence strip | Pending |
+| F2 | Product identity, landing page & canonical evidence strip | **Complete** |
 | F3 | Interactive gameplay experience (Java engine authoritative) | Pending |
 | F4 | Stockfish analysis, game review, library & Decision Lab practice | Pending |
 | F5 | Search algorithms & 64-bit bitboard engineering lab | Pending |
@@ -293,6 +293,13 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built `FrappeUIProvider` root, `AppShell.vue` (responsive desktop/mobile nav, theme toggle, offline banner), `ErrorBoundary.vue`, `StatusCard.vue`, `useTheme.ts` (light/dark persistence synced to `data-theme`), enhanced `api.ts` (`ApiError`, HTTP 503 `retryAfterSeconds`, timeout, `AbortSignal`, `/readyz` & `/api/metrics`), lazy-loaded `vue-router` routes (`/`, `/play`, `/review/:id?`, `/games`, `/practice`, `/patterns`, `/lab/*`), and canonical `labData.ts` importing `docs/benchmarks/lab_datasets.json` directly.
 - **Verification:** `npm test` (`80/80` passed in 649 ms, incl. 2 new canonical dataset integrity tests), `vue-tsc --noEmit` (0 errors), `vite build` (2.80 s; initial JS ~`98.8 kB` gzip, CSS `40.45 kB` gzip incl. Frappe UI + Tailwind preset, `Inter.var` woff2 bundled).
 - **Known limitation (F1):** Circular chunk warning `vue-router -> frappe-ui -> vue-router` from manualChunks; CSS bundle carries full Frappe UI preset scan (`345.8 kB` raw / `36.3 kB` gzip) — to review during F9 perf tuning. Upstream `frappe-ui@1.3.0` ships raw `.ts`/`.vue` with internal unused locals, so `noUnusedLocals`/`noUnusedParameters` are disabled in `tsconfig.json`.
+
+### F2 — Product Identity & Landing Page
+- Built distinctive, restrained chess product landing page (`LandingPage.vue`) with warm parchment & forest sage tokens, `MiniBoardPreview.vue` (Italian Game Giuoco Pianissimo), and `ProvenanceTag.vue` (Recorded / Simulation / Live / Unmeasured badges).
+- Added compact Engineering Evidence Strip derived strictly from `docs/benchmarks/lab_datasets.json` via `computeHeadlineEvidence()`: `38.5×` median depth-4 speedup (`14.88 → 0.39 ms`, total sum `60.7×`), `99.75%` M4 JFR allocation reduction (`58.97 → 0.15 B/n`), `1,310` `python-chess 1.11.2` differential checks (`0` mismatches), and `22–1–1` holdout tournament at `100 ms/move` (paired self-play, not FIDE Elo). Each links directly to its `/lab/*` deep link.
+- Clearly documented the Java engine vs browser Stockfish 19 Lite boundary.
+- Removed the circular manualChunk warning in `vite.config.ts`.
+- **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.61 s`, zero warnings; `index.js` **`85.00 kB` gzip**, lazy `LandingPage.js` **`8.72 kB` gzip**).
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
