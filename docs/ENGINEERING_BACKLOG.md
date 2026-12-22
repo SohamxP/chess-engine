@@ -261,7 +261,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F2 | Product identity, landing page & canonical evidence strip | **Complete** |
 | F3 | Interactive gameplay experience (Java engine authoritative) | **Complete** |
 | F4 | Stockfish analysis, game review, library & Decision Lab practice | **Complete** |
-| F5 | Search algorithms & 64-bit bitboard engineering lab | Pending |
+| F5 | Search algorithms & 64-bit bitboard engineering lab | **Complete** |
 | F6 | JVM allocation, JFR & transposition table concurrency lab | Pending |
 | F7 | Playing strength tournaments & parallel search scaling lab | Pending |
 | F8 | Serving infrastructure, architecture explorer & admission-control sim | Pending |
@@ -315,6 +315,13 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Migrated `PracticePage.vue` (Decision Lab) with spaced-repetition scheduling, legal checkmate verification for mate-in-one cards, local Stockfish depth-10 move check, notes/plan input, and 30-day progress stats.
 - Migrated `PatternsPage.vue` scanning only cached IndexedDB evaluations (never launches Stockfish automatically), grouping recurring vs single-game evidence with direct links to Review.
 - **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`3.01 s`, zero warnings; `ReviewPage` `7.36 kB` gzip, `SavedGamesPage` `3.98 kB` gzip, `PracticePage` `4.06 kB` gzip, `PatternsPage` `2.59 kB` gzip, `analysis` `1.85 kB` gzip). Browser WASM worker verification scheduled in F9.
+
+### F5 — Search Algorithms & Bitboard Engineering Lab
+- Built `LabHubPage.vue` (`/lab`) summarizing all five engineering modules with provenance tags, headline metrics from `lab_datasets.json`, and preserved negative results.
+- Built `searchSim.ts` (+ unit tests) with deterministic bounded educational trees covering all nine algorithms (Minimax/Negamax, Alpha-Beta, PVS, Move Ordering sensitivity, Iterative Deepening, Aspiration Windows, LMR, NMP, Quiescence Search).
+- Built `bitboard.ts` (+ unit tests) mirroring Java's exact `BitboardPosition` (`sq = (row << 3) | col`, `0 = a8`, `63 = h1`), `BitMove` 32-bit packing, attack masks with blockers, bitwise operations, and `SplitMix64` `Zobrist` keys (`SEED = 0x506C7953656E7365`).
+- Built `SearchBitboardLabPage.vue` with deep links `/lab/search` & `/lab/bitboards`, strictly separating toy educational trees from recorded M3 ablation (highlighting rejected eager `plus_see`), M10 3-fork comparison, M1/M3 median-vs-sum correction, perft table, and `python-chess 1.11.2` differential results (`1,310/1,310`, `0` mismatches).
+- **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.86 s`, zero warnings; lazy `SearchBitboardLabPage` `20.22 kB` gzip).
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
