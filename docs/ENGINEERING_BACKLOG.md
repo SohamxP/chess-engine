@@ -1,0 +1,136 @@
+# PlySense Engineering Backlog
+
+Persistent source of truth for milestones, audit findings, decisions, measurements, negative results, limitations, and remaining work.
+
+## Environment & Provenance (Baseline M1)
+
+- **Branch:** `perf/engine-infrastructure` (branched from `origin/main` at `c8ee578e84781f420a476db899dba3f82698c918`)
+- **Hardware:** Apple M4 MacBook Air, 10 cores, 16 GB unified memory, passive cooling
+- **OS:** macOS 27.2.1 (26B131) arm64 (`Darwin 27.2.0`)
+- **JDK:** Temurin OpenJDK 25.0.1+8-LTS (64-bit Server VM, mixed mode, sharing), Maven 3.9.12
+- **External tools:** Native `stockfish`, `cutechess-cli`, `fastchess` are **not installed** in this environment. Only browser WASM `stockfish-19-lite-single.{js,wasm}` exists under `web/public/engine/`.
+- **Existing untracked files (untouched, not staged):** `docs/performance/03_SEARCH.md`, `docs/performance/04_BROWSER.md`, `web/package-lock.json`
+- **Local agent config (excluded via `.git/info/exclude`):** `AGENTS.md`
+
+## System Boundary: Custom Java Engine vs. External Stockfish
+
+| Component | Location | Role |
+|---|---|---|
+| Custom Java engine | `src/main/java/com/chessengine/{board,rules,game,ai}` | Authoritative rules, legal moves, negamax/alpha-beta search, evaluation, TT, draw adjudication |
+| Spring Boot REST API | `src/main/java/com/chessengine/api` | In-memory game sessions, human/AI moves, undo, draw claims/offers, resignation, `/healthz` |
+| External Stockfish WASM | `web/public/engine/stockfish-19-lite-single.{js,wasm}` | Browser-only GPLv3 worker for Game Review & Decision Lab; never runs on Java server |
+
+## Milestone Status
+
+| Milestone | Scope | Status |
+|---|---|---|
+| M1 | Repository audit and reproducible baseline | **Complete** |
+| M2 | Board representation and low-level optimization | Pending |
+| M3 | Search algorithm optimization | Pending |
+| M4 | JVM profiling and memory engineering | Pending |
+| M5 | Parallel search and concurrency | Pending |
+| M6 | UCI compatibility and playing-strength evaluation | Pending |
+| M7 | Position evaluation | Pending |
+| M8 | Production search infrastructure | Pending |
+| M9 | Engineering evidence and release audit | Pending |
+
+## M1 Repository Audit
+
+### Current Architecture Summary
+- **Board (`Board.java`):** `char[8][8]` squares, boolean castling flags, `enPassantRow/Col`, `halfmoveClock`, `fullmoveNumber`. Direct row-clone `copy()` and single-scan `candidateTest()` restoring 1–2 ranks. No bitboards, no Zobrist hashing, no recursive make/unmake.
+- **Move (`Move.java`):** Immutable object (`int fromRow, fromCol, toRow, toCol; char promotion`). Heap-allocated on every pseudo-legal candidate.
+- **Move generation (`rules/`):** 6 piece generators + `MoveGenerator` dispatcher + `LegalMoveGenerator` + `AttackDetector`. Each `new Game()` instantiates a fresh `MoveGenerator` (and all 6 piece generators), `LegalMoveGenerator`, and `AttackDetector` — pure stateless object churn inside `Game.snapshot()`.
+- **Game & history (`Game.java`):** Owns `Board`, `HashMap<String, Integer> positionCounts`, `claimedDraw`. `SearchNode` wraps a full `Game.snapshot()` copy at every ply. `repetitionKey()` calls `board.toFen().split(" ")` + allocates `new int[]{-1, 1}` on every move. `getSearchKey()` calls `board.toFen()` + sorts `positionCounts` via Java Streams.
+- **Search (`ChessAI.java`):** Fixed-depth iterative deepening negamax with alpha-beta pruning, checked-position quiescence (max optional qply 8, unbounded countercheck evasions), 2 quiet killer moves per internal ply, and per-search `HashMap<String, Transposition>`. No PVS, aspiration windows, LMR, NMP, history heuristic, SEE, node/time budgets, cancellation, or UCI.
+- **Evaluation (`PositionEvaluator.java`):** Stateless material + simple center/advancement bonus (`evaluate` allocates 0 B after warmup). No tapered MG/EG, king safety, mobility, passed pawns, or incremental eval.
+- **Concurrency & API (`ChessGameService.java`):** `ConcurrentHashMap<UUID, Session>` with per-session `synchronized` monitor. Search executes synchronously on Tomcat servlet worker threads with no bounded search executor, admission control, cancellation, or time/memory budgets. No `application.properties` duplicate check yet (`server.port=8080` is duplicated before `server.port=${PORT:8080}`).
+
+### Reproducibility of Prior Claims (Phase 03C / `docs/performance/05_RESULTS.md`)
+- **Search determinism & node counts:** **Reproduced 102/102** corpus cases with **0 node mismatches** against archived `docs/performance/phase03c/cases.csv` (`final`).
+- **Search latency:** M1 single-JVM run (2 warmups / 7 runs) had geomean p50 ratio `1.119×` vs archived 3-JVM Phase 03C `final` (21 samples), reflecting warmup/sampling protocol and uncontrolled laptop thermal/background variance.
+- **Standard `EngineBenchmark`:** `start` d3 = `1.894 ms` / `655` nodes (03C/03B range ~`1.9 ms`); `tactical` d3 = `2.783 ms` / `952` nodes; `endgame` d3 = `0.126 ms` / `86` nodes.
+- **Local HTTP throughput:** 16-client loopback `11,303 req/s` (`p50 1.003 ms`, `p99 6.446 ms`, 0 errors / 3,200 requests) at `-Xmx512m`, consistent with Phase 03C `final` (`11,782 req/s`, `p99 8.236 ms`). Note: loopback only, NOT deployed Render capacity.
+- **Previously rejected optimization (preserved):** Phase 04B browser 2-worker Stockfish WASM replay achieved 1.16–1.93× speedup but altered 294/1,074 evaluations and 36 best moves; rejected for drop-in production use.
+
+## M1 Baseline Measurements
+
+All raw files live in [`docs/benchmarks/baseline-m1/`](benchmarks/baseline-m1/).
+
+### 1. Perft Correctness & NPS (`perft.csv`)
+- **21/21 canonical checks passed** (`start` d1–4, `kiwipete` d1–4, `rook-pawn` d1–4, `pos4` d1–3, `pos5` d1–3, `pos6` d1–3), root immutability verified.
+- `start` d4 (197,281): `public_perft` `106.45 ms` (`1.85M NPS`), `search_node` `94.86 ms` (`2.08M NPS`).
+- `kiwipete` d4 (4,085,603): `search_node` `445.13 ms` (`9.18M NPS`, leaf-bulk counting at d=1).
+- `rook-pawn` d4 (43,238): `public_perft` `27.21 ms` (`1.59M NPS`), `search_node` `15.01 ms` (`2.88M NPS`).
+
+### 2. Fixed-Depth Search Corpus (`search_corpus.csv`, `summary.json`)
+Frozen 32-position corpus (`docs/performance/phase03a/corpus.tsv`, SHA-256 verified), 102 cases, 2 warmups + 7 measured runs, `-Xmx4g`. Fixed-node search is **not yet implemented**.
+
+| Depth | Cases | Median p50 (ms) | Median p95 (ms) | Median bytes | Total nodes | Q-node share | TT hits | EBF (`n_d/n_{d-1}`) | EBF (`n^(1/d)`) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 32 | 0.608 | 0.738 | 883,656 | 18,765 | 96.1% | 0 | — | 12.98 |
+| 3 | 32 | 2.882 | 3.054 | 5,498,512 | 88,457 | 95.8% | 734 | 4.73 | 9.82 |
+| 4 | 32 | 13.923 | 14.418 | 26,478,772 | 371,277 | 92.0% | 3,434 | 4.48 | 7.99 |
+| 5 | 6 | 2.300 | 2.329 | 6,054,688 | 12,159 | 73.9% | 828 | 3.06 | 4.12 |
+
+### 3. Transposition Table Diagnostics (`tt_diagnostics.csv`)
+- Across 102 cases: `37,093` lookups, `4,996` hits (`13.47%` hit rate), **`0` adequate-depth hits**, `0` exact returns, `0` bound tightenings/cutoffs.
+- `37,093` stores, `4,996` overwrites, peak `2,371` entries in a single search.
+- Weighted mean key length: **`332.5` chars** (max `710` chars) — full FEN + sorted repetition map serialized to `String`.
+
+### 4. Microbenchmarks (`microbench.csv`, 10,000 iters)
+- `generateAllLegalMoves`: `3,722 ns` / `3,294 B` (`start`), `3,675 ns` / `4,488 B` (`kiwipete`), `512 ns` / `952 B` (`pawns`).
+- `getSearchKey`: `1,092 ns` / `1,072 B` (`start`), `2,035 ns` / `2,872 B` (`italian`) — ~15–30× slower than `boardCopy`.
+- `boardCopy`: `22–110 ns` / `304–344 B`.
+- `evaluate`: `31–88 ns` / `0 B` (warmed; `start` first-call JIT outlier noted).
+
+### 5. JFR Profile (`jfr_summary.txt`, 571 exec samples, 2,040 alloc samples, 10.72 GB weighted)
+- **GC:** 69 pause events, `32.68 ms` total pause, `1.28 ms` max pause.
+- **Top allocation sites (weighted bytes):**
+  1. `Board.toFen` (`20.0%`) + `Game.repetitionKey` (`14.6%`) = **34.6%** — string serialization on every node!
+  2. `Board.<init>` (`15.9%`) + `Game.<init>` (`6.8%`) + stateless generator re-creation (`MoveGenerator`, `KnightMoveGenerator`, etc. ≈ `4.6%+`) = **~27%+**.
+  3. Piece move generators + `LegalMoveGenerator` + `Move` (`13.1%` class share) + `ArrayList` (`6.8%`).
+  4. `HashMap$Node` + `HashMap$Node[]` (`6.3%` class share) from copying `positionCounts`.
+- **Top CPU leaf frames:**
+  1. `AttackDetector.attackedAlong` (`16.5%`) + `isSquareAttacked` (`8.1%`) = **24.6%**
+  2. `LegalMoveGenerator.appendLegalMoves` (`13.1%`)
+  3. `AbstractStringBuilder.append` (`9.8%`) + `String.split` (`2.8%`) = **12.6%**
+  4. `ChessAI.priority` (`9.1%`) + `TimSort.binarySort` (`3.3%`) + `Move.equals` (`3.3%`) = **15.7%**
+  5. `HashMap.putAll` (`2.3%`) + `HashIterator.nextNode` (`1.4%`) = **3.7%**
+
+### 6. Loopback API Baseline (`api_bench.json`, `-Xmx512m`, 160 games/level = 800 req/level)
+Health endpoint (`/healthz`) verified separately and excluded from throughput.
+**Endpoint mix caveat:** Each game issues 5 requests (`POST /api/games`, `POST /moves`, `POST /ai`, `POST /undo`, `DELETE`). Only **20% (1/5)** execute AI search (ply-2 opening positions; 25% d1, 50% d2, 25% d3); the other **80%** are lightweight session/move/undo/delete calls. Therefore `11,303 req/s` is mixed lifecycle throughput — implied **AI-search throughput is ~2,260 searches/s** (`160 / 0.0708 s`) on shallow openings only, NOT middlegame search capacity or deployed Render Free (512 MiB) capacity.
+
+| Clients | Mixed Req/s | AI Searches/s | Mixed p50 / p95 / p99 (ms) | AI d2 p50 / p95 / p99 (ms) | AI d3 p50 / p95 / p99 (ms) | Errors |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2,253.8 | 450.7 | 0.218 / 1.592 / 3.812 | 0.733 / 1.102 / 1.356 | 3.188 / 4.321 / 4.907 | 0 |
+| 4 | 8,579.6 | 1,715.9 | 0.250 / 1.686 / 2.864 | 0.670 / 1.446 / 1.686 | 2.618 / 3.450 / 3.653 | 0 |
+| 8 | 10,271.0 | 2,054.2 | 0.481 / 2.216 / 5.201 | 1.204 / 1.736 / 2.125 | 3.859 / 6.704 / 6.804 | 0 |
+| 16 | 11,303.5 | 2,260.7 | 1.003 / 3.555 / 6.446 | 1.690 / 3.447 / 5.293 | 4.542 / 7.797 / 10.329 | 0 |
+
+## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
+
+1. **P0 — Eliminate string-based repetition/search keys & stateless generator churn (M2):** `Board.toFen` + `Game.repetitionKey` consume 34.6% of allocations and 12.6% of leaf CPU; incremental Zobrist hashing + primitive repetition stack eliminates string formatting, `String.split`, and `HashMap.putAll` copies. Static/shared stateless generators cut ~5% allocations trivially.
+2. **P0 — Bitboard / compact move encoding / allocation-free make-unmake (M2):** Legal move gen + `Move` objects + `ArrayList` + `AttackDetector` consume ~55% CPU and >40% allocations. Evaluate 64-bit bitboards (or hybrid) with compact `int` move encoding and reversible make/unmake against verified perft + differential tests.
+3. **P1 — Make TT actually cut off & modernize search (M3):** 0/4,996 TT hits achieved adequate depth today because keys include full history & move clocks. With Zobrist keys (plus proper repetition-sensitive guards and mate-score normalization), add configurable search policies for ablation: PVS, aspiration windows, killer/history, SEE, LMR, NMP, improved Q-search, fixed-node & deadline budgets.
+4. **P1 — Bounded collision-aware TT & JMH profiling (M4):** Primitive flat-array TT with replacement policy, aging, depth/bound packing; JMH harness and JFR validation under fixed memory budgets.
+5. **P2 — Parallel search (Lazy SMP) (M5):** Thread-local search state, lockless/safe shared TT, cancellation, 1/2/4/8 thread scaling benchmarks.
+6. **P2 — UCI + tournament harness (M6):** Complete UCI protocol; paired-opening matches with reversed colors, Elo + CIs, ablation matches (requires installing Stockfish/fastchess or self-play tournament runner).
+7. **P3 — Position evaluation (M7):** Tapered MG/EG, pawn structure, mobility, king safety, PSTs, endgame scaling; tuning on separate train/holdout sets.
+8. **P3 — Production search service hardening (M8):** Bounded executor, admission control/backpressure, per-request time/node/memory budgets, cancellation propagation, metrics, saturation/overload/recovery benchmarks with explicit SLOs. Fix duplicate `server.port` property in `application.properties`.
+9. **P3 — Engineering case study & release audit (M9):** Architecture diagrams, complete evidence pack, frontend-consumable JSON datasets, full regression/CI/security audit.
+
+## Known Limitations (M1)
+- No fixed-node or time-bounded search exists yet.
+- Countercheck quiescence has no explicit depth/stack/time cap beyond 5-fold/75-move rules.
+- `ChessGameService` runs search on servlet threads with no admission control or cancellation.
+- Native `stockfish`, `cutechess-cli`, `fastchess` are absent locally.
+- Loopback API numbers reflect mixed 5-endpoint traffic (20% shallow opening AI calls) on local Apple M4, not deployed Render Free tier (512 MiB).
+- `README.md` was verified unchanged in M1 (no edit required yet; updated in M9).
+- `m1_profile.jfr` (1.2 MB) is kept locally under `docs/benchmarks/baseline-m1/` and excluded from Git staging; `jfr_summary.txt` holds the committed summary.
+- Full Java test suite passed (`243/243`) via Temurin 25; Mockito inline mock-maker requires non-sandboxed JVM attach (`ByteBuddy` dynamic agent).
+
+## Autonomous Execution Policy (approved 2026-12-22)
+- Local Conventional Commits authorized on `perf/engine-infrastructure` for Milestones 1–9.
+- Never push, merge, rebase, force-push, reset destructively, tag, deploy, or modify `main`.
+- Explicit file-path staging only; inspect staged diff before each commit; preserve unrelated untracked files (`docs/performance/03_SEARCH.md`, `docs/performance/04_BROWSER.md`, `web/package-lock.json`).

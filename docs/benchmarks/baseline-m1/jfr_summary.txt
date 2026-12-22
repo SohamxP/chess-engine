@@ -1,0 +1,68 @@
+=== JFR SUMMARY: docs/benchmarks/baseline-m1/m1_profile.jfr ===
+exec_samples=571 alloc_samples=2040 alloc_weight_bytes=10718273560
+gc_pause_events=69 gc_total_pause_ms=32.678 gc_max_pause_ms=1.281
+
+--- Top 15 CPU Leaf Frames ---
+              94 ( 16.5%) com.chessengine.rules.AttackDetector.attackedAlong
+              75 ( 13.1%) com.chessengine.rules.LegalMoveGenerator.appendLegalMoves
+              56 (  9.8%) java.lang.AbstractStringBuilder.append
+              52 (  9.1%) com.chessengine.ai.ChessAI.priority
+              46 (  8.1%) com.chessengine.rules.AttackDetector.isSquareAttacked
+              22 (  3.9%) com.chessengine.board.Board.makeMove
+              19 (  3.3%) java.util.TimSort.binarySort
+              19 (  3.3%) com.chessengine.board.Move.equals
+              18 (  3.2%) com.chessengine.rules.MoveGenerator.generateMoves
+              17 (  3.0%) com.chessengine.board.Board.lambda$candidateTest$0
+              17 (  3.0%) com.chessengine.rules.PawnMoveGenerator.generateMoves
+              16 (  2.8%) java.lang.String.split
+              13 (  2.3%) java.util.HashMap.putAll
+              12 (  2.1%) java.util.Arrays.copyOf
+               8 (  1.4%) java.util.HashMap$HashIterator.nextNode
+
+--- Top 15 Inclusive com.chessengine CPU Frames ---
+             570 ( 99.8%) com.chessengine.ai.ChessAI.search
+             570 ( 99.8%) com.chessengine.ai.ChessAI.runSearch
+             564 ( 98.8%) com.chessengine.ai.ChessAI.negamax
+             443 ( 77.6%) com.chessengine.game.Game$SearchNode.child
+             423 ( 74.1%) com.chessengine.ai.ChessAI.quiescence
+             363 ( 63.6%) com.chessengine.game.Game$SearchNode.<init>
+             363 ( 63.6%) com.chessengine.game.Game.inspectForSearch
+             314 ( 55.0%) com.chessengine.rules.LegalMoveGenerator.generateAllLegalMoves
+             314 ( 55.0%) com.chessengine.game.Game.getAllLegalMoves
+             309 ( 54.1%) com.chessengine.rules.LegalMoveGenerator.appendLegalMoves
+             175 ( 30.6%) com.chessengine.board.Board.lambda$candidateTest$0
+             175 ( 30.6%) com.chessengine.board.Board$$Lambda.0x00000ffe01047c40.test
+             143 ( 25.0%) com.chessengine.rules.AttackDetector.isKingInCheck
+             140 ( 24.5%) com.chessengine.rules.AttackDetector.isSquareAttacked
+             135 ( 23.6%) com.chessengine.rules.LegalMoveGenerator$$Lambda.0x00000ffe010477d0.test
+
+--- Top 12 Allocated Classes (weighted bytes) ---
+      2700313168 ( 25.2%) [B
+      1620210032 ( 15.1%) [C
+      1557068120 ( 14.5%) [Ljava.lang.Object;
+      1408484664 ( 13.1%) com.chessengine.board.Move
+      1002447672 (  9.4%) java.lang.String
+       730044640 (  6.8%) java.util.ArrayList
+       406230208 (  3.8%) java.util.HashMap$Node
+       263975832 (  2.5%) [Ljava.util.HashMap$Node;
+       158654952 (  1.5%) [I
+       141415344 (  1.3%) com.chessengine.rules.KnightMoveGenerator
+       116969416 (  1.1%) com.chessengine.rules.MoveGenerator
+       109235160 (  1.0%) com.chessengine.board.Board
+
+--- Top 15 Deepest com.chessengine Allocation Sites (weighted bytes) ---
+      2148858384 ( 20.0%) com.chessengine.board.Board.toFen
+      1704912896 ( 15.9%) com.chessengine.board.Board.<init>
+      1569722512 ( 14.6%) com.chessengine.game.Game.repetitionKey
+       728950040 (  6.8%) com.chessengine.game.Game.<init>
+       662980472 (  6.2%) com.chessengine.rules.KnightMoveGenerator.generateMoves
+       626187776 (  5.8%) com.chessengine.rules.LegalMoveGenerator.appendLegalMoves
+       541716488 (  5.1%) com.chessengine.rules.PawnMoveGenerator.addMove
+       532248272 (  5.0%) com.chessengine.rules.PawnMoveGenerator.generateMoves
+       442069272 (  4.1%) com.chessengine.rules.LegalMoveGenerator.generateAllLegalMoves
+       428869176 (  4.0%) com.chessengine.rules.BishopMoveGenerator.generateMoves
+       231460416 (  2.2%) com.chessengine.rules.MoveGenerator.<init>
+       220210416 (  2.1%) com.chessengine.rules.QueenMoveGenerator.generateMoves
+       170559160 (  1.6%) com.chessengine.rules.RookMoveGenerator.generateMoves
+       135242056 (  1.3%) com.chessengine.rules.KingMoveGenerator.generateMoves
+       125251640 (  1.2%) com.chessengine.ai.ChessAI.orderedMoves
