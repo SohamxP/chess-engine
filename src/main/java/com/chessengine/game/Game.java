@@ -3,12 +3,12 @@ package com.chessengine.game;
 import com.chessengine.board.Board;
 import com.chessengine.board.FenParser;
 import com.chessengine.board.Move;
+import com.chessengine.board.Zobrist;
 import com.chessengine.rules.AttackDetector;
 import com.chessengine.rules.LegalMoveGenerator;
 import com.chessengine.rules.MoveGenerator;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Owns one chess position and its repetition history.
@@ -18,11 +18,14 @@ import java.util.Map;
  * {@link #playMove(Move)} for games that must stop on a terminal result.
  */
 public class Game {
+    private static final MoveGenerator moveGenerator = new MoveGenerator();
+    private static final LegalMoveGenerator legalMoveGenerator = new LegalMoveGenerator();
+    private static final AttackDetector attackDetector = new AttackDetector();
+
     private final Board board;
-    private final MoveGenerator moveGenerator = new MoveGenerator();
-    private final LegalMoveGenerator legalMoveGenerator = new LegalMoveGenerator();
-    private final AttackDetector attackDetector = new AttackDetector();
-    private final Map<String, Integer> positionCounts = new HashMap<>();
+    private long[] repetitionHashes;
+    private int historyLength;
+    private int irreversibleIndex;
     private GameStatus claimedDraw;
 
     /** Legal moves and adjudication computed together, so search does not
@@ -60,6 +63,7 @@ public class Game {
         public Board getBoard() { return position.getBoard(); }
         public boolean isInCheck() { return position.isInCheck(); }
         public String getSearchKey() { return position.getSearchKey(); }
+        public long getRepetitionHash() { return position.repetitionHash(); }
 
         /** Only for the repeated-generation benchmark, at move ordering time. */
         public SearchNode regenerateMoves() {
@@ -83,11 +87,13 @@ public class Game {
 
     public Game() {
         this.board = new Board();
+        this.repetitionHashes = new long[16];
         recordPosition();
     }
 
     public Game(String fen) {
         this.board = FenParser.parse(fen);
+        this.repetitionHashes = new long[16];
         recordPosition();
     }
 
@@ -100,12 +106,14 @@ public class Game {
     }
 
     private Game snapshot() {
-        return new Game(board.copy(), positionCounts, claimedDraw);
+        return new Game(board.copy(), repetitionHashes, historyLength, irreversibleIndex, claimedDraw);
     }
 
-    private Game(Board board, Map<String, Integer> history, GameStatus claimedDraw) {
+    private Game(Board board, long[] history, int historyLength, int irreversibleIndex, GameStatus claimedDraw) {
         this.board = board;
-        this.positionCounts.putAll(history);
+        this.repetitionHashes = Arrays.copyOf(history, historyLength + 1);
+        this.historyLength = historyLength;
+        this.irreversibleIndex = irreversibleIndex;
         this.claimedDraw = claimedDraw;
     }
 
@@ -116,10 +124,16 @@ public class Game {
      */
     public String getSearchKey() {
         StringBuilder key = new StringBuilder(board.toFen()).append('|');
-        positionCounts.entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> key.append(entry.getKey())
-                        .append('=').append(entry.getValue()).append(';'));
+        long[] sorted = Arrays.copyOf(repetitionHashes, historyLength);
+        Arrays.sort(sorted);
+        int i = 0;
+        while (i < sorted.length) {
+            long h = sorted[i];
+            int count = 1;
+            while (i + count < sorted.length && sorted[i + count] == h) count++;
+            key.append(Long.toUnsignedString(h, 16)).append('=').append(count).append(';');
+            i += count;
+        }
         if (claimedDraw != null) key.append("claimed=").append(claimedDraw);
         return key.toString();
     }
@@ -200,7 +214,13 @@ public class Game {
     }
 
     public int getCurrentPositionCount() {
-        return positionCounts.getOrDefault(repetitionKey(), 0);
+        if (historyLength == 0) return 0;
+        long current = repetitionHashes[historyLength - 1];
+        int count = 0;
+        for (int i = historyLength - 1; i >= irreversibleIndex; i--) {
+            if (repetitionHashes[i] == current) count++;
+        }
+        return count;
     }
 
     /** Three occurrences permit a claim; five occurrences end the game automatically. */
@@ -264,34 +284,42 @@ public class Game {
     }
 
     private void recordPosition() {
-        positionCounts.merge(repetitionKey(), 1, Integer::sum);
+        if (board.getHalfmoveClock() == 0) {
+            irreversibleIndex = historyLength;
+        }
+        if (historyLength == repetitionHashes.length) {
+            repetitionHashes = Arrays.copyOf(repetitionHashes, historyLength + Math.max(16, historyLength >> 1));
+        }
+        repetitionHashes[historyLength++] = repetitionHash();
     }
 
     /**
-     * FIDE position identity: piece placement, side, castling rights and the
-     * availability of a legal en passant capture. Half/fullmove clocks do not
-     * distinguish repeated positions. FEN's ep field can contain a target even
-     * when no actual en passant capture is legal, so we normalize it here.
+     * FIDE position identity using Zobrist hashing: piece placement, side,
+     * castling rights and availability of a legal en passant capture.
+     * Half/fullmove clocks do not distinguish repeated positions.
      */
-    private String repetitionKey() {
-        String[] fen = board.toFen().split(" ");
-        String enPassant = "-";
+    public long repetitionHash() {
+        long h = board.getZobristHash();
         int epRow = board.getEnPassantRow();
         int epCol = board.getEnPassantCol();
-        if (epRow >= 0 && epCol >= 0) {
-            int fromRow = epRow + (board.isWhiteToMove() ? 1 : -1);
-            char pawn = board.isWhiteToMove() ? 'P' : 'p';
-            for (int delta : new int[]{-1, 1}) {
-                int fromCol = epCol + delta;
-                if (moveGenerator.isInsideBoard(fromRow, fromCol)
-                        && board.getPiece(fromRow, fromCol) == pawn
-                        && legalMoveGenerator.isLegalMove(board,
-                                new Move(fromRow, fromCol, epRow, epCol))) {
-                    enPassant = fen[3];
-                    break;
-                }
-            }
+        if (epRow >= 0 && epCol >= 0 && !hasLegalEnPassantCapture(epRow, epCol)) {
+            h ^= Zobrist.EP_FILE[epCol];
         }
-        return fen[0] + ' ' + fen[1] + ' ' + fen[2] + ' ' + enPassant;
+        return h;
+    }
+
+    private boolean hasLegalEnPassantCapture(int epRow, int epCol) {
+        int fromRow = epRow + (board.isWhiteToMove() ? 1 : -1);
+        char pawn = board.isWhiteToMove() ? 'P' : 'p';
+        int left = epCol - 1;
+        if (left >= 0 && moveGenerator.isInsideBoard(fromRow, left)
+                && board.getPiece(fromRow, left) == pawn
+                && legalMoveGenerator.isLegalMove(board, new Move(fromRow, left, epRow, epCol))) {
+            return true;
+        }
+        int right = epCol + 1;
+        return right < 8 && moveGenerator.isInsideBoard(fromRow, right)
+                && board.getPiece(fromRow, right) == pawn
+                && legalMoveGenerator.isLegalMove(board, new Move(fromRow, right, epRow, epCol));
     }
 }

@@ -25,7 +25,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | Milestone | Scope | Status |
 |---|---|---|
 | M1 | Repository audit and reproducible baseline | **Complete** |
-| M2 | Board representation and low-level optimization | Pending |
+| M2 | Board representation and low-level optimization | **Complete** |
 | M3 | Search algorithm optimization | Pending |
 | M4 | JVM profiling and memory engineering | Pending |
 | M5 | Parallel search and concurrency | Pending |
@@ -107,6 +107,31 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | 4 | 8,579.6 | 1,715.9 | 0.250 / 1.686 / 2.864 | 0.670 / 1.446 / 1.686 | 2.618 / 3.450 / 3.653 | 0 |
 | 8 | 10,271.0 | 2,054.2 | 0.481 / 2.216 / 5.201 | 1.204 / 1.736 / 2.125 | 3.859 / 6.704 / 6.804 | 0 |
 | 16 | 11,303.5 | 2,260.7 | 1.003 / 3.555 / 6.446 | 1.690 / 3.447 / 5.293 | 4.542 / 7.797 / 10.329 | 0 |
+
+## M2 Results — Incremental Zobrist, Generator Reuse & 64-Bit Bitboard Engine
+
+### M2a — Existing `char[8][8]` optimizations (100% API compatible)
+- Added deterministic 64-bit `Zobrist` keys (SplitMix64, seed `0x506C7953656E7365L`).
+- Added incremental `zobristHash` and cached `whiteKingRow/Col`, `blackKingRow/Col` in `Board` (O(1) `isKingInCheck`).
+- Replaced `HashMap<String, Integer>` repetition tracking in `Game` with primitive `long[] repetitionHashes` + `irreversibleIndex`; kept `getSearchKey()` lazily for API/test compatibility.
+- Shared stateless `MoveGenerator`, `LegalMoveGenerator`, `AttackDetector` and piece generators as `static final`.
+- Removed `new int[]{-1, 1}` allocation and `Character.toLowerCase` from `AttackDetector`.
+- **Measured (102-case corpus, vs M1):** **`1.358×` geomean speedup**, **`33.7%` lower allocation** (`3.58 GB → 2.37 GB`), **`0` node mismatches**. `Board.toFen` & `Game.repetitionKey` completely eliminated from JFR. Remaining M2a JFR proved `Move`/`Object[]`/`ArrayList` = 73.5% of alloc and `AttackDetector` = 31.5% leaf CPU.
+
+### M2b — 64-bit Bitboard Engine (`com.chessengine.engine`)
+- `BitMove`: compact 32-bit `int` move encoding (0 B heap allocation).
+- `BitAttacks`: precomputed knight/king/pawn masks + classical ray tables (~5 KB, L1-resident).
+- `BitboardPosition`: `long[12]` bitboards + `int[64]` mailbox, incremental Zobrist (identical to `Zobrist`), fixed-size undo/repetition stacks, zero-alloc `generatePseudoLegal`/`generateLegal` into caller `int[]` buffers, reversible `makeMove`/`unmakeMove`, `makeNullMove`/`unmakeNullMove`.
+- **Correctness (`BitboardDifferentialTest`):** Passed all 6 canonical perft counts (including `start` d5 = `4,865,609`, `kiwipete` d4 = `4,085,603`) + >2,000 randomized positions differential vs `Game` (FEN, incremental vs full Zobrist, normalized repetition hash, `isInCheck`, legal move sets, unmake round-trips, pinned EP, underpromotions, captures-only).
+- **Measured (`docs/benchmarks/milestone-m2/bitboard_bench.csv`, solo M4, Temurin 25.0.1):**
+  - `start` d4: `94.86 ms / 59.4 MB` (M1) → **`10.20 ms / 5,136 B` (`19.3M NPS`, `9.3×` faster)**
+  - `start` d5 (4,865,609): **`191.37 ms / 6,160 B` (`25.4M NPS`)**
+  - `kiwipete` d4 (4,085,603): `445.13 ms / 721 MB` (M1) → **`124.82 ms / 5,136 B` (`32.7M NPS`, `3.6×` faster, `>140,000×` less alloc)**
+  - `rook-pawn` d4: `15.01 ms / 13.9 MB` (M1) → **`1.41 ms / 5,136 B` (`30.7M NPS`, `10.7×` faster)**
+  - `pos6` d3: **`2.13 ms / 4,112 B` (`42.3M NPS`)**
+  - `generateLegal`: `start` **`521.8 ns / 0.0 B`** (`7.1×` vs M1), `kiwipete` **`954.7 ns / 0.0 B`** (`3.8×` vs M1), `rook-pawn` **`298.7 ns / 0.0 B`** (`3.4×` vs M1).
+- **Validation:** `mvn test`: **247/247 passed**.
+- **Limitation:** `ChessAI` has not yet switched to `BitboardPosition` (happens in M3 so M2 isolates representation gains cleanly and keeps `TranspositionTest` reflection compatibility). `m2a_profile.jfr` omitted from Git staging.
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 
