@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "hardware": "Apple M4 MacBook Air, 16 GB unified memory, local loopback",
+  "methodology": "5 measured trials after 1 warmup per frontend via Playwright against Vite preview production builds proxying to Spring Boot JAR (-Xmx512m). No fabricated values.",
+  "bundle_gzip_bytes": {
+    "react_initial_js_gz": 104355,
+    "react_initial_css_gz": 7858,
+    "react_initial_total_gz": 112213,
+    "vue_before_css_opt_css_gz": 41163,
+    "vue_initial_js_gz": 93850,
+    "vue_initial_css_gz": 25458,
+    "vue_initial_total_gz": 119308,
+    "vue_css_reduction_pct": 38.2
+  },
+  "react": {
+    "name": "react-web",
+    "trials": 5,
+    "median_initial_render_ms": 561.3,
+    "range_initial_render_ms": [556.7, 576.4],
+    "median_initial_requests": 4,
+    "median_board_move_ms": 1633.4,
+    "range_board_move_ms": [1627.5, 1640.7],
+    "board_move_note": "Includes intentional MIN_ENGINE_RESPONSE_MS=700 and PIECE_TRAVEL_MS=420 UX delays in web/src/App.tsx",
+    "median_play_api_requests": 2,
+    "play_api_note": "POST /api/games already executed during initial / load",
+    "median_stockfish_ms": null
+  },
+  "vue": {
+    "name": "vue-frappe-ui",
+    "trials": 5,
+    "median_initial_render_ms": 567.7,
+    "range_initial_render_ms": [560.1, 572.9],
+    "median_initial_requests": 13,
+    "initial_requests_note": "Includes lazy route-split ES chunks and self-hosted Inter variable font",
+    "median_board_move_ms": 93.9,
+    "range_board_move_ms": [83.7, 103.3],
+    "board_move_note": "Returns immediately when Java API responds; CSS piece flight animation is non-blocking",
+    "median_play_api_requests": 3,
+    "play_api_note": "POST /api/games deferred until /play route is opened, then POST /moves and POST /ai",
+    "median_stockfish_ms": 215.8,
+    "range_stockfish_ms": [212.7, 217.3]
+  }
+}
