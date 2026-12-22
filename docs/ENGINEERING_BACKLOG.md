@@ -264,7 +264,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F5 | Search algorithms & 64-bit bitboard engineering lab | **Complete** |
 | F6 | JVM allocation, JFR & transposition table concurrency lab | **Complete** |
 | F7 | Playing strength tournaments & parallel search scaling lab | **Complete** |
-| F8 | Serving infrastructure, architecture explorer & admission-control sim | Pending |
+| F8 | Serving infrastructure, architecture explorer & admission-control sim | **Complete** |
 | F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | Pending |
 
 ### F1 — React Baseline Audit & Foundation
@@ -334,6 +334,13 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built interactive recorded tournament game replay loading real games from `docs/benchmarks/milestone-m7/tapered_vs_baseline_15ms.pgn` onto `ChessBoard.vue` with playback & move-jump controls.
 - Built Lazy SMP thread-scaling view (`parallel_scaling_m5`: 1/2/4/8 threads, d8) contrasting aggregate NPS (`6.16M → 30.34M`, `4.9×`) vs TTD speedup (`1.00× → 1.15×`), efficiency, cancel latency, and why the REST API retains single-threaded search by default.
 - **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.90 s`, zero warnings; lazy `StrengthParallelLabPage` `15.73 kB` gzip incl. embedded PGNs).
+
+### F8 — Serving Infrastructure & Architecture Lab
+- Built `ArchitectureLabPage.vue` (`/lab/architecture`) with a 10-component interactive system explorer (Vue 3 + Frappe UI, Stockfish WASM, Spring Boot API, Session Isolation, Search Admission Control, Bounded Queue, Bitboard Search, Striped `StampedLock` TT, Tapered Eval, Metrics/Readiness) linking straight to source files.
+- Displayed recorded open-loop 100% pure `/ai` d3 middlegame saturation (`open_loop_middlegame_saturation_m10`: `502.9 → 3,310.2 RPS`, `1,229.2` SLO goodput, `30.8% / 64.3%` HTTP 503 shedding, clean recovery to `0%` 503) strictly separated from pure opening/midgame and mixed 5-endpoint lifecycle (`20%` AI / `80%` CRUD) benchmarks, with explicit unmeasured Render Free warning.
+- Built client-side deterministic admission-control simulator (Frappe UI `Slider` controls for `maxConcurrent` and `queueCapacity`) showing queueing, HTTP 503 shedding, and recovery without generating any backend traffic.
+- Added concise Engineering Case Study summary (M10 bugs caught + copyable local reproduction steps).
+- **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`3.15 s`, zero warnings; lazy `ArchitectureLabPage` `12.35 kB` gzip).
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
