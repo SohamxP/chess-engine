@@ -260,7 +260,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F1 | React audit, untracked file resolution & Vue 3 + Frappe UI foundation | **Complete** |
 | F2 | Product identity, landing page & canonical evidence strip | **Complete** |
 | F3 | Interactive gameplay experience (Java engine authoritative) | **Complete** |
-| F4 | Stockfish analysis, game review, library & Decision Lab practice | Pending |
+| F4 | Stockfish analysis, game review, library & Decision Lab practice | **Complete** |
 | F5 | Search algorithms & 64-bit bitboard engineering lab | Pending |
 | F6 | JVM allocation, JFR & transposition table concurrency lab | Pending |
 | F7 | Playing strength tournaments & parallel search scaling lab | Pending |
@@ -307,6 +307,14 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built `useGameSession.ts` preserving authoritative Java API rules, session persistence across refresh (`sessionStorage` + IndexedDB snapshot auto-save), monotonic request-sequence & `AbortController` stale-response guards, explicit HTTP `503` admission rejection banner with `Retry-After`, request cancellation, undo, resign, draw offer, threefold/50-move draw claims, and PGN export.
 - Built `PlayPage.vue` with explicit **PlySense Java Engine** badge, live `aiStats` telemetry (depth, score, nodes, TT hits, cutoffs, Q-nodes), move history navigation (`←`/`→`/`Home`/`End`), FEN copy, and Frappe UI `Dialog`s for New Game & Resign.
 - **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.75 s`, zero warnings; `index.js` `86.88 kB` gzip, lazy `PlayPage.js` `40.46 kB` gzip, lazy `chess-js` `12.82 kB` gzip). Live browser verification against running Spring Boot API deferred to F9 E2E suite.
+
+### F4 — Analysis, Library & Personalized Practice
+- Built `EvalBar.vue` (responsive vertical/horizontal Stockfish evaluation bar with smooth `atan` scaling and mate display).
+- Migrated `ReviewPage.vue` with explicit **Stockfish 19 Lite · Browser WASM** badge, progressive d10 → d16 analysis with Stop/Resume/Continue, clickable evaluation SVG graph, blunder/mistake/inaccuracy summary, move-by-move grading + suggested continuation, keyboard navigation (`←`/`→`/`Home`/`End`), PGN download, `AbortController` cleanup, and Decision Lab deck generation.
+- Migrated `SavedGamesPage.vue` with IndexedDB library (up to 2,000 games), batch PGN preview/import, additive JSON backup/restore (50 MB cap), and Frappe UI delete confirmation `Dialog`.
+- Migrated `PracticePage.vue` (Decision Lab) with spaced-repetition scheduling, legal checkmate verification for mate-in-one cards, local Stockfish depth-10 move check, notes/plan input, and 30-day progress stats.
+- Migrated `PatternsPage.vue` scanning only cached IndexedDB evaluations (never launches Stockfish automatically), grouping recurring vs single-game evidence with direct links to Review.
+- **Verification:** `npm test` (`80/80` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`3.01 s`, zero warnings; `ReviewPage` `7.36 kB` gzip, `SavedGamesPage` `3.98 kB` gzip, `PracticePage` `4.06 kB` gzip, `PatternsPage` `2.59 kB` gzip, `analysis` `1.85 kB` gzip). Browser WASM worker verification scheduled in F9.
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
