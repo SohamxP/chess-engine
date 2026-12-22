@@ -414,3 +414,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Local Conventional Commits authorized on `perf/engine-infrastructure` for Milestones 1–9.
 - Never push, merge, rebase, force-push, reset destructively, tag, deploy, or modify `main`.
 - Explicit file-path staging only; inspect staged diff before each commit; preserve unrelated untracked files (`docs/performance/03_SEARCH.md`, `docs/performance/04_BROWSER.md`, `web/package-lock.json`).
+
+## Frontend restoration (R1–R11)
+
+R1 compared React at e48588c (unchanged web/src) with Vue using the same local Java service at 375, 768 and 1440 px. React opens directly on play. Vue lost equal rank sizing and used obsolete Frappe dialog slots and tab props. R2–R8 restore shared board assets, dialogs, product navigation, gameplay, review, library, practice and lab selectors. R9–R11 cover responsive inspection, behavioral tests and local release checks.
