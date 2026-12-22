@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class LegalMoveGenerator {
-    private final MoveGenerator moveGenerator = new MoveGenerator();
-    private final AttackDetector attackDetector = new AttackDetector();
+    private static final MoveGenerator moveGenerator = new MoveGenerator();
+    private static final AttackDetector attackDetector = new AttackDetector();
 
     public List<Move> generateLegalMoves(Board board, int row, int col) {
         List<Move> legalMoves = new ArrayList<>();

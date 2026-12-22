@@ -1,0 +1,16 @@
+id,depth,mode,expected,actual,duration_ms,nps,allocated_bytes
+start,4,bitboard_perft,197281,197281,10.204,19333850,5136
+start,5,bitboard_perft,4865609,4865609,191.373,25424763,6160
+kiwipete,4,bitboard_perft,4085603,4085603,124.815,32733214,5136
+rook-pawn,4,bitboard_perft,43238,43238,1.407,30740639,5136
+pos4,3,bitboard_perft,9467,9467,0.794,11918175,4112
+pos5,3,bitboard_perft,62379,62379,2.408,25903556,4112
+pos6,3,bitboard_perft,89890,89890,2.126,42277143,4112
+
+# micro_movegen: id,mode,iters,ns_per_op,bytes_per_op,legal_moves
+# start,bitboard_genLegal,20000,521.8,0.0,20
+# start,charboard_genLegal_m2a,20000,2122.0,2755.9,20
+# kiwipete,bitboard_genLegal,20000,954.7,0.0,48
+# kiwipete,charboard_genLegal_m2a,20000,3057.8,4510.7,48
+# rook-pawn,bitboard_genLegal,20000,298.7,0.0,14
+# rook-pawn,charboard_genLegal_m2a,20000,1394.8,1791.4,14

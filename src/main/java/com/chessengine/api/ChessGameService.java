@@ -1,9 +1,11 @@
 package com.chessengine.api;
 
-import com.chessengine.ai.ChessAI;
 import com.chessengine.ai.PositionEvaluator;
 import com.chessengine.ai.SearchResult;
 import com.chessengine.board.Move;
+import com.chessengine.engine.BitMove;
+import com.chessengine.engine.BitboardPosition;
+import com.chessengine.engine.BitboardSearchResult;
 import com.chessengine.game.DrawClaim;
 import com.chessengine.game.Game;
 import com.chessengine.game.GameStatus;
@@ -15,13 +17,31 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /** In-memory single-player game sessions. The Java engine is authoritative. */
 @Service
 public class ChessGameService {
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
-    private final ChessAI engine = new ChessAI();
+    private final SearchAdmissionService admission;
+    private final int maxSessions;
+
+    public ChessGameService() {
+        this(new SearchAdmissionService(), 1_000);
+    }
+
+    @Autowired
+    public ChessGameService(SearchAdmissionService admission,
+                            @Value("${plysense.sessions.max-count:1000}") int maxSessions) {
+        this.admission = admission;
+        this.maxSessions = Math.max(10, maxSessions);
+    }
+
+    public Map<String, Object> metrics() {
+        return admission.metricsSnapshot(sessions.size(), maxSessions);
+    }
 
     private static final class Session {
         final UUID id = UUID.randomUUID();
@@ -49,6 +69,9 @@ public class ChessGameService {
         int depth = searchDepth == null ? 2 : searchDepth;
         if (depth < 1 || depth > 3) {
             throw new IllegalArgumentException("Difficulty must be between 1 and 3.");
+        }
+        if (sessions.size() >= maxSessions) {
+            throw new SearchCapacityException("Maximum active game sessions reached; please retry shortly.");
         }
         Session session = new Session(white, depth);
         sessions.put(session.id, session);
@@ -88,6 +111,9 @@ public class ChessGameService {
 
     public GameView aiMove(UUID id) {
         Session session = find(id);
+        BitboardPosition snapshot;
+        int depth;
+        int expectedMoves;
         synchronized (session) {
             if (sessionStatus(session) != GameStatus.IN_PROGRESS) {
                 throw new IllegalStateException("This game has already finished.");
@@ -95,9 +121,30 @@ public class ChessGameService {
             if (session.game.isWhiteToMove() == session.humanWhite) {
                 throw new IllegalStateException("It is the player's turn.");
             }
-            SearchResult result = engine.search(session.game, session.depth);
-            Move move = result.bestMove();
-            if (move == null) throw new IllegalStateException("No legal move was returned.");
+            snapshot = BitboardPosition.fromBoard(session.game.getBoard());
+            long[] hist = session.game.getRepetitionHistoryCopy();
+            snapshot.seedRepetitionHistory(hist, hist.length, session.game.getIrreversibleIndex());
+            depth = session.depth;
+            expectedMoves = session.moves.size();
+        }
+
+        // Run search outside the session monitor so concurrent GET/resign/delete aren't blocked.
+        BitboardSearchResult fast = admission.executeSearch(snapshot, depth);
+        Move move = BitMove.toMove(fast.bestMove());
+        if (move == null) throw new IllegalStateException("No legal move was returned.");
+        SearchResult result = new SearchResult(move, fast.scoreCp(), Math.max(1, fast.depth()),
+            fast.nodes(), fast.cutoffs(), fast.ttHits(), fast.qNodes());
+
+        synchronized (session) {
+            if (sessions.get(id) != session) {
+                throw new NoSuchElementException("Game not found.");
+            }
+            if (sessionStatus(session) != GameStatus.IN_PROGRESS) {
+                throw new IllegalStateException("This game has already finished.");
+            }
+            if (session.moves.size() != expectedMoves || session.game.isWhiteToMove() == session.humanWhite) {
+                throw new IllegalStateException("Game state changed while computing AI move.");
+            }
             recordBefore(session, true);
             if (!session.game.playMove(move)) throw new IllegalStateException("AI move rejected by the engine.");
             session.aiStats = GameView.AiStats.of(result);

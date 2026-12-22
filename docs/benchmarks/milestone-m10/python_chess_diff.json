@@ -1,0 +1,13 @@
+{
+  "reference": "python-chess 1.11.2",
+  "seed": "0xC4E5510",
+  "seed_positions": 8,
+  "positions_checked": 1310,
+  "en_passant_positions": 3,
+  "promotion_positions": 49,
+  "castling_positions": 28,
+  "checkmate_positions": 1,
+  "stalemate_positions": 0,
+  "mismatches": 0,
+  "status": "PASS"
+}

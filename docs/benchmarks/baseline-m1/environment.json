@@ -1,0 +1,24 @@
+{
+  "milestone": "M1",
+  "date_local": "2026-12-22",
+  "git_branch": "perf/engine-infrastructure",
+  "git_commit": "c8ee578e84781f420a476db899dba3f82698c918",
+  "hardware": "Apple M4 MacBook Air, 10 cores, passive cooling",
+  "memory_bytes": 17179869184,
+  "os": "macOS 27.2.1 (26B131) arm64",
+  "kernel": "Darwin 27.2.0",
+  "jdk": "Temurin OpenJDK 25.0.1+8-LTS (64-bit Server VM, mixed mode, sharing)",
+  "maven": "3.9.12",
+  "jvm_flags_search": ["-Xmx4g", "default G1GC"],
+  "corpus": "docs/performance/phase03a/corpus.tsv",
+  "corpus_sha256": "verified via corpus.sha256 (OK)",
+  "external_tools": {
+    "stockfish_cli": "not installed (only browser WASM stockfish-19-lite-single.wasm in web/public/engine)",
+    "cutechess_cli": "not installed",
+    "fastchess": "not installed"
+  },
+  "custom_vs_external": {
+    "custom_java_engine": "src/main/java/com/chessengine/{board,rules,game,ai,api}",
+    "external_stockfish_wasm": "web/public/engine/stockfish-19-lite-single.{js,wasm} (browser-only Game Review & Decision Lab; GPLv3)"
+  }
+}

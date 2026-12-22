@@ -29,13 +29,11 @@ public class AttackDetector {
         // Pawn attacks: white pawns attack upward.
         char pawn = byWhite ? 'P' : 'p';
         int pawnRow = row + (byWhite ? 1 : -1);
-
-        for (int dc : new int[]{-1, 1}) {
-            int pawnCol = col + dc;
-
-            if (inside(pawnRow, pawnCol) && board.getPiece(pawnRow, pawnCol) == pawn) {
-                return true;
-            }
+        if (pawnRow >= 0 && pawnRow < 8) {
+            int left = col - 1;
+            if (left >= 0 && board.getPiece(pawnRow, left) == pawn) return true;
+            int right = col + 1;
+            if (right < 8 && board.getPiece(pawnRow, right) == pawn) return true;
         }
 
         char knight = byWhite ? 'N' : 'n';
@@ -63,43 +61,39 @@ public class AttackDetector {
         }
 
         // Rook and queen attacks
-        if (attackedAlong(
-                board, row, col, byWhite, STRAIGHT, 'r')) {
+        char rook = byWhite ? 'R' : 'r';
+        char queen = byWhite ? 'Q' : 'q';
+        if (attackedAlong(board, row, col, STRAIGHT, rook, queen)) {
             return true;
         }
 
         // Bishop and queen attacks
-        return attackedAlong(
-            board, row, col, byWhite, DIAGONAL, 'b'
-        );
+        char bishop = byWhite ? 'B' : 'b';
+        return attackedAlong(board, row, col, DIAGONAL, bishop, queen);
     }
 
     private boolean attackedAlong(
             Board board, int row, int col,
-            boolean byWhite, int[][] directions,
-            char pieceType) {
+            int[][] directions, char slider, char queen) {
 
         for (int[] direction : directions) {
-            int r = row + direction[0];
-            int c = col + direction[1];
+            int dr = direction[0];
+            int dc = direction[1];
+            int r = row + dr;
+            int c = col + dc;
 
             while (inside(r, c)) {
                 char piece = board.getPiece(r, c);
 
                 if (piece != '.') {
-                    if (Character.isUpperCase(piece) == byWhite) {
-                        char type = Character.toLowerCase(piece);
-
-                        if (type == pieceType || type == 'q') {
-                            return true;
-                        }
+                    if (piece == slider || piece == queen) {
+                        return true;
                     }
-
                     break;
                 }
 
-                r += direction[0];
-                c += direction[1];
+                r += dr;
+                c += dc;
             }
         }
 
@@ -109,18 +103,13 @@ public class AttackDetector {
     public boolean isKingInCheck(
             Board board, boolean whiteKing) {
 
-        char king = whiteKing ? 'K' : 'k';
-
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                if (board.getPiece(row, col) == king) {
-                    return isSquareAttacked(
-                        board, row, col, !whiteKing
-                    );
-                }
-            }
+        int kingRow = board.getKingRow(whiteKing);
+        int kingCol = board.getKingCol(whiteKing);
+        if (kingRow >= 0 && kingCol >= 0) {
+            return isSquareAttacked(board, kingRow, kingCol, !whiteKing);
         }
 
+        char king = whiteKing ? 'K' : 'k';
         throw new IllegalStateException(
             "King not found on board: " + king
         );

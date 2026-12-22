@@ -9,12 +9,12 @@ import java.util.List;
 
 public class MoveGenerator {
 
-    private final PawnMoveGenerator pawn = new PawnMoveGenerator();
-    private final KnightMoveGenerator knight = new KnightMoveGenerator();
-    private final BishopMoveGenerator bishop = new BishopMoveGenerator();
-    private final RookMoveGenerator rook = new RookMoveGenerator();
-    private final QueenMoveGenerator queen = new QueenMoveGenerator();
-    private final KingMoveGenerator king = new KingMoveGenerator();
+    private static final PawnMoveGenerator pawn = new PawnMoveGenerator();
+    private static final KnightMoveGenerator knight = new KnightMoveGenerator();
+    private static final BishopMoveGenerator bishop = new BishopMoveGenerator();
+    private static final RookMoveGenerator rook = new RookMoveGenerator();
+    private static final QueenMoveGenerator queen = new QueenMoveGenerator();
+    private static final KingMoveGenerator king = new KingMoveGenerator();
 
     public List<Move> generateMoves(Board board, int row, int col) {
 

@@ -64,6 +64,30 @@ because evaluation equivalence was not preserved.
 **[Full performance report](docs/performance/phase05/FINAL_REPORT.md)**
 | [Benchmark methodology and evidence](docs/performance/05_RESULTS.md)
 
+## Engine & Systems Engineering Upgrade (M1–M9)
+
+Branch `perf/engine-infrastructure` extends the custom Java engine with a
+64-bit bitboard core (`BitboardPosition`), incremental Zobrist hashing,
+lockless XOR-verified transposition table, PVS/aspiration/killer/history/LMR/NMP/Q-SEE
+search, zero-allocation SEE, opt-in Lazy SMP parallel search, UCI interface,
+zero-allocation `TaperedEvaluator`, and bounded Spring Boot admission control
+(`/readyz`, `/api/metrics`, HTTP `503` overload shedding).
+
+- **[Engineering Case Study (M1–M9)](docs/ENGINEERING_CASE_STUDY.md)**
+- **[Reproducibility Guide](docs/REPRODUCIBILITY.md)**
+- **[Engineering Backlog & Evidence Ledger](docs/ENGINEERING_BACKLOG.md)**
+- **[Consolidated Lab JSON Dataset](docs/benchmarks/lab_datasets.json)**
+
+Local Apple M4 highlights (see case study for methodology, negative results,
+and limitations — not deployed Render capacity or FIDE ratings): **`38.5×` median
+depth-4 search speedup** (`14.88 → 0.39 ms`; `60.7×` sum), `start` perft(5)
+**25.4M NPS** (`6,160 B`), search-loop allocation **58.97 → 0.15 B/node**
+(`0` GC pauses), `1,310/1,310` differential match vs `python-chess 1.11.2`,
+internal 24-game holdout tournament **22/1/1 (`93.8%`, `+470.4` rel. Elo,
+95% CI `[+300.8, +919.5]`)**, mixed 5-endpoint API **11.3K → 16.9K req/s**
+(20% AI calls), and pure open-loop d3 middlegame saturation **1,229 AI/s**
+(`1` worker, bounded p99 `4.29–7.18 ms` with HTTP `503` shedding).
+
 ## Engine correctness and reproducible benchmarks
 
 The custom Java engine is checked against published legal-move **perft**

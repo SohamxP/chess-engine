@@ -1,0 +1,8 @@
+{
+  "note": "Relative Elo from local paired-opening matches (20 openings x 2 colors = 40 games/match). NOT FIDE/Chess.com ratings.",
+  "eval_micro": {"baseline_ns": 98.9, "baseline_bytes": 0.0, "tapered_ns": 156.0, "tapered_bytes": 0.0},
+  "matches": [
+    {"match":"TAPERED_vs_BASELINE_time15ms","mode":"time","budget":15,"games":40,"W":35,"D":4,"L":1,"illegal":0,"crashes":0,"score_pct":92.5,"rel_elo":436.4,"ci95":453.7,"verdict":"A_STRONGER_SIG","nodes_a":154994103,"nodes_b":203888528},
+    {"match":"TAPERED_vs_BASELINE_nodes20k","mode":"nodes","budget":20000,"games":40,"W":30,"D":4,"L":6,"illegal":0,"crashes":0,"score_pct":80.0,"rel_elo":240.8,"ci95":153.0,"verdict":"A_STRONGER_SIG","nodes_a":41298307,"nodes_b":41124870}
+  ]
+}

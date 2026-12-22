@@ -1,0 +1,80 @@
+{
+  "search_by_depth": {
+    "2": {
+      "cases": 32,
+      "median_case_p50_ms": 0.608,
+      "median_case_p95_ms": 0.738,
+      "median_case_bytes": 883656,
+      "total_nodes": 18765,
+      "total_qnodes": 18027,
+      "qnode_share": 0.9607,
+      "total_cutoffs": 12729,
+      "total_tt_hits": 0,
+      "total_bytes": 136502712,
+      "median_ebf_nth_root": 12.98,
+      "median_ebf_ratio": null
+    },
+    "3": {
+      "cases": 32,
+      "median_case_p50_ms": 2.882,
+      "median_case_p95_ms": 3.054,
+      "median_case_bytes": 5498512,
+      "total_nodes": 88457,
+      "total_qnodes": 84721,
+      "qnode_share": 0.9578,
+      "total_cutoffs": 64326,
+      "total_tt_hits": 734,
+      "total_bytes": 641117888,
+      "median_ebf_nth_root": 9.82,
+      "median_ebf_ratio": 4.73
+    },
+    "4": {
+      "cases": 32,
+      "median_case_p50_ms": 13.923,
+      "median_case_p95_ms": 14.418,
+      "median_case_bytes": 26478772,
+      "total_nodes": 371277,
+      "total_qnodes": 341626,
+      "qnode_share": 0.9201,
+      "total_cutoffs": 257822,
+      "total_tt_hits": 3434,
+      "total_bytes": 2741761440,
+      "median_ebf_nth_root": 7.99,
+      "median_ebf_ratio": 4.48
+    },
+    "5": {
+      "cases": 6,
+      "median_case_p50_ms": 2.3,
+      "median_case_p95_ms": 2.329,
+      "median_case_bytes": 6054688,
+      "total_nodes": 12159,
+      "total_qnodes": 8984,
+      "qnode_share": 0.7389,
+      "total_cutoffs": 8894,
+      "total_tt_hits": 828,
+      "total_bytes": 59040752,
+      "median_ebf_nth_root": 4.12,
+      "median_ebf_ratio": 3.06
+    }
+  },
+  "vs_phase03c_final": {
+    "matched_cases": 102,
+    "node_mismatches": 0,
+    "geomean_p50_ratio_m1_over_03c": 1.119
+  },
+  "tt_summary": {
+    "total_lookups": 37093,
+    "total_hits": 4996,
+    "hit_rate": 0.1347,
+    "adequate_depth_hits": 0,
+    "exact_returns": 0,
+    "lower_tightens": 0,
+    "upper_tightens": 0,
+    "bound_cutoffs": 0,
+    "total_stores": 37093,
+    "total_overwrites": 4996,
+    "peak_entries_single_search": 2371,
+    "weighted_avg_key_chars": 332.5,
+    "max_key_chars": 710
+  }
+}
