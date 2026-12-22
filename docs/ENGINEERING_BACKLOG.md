@@ -262,7 +262,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F3 | Interactive gameplay experience (Java engine authoritative) | **Complete** |
 | F4 | Stockfish analysis, game review, library & Decision Lab practice | **Complete** |
 | F5 | Search algorithms & 64-bit bitboard engineering lab | **Complete** |
-| F6 | JVM allocation, JFR & transposition table concurrency lab | Pending |
+| F6 | JVM allocation, JFR & transposition table concurrency lab | **Complete** |
 | F7 | Playing strength tournaments & parallel search scaling lab | Pending |
 | F8 | Serving infrastructure, architecture explorer & admission-control sim | Pending |
 | F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | Pending |
@@ -322,6 +322,12 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built `bitboard.ts` (+ unit tests) mirroring Java's exact `BitboardPosition` (`sq = (row << 3) | col`, `0 = a8`, `63 = h1`), `BitMove` 32-bit packing, attack masks with blockers, bitwise operations, and `SplitMix64` `Zobrist` keys (`SEED = 0x506C7953656E7365`).
 - Built `SearchBitboardLabPage.vue` with deep links `/lab/search` & `/lab/bitboards`, strictly separating toy educational trees from recorded M3 ablation (highlighting rejected eager `plus_see`), M10 3-fork comparison, M1/M3 median-vs-sum correction, perft table, and `python-chess 1.11.2` differential results (`1,310/1,310`, `0` mismatches).
 - **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.86 s`, zero warnings; lazy `SearchBitboardLabPage` `20.22 kB` gzip).
+
+### F6 — JVM Memory Engineering & Transposition Table Lab
+- Built `JvmTtLabPage.vue` (`/lab/jvm`) exposing M4 JFR allocation/GC findings (`58.97 → 0.15 B/n`, `99.75%` drop, `4 → 0` GC pauses, `5.28M → 6.34M` NPS; `92.6%` hotspot from `int[32]` inside `StaticExchangeEvaluator.see()`), M10 3-fork d4 comparison (`7,334 → 0.07 B/n`), rejected eager SEE (`+68.8%` slowdown), and 16-byte `TranspositionTable` bit layout matching exact Java source.
+- Built deterministic interactive concurrency interleaving visualizer contrasting the rejected two-word lockless XOR permanent corruption (`(key_W2 ^ d_W2, d_W1)` false colliding hit) with the final 1,024-stripe `StampedLock` + wait-free optimistic reads (explicitly labeled **not fully lock-free**).
+- Included recorded XOR vs `StampedLock` throughput trade-off table (`tt_xor_before_scaling.csv` vs `tt_stamped_after_scaling.csv`; `-6.4%` at 8t d8 accepted for zero corruption) and M4 TT memory-budget sweep (`1–64 MiB`).
+- **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.88 s`, zero warnings; lazy `JvmTtLabPage` `6.74 kB` gzip).
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
