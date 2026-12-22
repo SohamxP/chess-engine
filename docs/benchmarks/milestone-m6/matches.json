@@ -1,0 +1,9 @@
+{
+  "note": "Relative Elo between local PlySense configs only (20 paired openings = 40 games/match). NOT FIDE/Chess.com ratings.",
+  "matches": [
+    {"match":"FULL_vs_CONSERVATIVE_time15ms","mode":"time","budget":15,"games":40,"W":34,"D":4,"L":2,"illegal":0,"crashes":0,"score_pct":90.0,"rel_elo":381.7,"ci95":305.7,"verdict":"A_STRONGER_SIG","nodes_a":203440539,"nodes_b":225464100},
+    {"match":"FULL_vs_NO_LMR_NMP_time15ms","mode":"time","budget":15,"games":40,"W":21,"D":10,"L":9,"illegal":0,"crashes":0,"score_pct":65.0,"rel_elo":107.5,"ci95":118.5,"verdict":"A_STRONGER_SIG","nodes_a":268934968,"nodes_b":283445244},
+    {"match":"FULL_vs_CONSERVATIVE_nodes20k","mode":"nodes","budget":20000,"games":40,"W":23,"D":12,"L":5,"illegal":0,"crashes":0,"score_pct":72.5,"rel_elo":168.4,"ci95":129.7,"verdict":"A_STRONGER_SIG","nodes_a":48998341,"nodes_b":48821520},
+    {"match":"FULL_vs_PLAIN_AB_time10ms","mode":"time","budget":10,"games":40,"W":33,"D":5,"L":2,"illegal":0,"crashes":0,"score_pct":88.8,"rel_elo":358.8,"ci95":251.1,"verdict":"A_STRONGER_SIG","nodes_a":121516271,"nodes_b":139126066}
+  ]
+}

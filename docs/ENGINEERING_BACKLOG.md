@@ -29,7 +29,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M3 | Search algorithm optimization | **Complete** |
 | M4 | JVM profiling and memory engineering | **Complete** |
 | M5 | Parallel search and concurrency | **Complete** |
-| M6 | UCI compatibility and playing-strength evaluation | Pending |
+| M6 | UCI compatibility and playing-strength evaluation | **Complete** |
 | M7 | Position evaluation | Pending |
 | M8 | Production search infrastructure | Pending |
 | M9 | Engineering evidence and release audit | Pending |
@@ -170,6 +170,17 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
   - 8 threads: `278.0 ms` (`1.151×` TTD), `30.34M NPS` (`0.616` eff), cancel `1.66 ms`
 - **Decision (evidence-driven):** Keep default `threads=1` in the REST service (concurrent HTTP requests already saturate cores, and 1.04–1.15× TTD does not justify multi-thread waste at shallow depths). Keep `ParallelSearch` opt-in for UCI `Threads` (M6). Root-level diversity is limited at d8 because identical workers traverse overlapping subtrees.
 - **Validation:** `mvn test`: **255/255 passed** (`ParallelSearchTest` covers root integrity, legal moves, prompt cancellation, bounds validation).
+
+## M6 Results — UCI Engine & Paired-Opening Ablation Tournaments
+- Implemented `com.chessengine.uci.UciEngine` supporting `uci`, `isready`, `setoption` (`Hash`, `Threads`, `UseLMR`, `UseNMP`, `UseCheckExtension`, `UseQSeePruning`), `ucinewgame`, `position startpos/fen ... moves ...`, `go depth/nodes/movetime/wtime/btime/infinite`, `stop`, and `quit`. Async search thread enables immediate cooperative cancellation.
+- Built `scripts/bench/TournamentHarness.java`: 20 paired classical openings with reversed colors (40 games/match), raw PGN + JSON output, explicit adjudication, illegal/crash/forfeit tracking, relative Elo + asymmetric logistic 95% CI.
+- **Note:** Native `stockfish`, `cutechess-cli`, `fastchess` are not installed locally, so matches run self-play between PlySense configurations. Relative Elo is NOT a FIDE or Chess.com rating.
+- **Ablation match results (`docs/benchmarks/milestone-m6/matches.json`, 160 games, `0` illegal moves, `0` crashes):**
+  - `FULL` vs `CONSERVATIVE` (15 ms/move): **W/D/L `34/4/2` (`90.0%`)**, rel. Elo **`+381.7`** (`A_STRONGER_SIG`, asymmetric logistic 95% CI lower bound `> 0`; half-width `305.7`).
+  - `FULL` vs `NO_LMR_NMP` (15 ms/move): **W/D/L `21/10/9` (`65.0%`)**, rel. Elo **`+107.5`** (`A_STRONGER_SIG`; half-width `118.5` due to asymmetric logistic transform — 40-game sample yields wide intervals).
+  - `FULL` vs `CONSERVATIVE` (20K nodes/move): **W/D/L `23/12/5` (`72.5%`)**, rel. Elo **`+168.4`** (`A_STRONGER_SIG`, proving search-tree quality improved beyond raw speed).
+  - `FULL` vs `PLAIN_AB` (10 ms/move): **W/D/L `33/5/2` (`88.8%`)**, rel. Elo **`+358.8`** (`A_STRONGER_SIG`).
+- **Validation:** `UciEngineTest` passed (`2/2`); raw PGNs saved under `docs/benchmarks/milestone-m6/`.
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 
