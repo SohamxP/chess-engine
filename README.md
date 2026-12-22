@@ -79,11 +79,14 @@ zero-allocation `TaperedEvaluator`, and bounded Spring Boot admission control
 - **[Consolidated Lab JSON Dataset](docs/benchmarks/lab_datasets.json)**
 
 Local Apple M4 highlights (see case study for methodology, negative results,
-and limitations — not deployed Render capacity or FIDE ratings): `start`
-perft(5) **25.4M NPS** (`6,160 B`), search-loop allocation **58.97 → 0.15 B/node**
-(`0` GC pauses), `TAPERED` vs `BASELINE` **80.0–92.5%** in paired-opening
-matches, and mixed loopback API **11.3K → 16.9K req/s** with d3 AI p50
-**4.54 → 1.29 ms**.
+and limitations — not deployed Render capacity or FIDE ratings): **`38.5×` median
+depth-4 search speedup** (`14.88 → 0.39 ms`; `60.7×` sum), `start` perft(5)
+**25.4M NPS** (`6,160 B`), search-loop allocation **58.97 → 0.15 B/node**
+(`0` GC pauses), `1,310/1,310` differential match vs `python-chess 1.11.2`,
+internal 24-game holdout tournament **22/1/1 (`93.8%`, `+470.4` rel. Elo,
+95% CI `[+300.8, +919.5]`)**, mixed 5-endpoint API **11.3K → 16.9K req/s**
+(20% AI calls), and pure open-loop d3 middlegame saturation **1,229 AI/s**
+(`1` worker, bounded p99 `4.29–7.18 ms` with HTTP `503` shedding).
 
 ## Engine correctness and reproducible benchmarks
 

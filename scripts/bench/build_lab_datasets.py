@@ -36,6 +36,10 @@ def main():
     m8_sat = json.loads((BM / "milestone-m8/saturation_bench.json").read_text())
     m10_holdout = json.loads((BM / "milestone-m10/holdout_tournament_100ms.json").read_text())
     m10_open_loop = json.loads((BM / "milestone-m10/open_loop_api.json").read_text())
+    m10_sat = json.loads((BM / "milestone-m10/open_loop_saturation.json").read_text())
+    m10_pychess = json.loads((BM / "milestone-m10/python_chess_diff.json").read_text())
+    m10_tt_xor = read_csv(BM / "milestone-m10/tt_xor_before_corpus.csv")
+    m10_tt_stamped = read_csv(BM / "milestone-m10/tt_stamped_after_corpus.csv")
     m10_h2h = {}
     for prefix in ("orig", "base", "tap"):
         m10_h2h[prefix] = [read_csv(BM / f"milestone-m10/h2h_{prefix}_f{i}.csv") for i in (1, 2, 3)]
@@ -131,11 +135,18 @@ def main():
             "mixed_api_m8": m8_api["results"],
             "saturation_m8": m8_sat,
             "open_loop_pure_search_m10": m10_open_loop,
+            "open_loop_middlegame_saturation_m10": m10_sat,
         },
         "m10_audit": {
             "h2h_c8ee578_vs_final_3forks": m10_h2h,
             "holdout_tournament_100ms": m10_holdout,
+            "python_chess_differential": m10_pychess,
+            "tt_jmm_upgrade_xor_vs_stamped": {
+                "xor_before": m10_tt_xor,
+                "stamped_after": m10_tt_stamped,
+            },
             "aggregation_correction": "M1 13.923 ms was median of 32 d4 positions (sum=1591.8 ms); M3 18.49 ms was sum of all 32 positions.",
+            "median_depth4_speedup": "38.5x (14.884 ms -> 0.387 ms; total sum 60.7x: 1546.888 -> 25.494 ms)",
         },
         "rejected_or_deferred": [
             {

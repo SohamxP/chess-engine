@@ -1,0 +1,5 @@
+threads,depth,total_ms,speedup_ttd,total_nodes,agg_nps,nps_efficiency,pos_best_moves,cancel_latency_ms
+1,8,312.597,1.000,1970444,6303467,1.000,d2d4;d5e6;b2b4;f3e5,0.141
+2,8,306.939,1.018,3775690,11918781,0.945,e2e4;d5e6;b2b4;a2a4,1.491
+4,8,268.869,1.163,6002026,21587704,0.856,d2d4;d5e6;b2b4;a2a4,1.196
+8,8,283.692,1.102,7533947,26528542,0.526,d2d4;d5e6;b2b4;f3e5,0.501

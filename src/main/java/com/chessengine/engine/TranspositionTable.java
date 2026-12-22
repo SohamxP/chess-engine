@@ -3,12 +3,29 @@ package com.chessengine.engine;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.Arrays;
+import java.util.concurrent.locks.StampedLock;
 
 /**
  * Bounded, power-of-two, flat primitive-array transposition table (16 bytes/entry).
- * Uses the lockless XOR trick with {@link VarHandle} release/acquire publication
- * ordering so concurrent Lazy SMP workers on weakly-ordered CPUs (e.g. ARM64)
- * never observe torn or mis-paired entries without requiring mutexes.
+ *
+ * <p>Concurrency protocol: **striped {@link StampedLock} with optimistic reads**.
+ * Earlier two-word lockless XOR (`keys[i] = key ^ data`) was rejected during the
+ * M10 JMM audit because two competing writers on the same slot can interleave
+ * their two stores and leave a permanently mismatched `(key_W2 ^ d_W2, d_W1)`
+ * pair — enabling false hits for a colliding key `K' = key_W2 ^ d_W2 ^ d_W1`.
+ *
+ * <p>With striped `StampedLock` (1,024 stripes) + `VarHandle` opaque accesses:
+ * <ul>
+ *   <li>All writers on a stripe are strictly mutually excluded (`writeLock` ->
+ *       `unlockWrite`), preventing competing-writer interleavings and resting corruption.</li>
+ *   <li>Readers perform a wait-free `tryOptimisticRead()`, read `data` and full
+ *       64-bit `key`, and call `validate(stamp)` (which executes a load-load fence
+ *       and verifies no write started or finished during the read).</li>
+ *   <li>On contention or concurrent write, `probe()` returns `0L` (safe miss).</li>
+ *   <li>`StampedLock`'s monotonic version counter is 56 bits (~7.2e16 writes before
+ *       wrap), preventing realistic ABA on optimistic stamps.</li>
+ *   <li>Zero heap allocation per probe or store.</li>
+ * </ul>
  *
  * <p>Packed {@code data} layout (64 bits):
  * <pre>
@@ -29,10 +46,13 @@ public final class TranspositionTable {
     public static final int MATE_SCORE = 100_000;
     public static final int MATE_THRESHOLD = 99_000;
 
+    private static final int STRIPE_COUNT = 1024;
+    private static final int STRIPE_MASK = STRIPE_COUNT - 1;
     private static final VarHandle LONG_ARRAY = MethodHandles.arrayElementVarHandle(long[].class);
 
     private final long[] keys;
     private final long[] data;
+    private final StampedLock[] locks;
     private final int mask;
     private final int size;
     private volatile int age;
@@ -56,14 +76,27 @@ public final class TranspositionTable {
         this.mask = entries - 1;
         this.keys = new long[entries];
         this.data = new long[entries];
+        this.locks = new StampedLock[STRIPE_COUNT];
+        for (int i = 0; i < STRIPE_COUNT; i++) {
+            this.locks[i] = new StampedLock();
+        }
     }
 
     public int entryCount() { return size; }
     public long memoryBytes() { return (long) size * 16L; }
 
     public void clear() {
-        Arrays.fill(keys, 0L);
-        Arrays.fill(data, 0L);
+        for (int s = 0; s < STRIPE_COUNT; s++) {
+            long stamp = locks[s].writeLock();
+            try {
+                for (int i = s; i < size; i += STRIPE_COUNT) {
+                    LONG_ARRAY.setOpaque(keys, i, 0L);
+                    LONG_ARRAY.setOpaque(data, i, 0L);
+                }
+            } finally {
+                locks[s].unlockWrite(stamp);
+            }
+        }
         age = 0;
         resetStats();
     }
@@ -87,19 +120,27 @@ public final class TranspositionTable {
     public int usedEntries() {
         int used = 0;
         for (int i = 0; i < size; i++) {
-            if (data[i] != 0L) used++;
+            if ((long) LONG_ARRAY.getOpaque(data, i) != 0L) used++;
         }
         return used;
     }
 
-    /** Probe entry. Returns packed {@code data} on hit, or {@code 0L} on miss. */
+    /** Probe entry via wait-free optimistic read. Returns packed {@code data} on hit, or {@code 0L} on miss. */
     public long probe(long key) {
         lookups++;
         int idx = (int) (key & mask);
-        long d = (long) LONG_ARRAY.getAcquire(data, idx);
+        StampedLock lock = locks[idx & STRIPE_MASK];
+        long stamp = lock.tryOptimisticRead();
+        if (stamp == 0L) {
+            return 0L; // Concurrent writer holds stripe; treat as safe miss
+        }
+        long d = (long) LONG_ARRAY.getOpaque(data, idx);
+        long k = (long) LONG_ARRAY.getOpaque(keys, idx);
+        if (!lock.validate(stamp)) {
+            return 0L; // Concurrent write invalidated snapshot
+        }
         if (d == 0L) return 0L;
-        long storedKey = ((long) LONG_ARRAY.getOpaque(keys, idx)) ^ d;
-        if (storedKey == key) {
+        if (k == key) {
             hits++;
             return d;
         }
@@ -109,25 +150,31 @@ public final class TranspositionTable {
 
     public void store(long key, int depth, int score, int bound, int move, int ply) {
         int idx = (int) (key & mask);
-        long existing = (long) LONG_ARRAY.getAcquire(data, idx);
-        int existingDepth = existing == 0L ? -1 : unpackDepth(existing);
-        int existingAge = existing == 0L ? -1 : unpackAge(existing);
-        boolean sameKey = existing != 0L && ((((long) LONG_ARRAY.getOpaque(keys, idx)) ^ existing) == key);
+        StampedLock lock = locks[idx & STRIPE_MASK];
+        long stamp = lock.writeLock();
+        try {
+            long existing = (long) LONG_ARRAY.getOpaque(data, idx);
+            long existingKey = (long) LONG_ARRAY.getOpaque(keys, idx);
+            int existingDepth = existing == 0L ? -1 : unpackDepth(existing);
+            int existingAge = existing == 0L ? -1 : unpackAge(existing);
+            boolean sameKey = existing != 0L && existingKey == key;
 
-        boolean replace = existing == 0L
-            || (sameKey && (depth >= existingDepth || bound == BOUND_EXACT))
-            || (!sameKey && (existingAge != age || depth >= existingDepth));
+            boolean replace = existing == 0L
+                || (sameKey && (depth >= existingDepth || bound == BOUND_EXACT))
+                || (!sameKey && (existingAge != age || depth >= existingDepth));
 
-        if (!replace) return;
+            if (!replace) return;
 
-        if (existing != 0L) overwrites++;
-        stores++;
+            if (existing != 0L) overwrites++;
+            stores++;
 
-        int storedMove = move != 0 ? move : (sameKey ? unpackMove(existing) : 0);
-        long packed = pack(storedMove, scoreToTT(score, ply), Math.max(0, Math.min(depth, 127)), bound, age);
-        // Publish key before releasing data so acquire readers seeing new data see new key.
-        LONG_ARRAY.setOpaque(keys, idx, key ^ packed);
-        LONG_ARRAY.setRelease(data, idx, packed);
+            int storedMove = move != 0 ? move : (sameKey ? unpackMove(existing) : 0);
+            long packed = pack(storedMove, scoreToTT(score, ply), Math.max(0, Math.min(depth, 127)), bound, age);
+            LONG_ARRAY.setOpaque(keys, idx, key);
+            LONG_ARRAY.setOpaque(data, idx, packed);
+        } finally {
+            lock.unlockWrite(stamp);
+        }
     }
 
     public static long pack(int move, int ttScore, int depth, int bound, int age) {

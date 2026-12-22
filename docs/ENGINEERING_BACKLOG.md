@@ -61,7 +61,15 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 - **True open-loop 100% pure `/ai` d3 benchmark (`open_loop_api.json`, `max-concurrent=2`, `max-queue=4`, `tt-mib=1`, `-Xmx512m`):** At `100 / 150 / 400 / 80` RPS across opening + early-midgame games, `1,695/1,695` completed (`0` 503s, `0` errors), p99 `1.26 / 1.81 / 1.35 / 3.24 ms`, `avgQueueMs = 0.008`, `avgExecMs = 0.346`, `heapUsed = 32 MiB`, `100%` met `50 ms` SLO.
 - **Production wiring trace verified:** `ChessGameController.ai` → `ChessGameService.aiMove` → `SearchAdmissionService` (`ThreadPoolExecutor` + pre-allocated `TT` pool + `BitboardSearch` + `SearchConfig.FULL` + `TaperedEvaluator.INSTANCE` + `threads=1` + deadline/node/cancel limits).
 - **Validation:** `mvn clean verify`: **`268/268` passed**.
-- **Unresolved external limitations:** Native `stockfish`, `cutechess-cli`, `fastchess`, `python-chess`, and `JMH` are not installed locally; Render Free capacity remains unmeasured.
+### Final Narrow Audit (2026-12-22)
+- **JMM TranspositionTable fix:** Proved two-word lockless XOR can leave permanently mismatched `(key_W2 ^ d_W2, d_W1)` under competing writers on the same slot (enabling false colliding hits). Replaced with **1,024-stripe `StampedLock`** (`writeLock` on `store`, wait-free `tryOptimisticRead` + `validate` + `VarHandle.getOpaque`/`setOpaque` on `probe`, full 64-bit key stored directly, 56-bit monotonic stamp prevents ABA, `0 B` alloc). Single-thread d4 `0.449 → 0.388 ms` (`4.45M → 5.18M NPS`); 8t Lazy SMP `28.33M → 26.53M` (`-6.4%`).
+- **Independent `python-chess 1.11.2` oracle (temp venv, removed):** **`1,310/1,310`** seeded randomized positions matched (`0` mismatches; EP, pinned EP, promotions, castling, checkmate).
+- **Open-loop 100% pure `/ai` d3 middlegame saturation (`open_loop_saturation.json`, `max-concurrent=1`, `max-queue=2`, `1 MiB` TT, `-Xmx512m`):**
+  - `502.9 RPS`: `0%` 503, p99 `2.12 ms`; `996.4 RPS`: `0%` 503, p99 `1.92 ms`.
+  - `1,776.3 RPS` (saturation): **`1,229.2` SLO goodput RPS**, **`30.8%` shed (`503`)**, `0` errors, p99 `4.29 ms`.
+  - `3,310.2 RPS` (overload): **`1,180.6` SLO goodput RPS**, **`64.3%` shed (`503`)**, `0` errors, p99 `7.18 ms`.
+  - `201.7 RPS` (recovery): `100/100`, `0%` 503, p99 `2.06 ms`, `queueDepth=0`.
+- **Unresolved external limitations:** Native `stockfish`, `cutechess-cli`, `fastchess`, and `JMH` are not installed locally; Render Free capacity remains unmeasured.
 
 ## M1 Repository Audit
 
