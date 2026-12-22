@@ -7,4 +7,5 @@
 **/playwright-report
 *.zip
 *.log
+*.jfr
 .DS_Store
