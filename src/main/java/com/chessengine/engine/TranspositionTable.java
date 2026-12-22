@@ -1,11 +1,14 @@
 package com.chessengine.engine;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.util.Arrays;
 
 /**
  * Bounded, power-of-two, flat primitive-array transposition table (16 bytes/entry).
- * Uses the lockless XOR trick ({@code keys[i] = key ^ data}) so concurrent Lazy SMP
- * workers never observe torn entries without requiring mutexes.
+ * Uses the lockless XOR trick with {@link VarHandle} release/acquire publication
+ * ordering so concurrent Lazy SMP workers on weakly-ordered CPUs (e.g. ARM64)
+ * never observe torn or mis-paired entries without requiring mutexes.
  *
  * <p>Packed {@code data} layout (64 bits):
  * <pre>
@@ -26,11 +29,13 @@ public final class TranspositionTable {
     public static final int MATE_SCORE = 100_000;
     public static final int MATE_THRESHOLD = 99_000;
 
+    private static final VarHandle LONG_ARRAY = MethodHandles.arrayElementVarHandle(long[].class);
+
     private final long[] keys;
     private final long[] data;
     private final int mask;
     private final int size;
-    private int age;
+    private volatile int age;
 
     // Telemetry (single-threaded / approximate under parallel Lazy SMP)
     private long lookups;
@@ -91,9 +96,9 @@ public final class TranspositionTable {
     public long probe(long key) {
         lookups++;
         int idx = (int) (key & mask);
-        long d = data[idx];
+        long d = (long) LONG_ARRAY.getAcquire(data, idx);
         if (d == 0L) return 0L;
-        long storedKey = keys[idx] ^ d;
+        long storedKey = ((long) LONG_ARRAY.getOpaque(keys, idx)) ^ d;
         if (storedKey == key) {
             hits++;
             return d;
@@ -104,10 +109,10 @@ public final class TranspositionTable {
 
     public void store(long key, int depth, int score, int bound, int move, int ply) {
         int idx = (int) (key & mask);
-        long existing = data[idx];
+        long existing = (long) LONG_ARRAY.getAcquire(data, idx);
         int existingDepth = existing == 0L ? -1 : unpackDepth(existing);
         int existingAge = existing == 0L ? -1 : unpackAge(existing);
-        boolean sameKey = existing != 0L && ((keys[idx] ^ existing) == key);
+        boolean sameKey = existing != 0L && ((((long) LONG_ARRAY.getOpaque(keys, idx)) ^ existing) == key);
 
         boolean replace = existing == 0L
             || (sameKey && (depth >= existingDepth || bound == BOUND_EXACT))
@@ -120,8 +125,9 @@ public final class TranspositionTable {
 
         int storedMove = move != 0 ? move : (sameKey ? unpackMove(existing) : 0);
         long packed = pack(storedMove, scoreToTT(score, ply), Math.max(0, Math.min(depth, 127)), bound, age);
-        data[idx] = packed;
-        keys[idx] = key ^ packed;
+        // Publish key before releasing data so acquire readers seeing new data see new key.
+        LONG_ARRAY.setOpaque(keys, idx, key ^ packed);
+        LONG_ARRAY.setRelease(data, idx, packed);
     }
 
     public static long pack(int move, int ttScore, int depth, int bound, int age) {

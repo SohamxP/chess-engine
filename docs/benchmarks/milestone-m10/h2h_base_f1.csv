@@ -1,0 +1,4 @@
+label,depth,cases,median_case_ms,p95_case_ms,total_sum_ms,total_nodes,total_bytes,bytes_per_node,nps,gc_count,gc_ms
+final_base_f1,2,32,0.081,0.804,4.649,9888,6464,0.65,2126681,0,0
+final_base_f1,3,32,0.187,1.408,12.882,45450,7456,0.16,3528293,0,0
+final_base_f1,4,32,0.422,2.950,29.812,119063,8520,0.07,3993761,0,0

@@ -441,6 +441,8 @@ public final class BitboardPosition {
         if (!whiteToMove) fullmoveNumber++;
         whiteToMove = !whiteToMove;
         hash = h ^ Zobrist.SIDE_TO_MOVE;
+        // Null move breaks repetition continuity (parity shift), restored on unmakeNullMove().
+        irreversiblePly = historyTop + 1;
         historyTop++;
         repHashHistory[historyTop] = hash;
     }

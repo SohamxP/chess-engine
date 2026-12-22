@@ -1,0 +1,9 @@
+{
+  "match": "FULL_TAPERED_vs_CONSERVATIVE_BASELINE_holdout_100ms",
+  "openings": 12, "games": 24, "movetime_ms": 100,
+  "W": 22, "D": 1, "L": 1, "illegal": 0, "crashes": 0,
+  "score_pct": 93.8, "paired_se": 0.0449,
+  "rel_elo": 470.4, "elo_ci95_low": 300.8, "elo_ci95_high": 919.5,
+  "verdict": "A_STRONGER_SIG_PAIRED",
+  "note": "12 holdout openings x 2 colors at 100 ms/move; paired-opening cluster SE with asymmetric logistic 95% CI. NOT FIDE/Chess.com Elo."
+}

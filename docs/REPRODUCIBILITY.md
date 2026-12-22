@@ -37,4 +37,6 @@ mkdir -p target/m1-bench/classes
 | M8 | Start jar on `127.0.0.1:18082` with `-Xmx512m -Dplysense.search.max-concurrent=2 -Dplysense.search.max-queue=4 -Dplysense.search.tt-mib=2`, then `node scripts/bench/m8_saturation_bench.mjs 18082 docs/benchmarks/milestone-m8/saturation_bench.json` | `api_bench_m8.json`, `saturation_bench.json` |
 | M9 | `python3 scripts/bench/build_lab_datasets.py` | `docs/benchmarks/lab_datasets.json` |
 
+| M10 | 3-fork `c8ee578` vs `FINAL`, holdout 100 ms tournament, open-loop pure `/ai` benchmark | `docs/benchmarks/milestone-m10/` |
+
 Note: Binary `*.jfr` recordings are generated locally and intentionally excluded from Git commits; text summaries (`jfr_summary.txt`, `jfr_before.txt`, `jfr_after.txt`) are committed.

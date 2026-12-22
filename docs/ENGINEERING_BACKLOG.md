@@ -33,6 +33,35 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M7 | Position evaluation | **Complete** |
 | M8 | Production search infrastructure | **Complete** |
 | M9 | Engineering evidence and release audit | **Complete** |
+| M10 | Independent correctness, benchmark integrity & release audit | **Complete** |
+
+## M10 Independent Audit — Bugs Caught, Fixes & Final Verification
+
+### Real Bugs & Reporting Errors Caught and Fixed
+1. **Apples-to-oranges comparison corrected:** M1's `13.923 ms` was the **median** of 32 depth-4 positions (whose **sum** was `1,591.8 ms`), whereas M3's `18.49 ms` was the **sum** of all 32 positions. Fixed in fresh 3-fork alternating `c8ee578` vs `FINAL` runs below.
+2. **JMM publication ordering in `TranspositionTable`:** Upgraded plain `long[]` reads/writes to `VarHandle` (`setOpaque` key, `setRelease` data / `getAcquire` data, `getOpaque` key) + `volatile int age` for ARM64 weak-memory-model safety. Verified **0 torn entries** across 8 threads × 100K ops on forced 16-key collision buckets.
+3. **Null-move repetition parity bug in `BitboardPosition.makeNullMove()`:** Added `irreversiblePly = historyTop + 1` (restored on `unmakeNullMove`) so repetition checks never falsely cross a null move.
+4. **Timeout/cancel bug in `SearchAdmissionService`:** Previously, passing non-null `externalCancel` caused timeouts to signal an unused `stop` flag. Added `secondaryStopFlag` in `SearchLimits` so timeout, interrupt, and external cancellation all stop the worker cleanly without mutating the caller's flag.
+5. **Per-request `tt.clear()` overhead reduced 4×:** Lowered default API `tt-mib` from `4` to `1` (`4 MiB` total pool for 4 workers, `2 MiB` for 2), dropping `avgExecMs` from `0.757 ms` → **`0.346 ms`** (`heapUsed 39 → 32 MiB`) while preserving strict cross-game isolation.
+
+### Fresh 3-Fork Alternating `c8ee578` vs `FINAL` Comparison (32-pos corpus, depth 4, `-Xmx2g`)
+| Metric (median across 3 forks) | `c8ee578` (origin/main) | `final` (`BASELINE`) | `final` (`TAPERED`) | Change (`TAPERED`) |
+|---|---:|---:|---:|---:|
+| Median case p50 | `14.884 ms` | `0.422 ms` | **`0.387 ms`** | **`38.5×` faster** |
+| p95 case | `246.709 ms` | `2.854 ms` | **`1.870 ms`** | **`131.9×` faster** |
+| **TOTAL sum (32 pos)** | `1,546.888 ms` | `29.140 ms` | **`25.494 ms`** | **`60.7×` faster** |
+| Total nodes | `371,277` | `119,063` | **`117,511`** | **`-68.3%`** |
+| Total allocated bytes | `2.72 GB` (`7,334 B/n`) | **`8,520 B` (`0.07 B/n`)** | **`8,520 B` (`0.07 B/n`)** | **`-99.9997%`** |
+| NPS | `240,015` | `4,085,872` | **`4,609,404`** | **`19.2×` higher** |
+| GC pauses / time | `85 / 30 ms` | **`0 / 0 ms`** | **`0 / 0 ms`** | Eliminated |
+
+### Deeper Perft, Holdout Tournament & Open-Loop Pure Search
+- **Deeper canonical perft (`M10AuditCorrectnessTest`):** `start` d5 = `4,865,609`, `kiwipete` d4 = `4,085,603`, `rook-pawn` d5 = `674,624`, `pos4` d4 = `422,333`, `pos5` d4 = `2,103,487`, `pos6` d4 = `3,894,594` — all exact.
+- **12 unseen holdout openings × 2 colors at `100 ms/move` (paired-cluster SE, asymmetric logistic 95% CI):** `FULL+TAPERED` vs `CONSERVATIVE+BASELINE`: **W/D/L `22/1/1` (`93.8%`)**, paired SE `0.0449`, rel. Elo **`+470.4` (`[+300.8, +919.5]`)**, `0` illegal, `0` crashes.
+- **True open-loop 100% pure `/ai` d3 benchmark (`open_loop_api.json`, `max-concurrent=2`, `max-queue=4`, `tt-mib=1`, `-Xmx512m`):** At `100 / 150 / 400 / 80` RPS across opening + early-midgame games, `1,695/1,695` completed (`0` 503s, `0` errors), p99 `1.26 / 1.81 / 1.35 / 3.24 ms`, `avgQueueMs = 0.008`, `avgExecMs = 0.346`, `heapUsed = 32 MiB`, `100%` met `50 ms` SLO.
+- **Production wiring trace verified:** `ChessGameController.ai` → `ChessGameService.aiMove` → `SearchAdmissionService` (`ThreadPoolExecutor` + pre-allocated `TT` pool + `BitboardSearch` + `SearchConfig.FULL` + `TaperedEvaluator.INSTANCE` + `threads=1` + deadline/node/cancel limits).
+- **Validation:** `mvn clean verify`: **`268/268` passed**.
+- **Unresolved external limitations:** Native `stockfish`, `cutechess-cli`, `fastchess`, `python-chess`, and `JMH` are not installed locally; Render Free capacity remains unmeasured.
 
 ## M1 Repository Audit
 

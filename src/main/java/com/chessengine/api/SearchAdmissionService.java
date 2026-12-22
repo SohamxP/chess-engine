@@ -57,7 +57,7 @@ public class SearchAdmissionService {
     private final AtomicInteger activeSearches = new AtomicInteger(0);
 
     public SearchAdmissionService() {
-        this(4, 32, 5_000L, 2_000_000L, 4);
+        this(4, 32, 5_000L, 2_000_000L, 1);
     }
 
     @Autowired
@@ -66,7 +66,7 @@ public class SearchAdmissionService {
             @Value("${plysense.search.max-queue:32}") int maxQueue,
             @Value("${plysense.search.timeout-ms:5000}") long timeoutMs,
             @Value("${plysense.search.max-nodes:2000000}") long maxNodes,
-            @Value("${plysense.search.tt-mib:4}") int ttMiB) {
+            @Value("${plysense.search.tt-mib:1}") int ttMiB) {
         this.maxConcurrent = Math.max(1, maxConcurrent);
         this.maxQueue = Math.max(1, maxQueue);
         this.timeoutMs = Math.max(50L, timeoutMs);
@@ -132,8 +132,7 @@ public class SearchAdmissionService {
                     }
                     tt.clear();
                     BitboardSearch engine = new BitboardSearch(SearchConfig.FULL, TaperedEvaluator.INSTANCE, tt);
-                    SearchLimits limits = new SearchLimits(depth, reqMaxNodes, reqTimeoutMs,
-                        externalCancel != null ? externalCancel : stop);
+                    SearchLimits limits = new SearchLimits(depth, reqMaxNodes, reqTimeoutMs, stop, externalCancel);
                     BitboardSearchResult res = engine.search(snapshot, limits);
                     totalNodes.add(res.nodes());
                     totalExecNanos.add(System.nanoTime() - startedAt);

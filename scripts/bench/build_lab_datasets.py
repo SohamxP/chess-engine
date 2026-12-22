@@ -34,6 +34,11 @@ def main():
     m7_matches = json.loads((BM / "milestone-m7/matches.json").read_text())
     m8_api = json.loads((BM / "milestone-m8/api_bench_m8.json").read_text())
     m8_sat = json.loads((BM / "milestone-m8/saturation_bench.json").read_text())
+    m10_holdout = json.loads((BM / "milestone-m10/holdout_tournament_100ms.json").read_text())
+    m10_open_loop = json.loads((BM / "milestone-m10/open_loop_api.json").read_text())
+    m10_h2h = {}
+    for prefix in ("orig", "base", "tap"):
+        m10_h2h[prefix] = [read_csv(BM / f"milestone-m10/h2h_{prefix}_f{i}.csv") for i in (1, 2, 3)]
 
     # Extract concise perft comparison for shared positions
     m1_sn = {(r["id"], int(r["depth"])): r for r in m1_perft if r["mode"] == "search_node"}
@@ -125,6 +130,12 @@ def main():
             "mixed_api_m1": m1_api["results"],
             "mixed_api_m8": m8_api["results"],
             "saturation_m8": m8_sat,
+            "open_loop_pure_search_m10": m10_open_loop,
+        },
+        "m10_audit": {
+            "h2h_c8ee578_vs_final_3forks": m10_h2h,
+            "holdout_tournament_100ms": m10_holdout,
+            "aggregation_correction": "M1 13.923 ms was median of 32 d4 positions (sum=1591.8 ms); M3 18.49 ms was sum of all 32 positions.",
         },
         "rejected_or_deferred": [
             {
