@@ -266,6 +266,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F7 | Playing strength tournaments & parallel search scaling lab | **Complete** |
 | F8 | Serving infrastructure, architecture explorer & admission-control sim | **Complete** |
 | F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | **Complete** |
+| F10 | Final production-readiness audit (CSS opt, parity/a11y, clean ci, React vs Vue bench, Docker/SPA fallback) | **Complete** |
 
 ### F1 — React Baseline Audit & Foundation
 
@@ -370,6 +371,20 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - **Deployment switch & rollback instructions (not applied):**
   - To switch production: update `Dockerfile` stage 1 (`COPY web-vue/package*.json` / `COPY web-vue/`), and add a Spring Boot SPA view controller forwarding non-`/api`/non-`/healthz`/non-`/readyz` deep links (`/play`, `/review/**`, `/games`, `/practice`, `/patterns`, `/lab/**`) to `index.html` so direct browser refresh on deep links serves the Vue router cleanly.
   - To roll back: revert `Dockerfile` stage 1 to `web/`.
+
+### F10 — Final Production-Readiness Audit
+- **F10.1 (`ba82967`) — Frappe UI CSS bundle optimization:** Removed unused `@tailwindcss/typography` prose plugin/safelist (`428 → 1` `.prose` selector) and scoped Tailwind `content` scanning strictly to imported Frappe UI components while preserving all `1,556` Frappe UI tokens and `51` dark-mode rules. CSS dropped **`374,155 → 144,203 B` raw (`-61.5%`)** / **`41,163 → 25,458 B` gzip (`-38.2%`)**. Total initial `/` transfer: **`119.30 kB` gzip** (vs React `112.21 kB` gzip, `+7.1 kB`).
+- **F10.2 (`d9fe866`) — Expanded parity & accessibility suite:** Added `api.test.ts` (`90/90` Vitest total) and `parity-a11y.e2e.ts` (**`11/11` Playwright E2E** total: HTTP `503` recovery, cancellation + keyboard nav, castling/en passant/promotion + reload persistence, JSON backup/restore round-trip, Stockfish WASM cancellation, Decision Lab mate-in-one, and light/dark accessibility audit across all 12 routes + reduced motion). Fixed missing `aria-label` on icon-only buttons across all four Lab pages.
+- **F10.3 (`4695aa0`) — Clean isolated `npm ci` & React vs Vue benchmark (`docs/benchmarks/milestone-f10/frontend_comparison.json`, 5 trials + 1 warmup, Apple M4 loopback):**
+  - Clean isolated `/tmp/plysense-f10-clean/web-vue`: `npm ci` (320 pkgs, 3 s), `vue-tsc --noEmit` (0 errors), `vitest run` (`90/90`), `vite build` (`2.60 s`).
+  - Initial render (`/`): React `561.3 ms` vs Vue **`567.7 ms`** (`+6.4 ms`).
+  - Initial HTTP requests (`/`): React `4` vs Vue **`13`** (code-split chunks + self-hosted `Inter.var` woff2; honest regression on HTTP/1.1).
+  - Board move → Java engine reply (`e2→e4`): React `1,633.4 ms` (includes intentional `700 ms + 420 ms` UX delays) vs Vue **`93.9 ms`** (immediate API response + non-blocking CSS animation).
+  - Play API requests: React `2` (session created on `/`) vs Vue `3` (`POST /api/games` deferred to `/play`).
+  - Vue Stockfish 19 Lite WASM init + 7-ply Scholar's Mate analysis: **`215.8 ms`** (`[212.7, 217.3]`).
+- **F10.4 (`fba27f4`) — Production Dockerfile & scoped SPA fallback:** Updated `Dockerfile` to default `ARG FRONTEND_DIR=web-vue` (`npm ci` + `docs/benchmarks` copy) with documented rollback (`--build-arg FRONTEND_DIR=web`). Added `SpaFallbackController` forwarding ONLY the 12 explicit Vue routes (+ `SpaFallbackControllerTest`, **`270/270` Maven tests passed**). Live Docker container (`plysense:f10-vue`) verified: `healthz=200`, `readyz=200`, `metrics=200`, all 13 deep-link refreshes `200 HTML`, Stockfish `.js` (`28,230 B`) & `.wasm` (`1,845,971 B`) `200`, missing `/api/nonexistent`, `/assets/missing.js`, `/engine/missing.wasm`, `/review/file.js`, and `/unknown-page` all returned **`404`**, live container Java gameplay & Stockfish WASM + IndexedDB reload passed with `0` page errors.
+- **F10.5 — CI, link audit & final docs:** All `15/15` static source links in `web-vue/src/pages/` verified on disk; `docs/benchmarks/lab_datasets.json` verified untouched; `.github/workflows/tests.yml` upgraded to smoke-test deep-link refresh, WASM asset paths, and negative `404` routes on the production container.
+- **Remaining advisories & limitations:** `3` moderate build-time advisories in `postcss-selector-parser` via `@tailwindcss/typography` pinned by `frappe-ui@1.3.0` (no runtime exposure; fix requires breaking downgrade to `frappe-ui@0.1.109` — not forced); React Stockfish review timing was not directly exercised by the shared PGN selector in `compare_frontends.mjs` (`null`); Render Free capacity remains unmeasured.
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 

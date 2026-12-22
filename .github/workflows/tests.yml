@@ -82,7 +82,16 @@ jobs:
             sleep 2
           done
           curl --fail --silent http://127.0.0.1:18500/healthz | grep -q '^ok$'
-          curl --fail --silent http://127.0.0.1:18500/ | grep -q 'PlySense'
+          curl --fail --silent http://127.0.0.1:18500/readyz | grep -q '"ready":true'
+          curl --fail --silent http://127.0.0.1:18500/api/metrics | grep -q '"ready":true'
+          for route in / /play /review /games /practice /patterns /lab /lab/search /lab/bitboards /lab/jvm /lab/strength /lab/architecture; do
+            curl --fail --silent "http://127.0.0.1:18500${route}" | grep -q 'PlySense'
+          done
+          curl --fail --silent --head http://127.0.0.1:18500/engine/stockfish-19-lite-single.js | head -n 1 | grep -q '200'
+          curl --fail --silent --head http://127.0.0.1:18500/engine/stockfish-19-lite-single.wasm | head -n 1 | grep -q '200'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18500/api/nonexistent)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18500/assets/missing.js)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18500/engine/missing.wasm)" = "404"
           curl --fail --silent -X POST http://127.0.0.1:18500/api/games \
             -H 'Content-Type: application/json' \
             -d '{"playAsWhite":true,"depth":1}' | grep -q '"status":"IN_PROGRESS"'

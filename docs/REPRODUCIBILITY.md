@@ -53,4 +53,17 @@ PLAYWRIGHT_EXECUTABLE_PATH=/path/to/chrome-headless-shell npm --prefix web-vue r
 ```
 Note: `web/` (React 19) remains untouched as a rollback frontend.
 
+## Production Container Verification (F10)
+```sh
+# Build & verify default Vue 3 + Frappe UI image
+docker build --tag plysense:f10-vue .
+
+# Rollback build (original React 19 frontend)
+docker build --build-arg FRONTEND_DIR=web --tag plysense:rollback .
+
+# Controlled React vs Vue Playwright comparison
+node scripts/bench/compare_frontends.mjs
+```
+Results recorded in [`docs/benchmarks/milestone-f10/frontend_comparison.json`](benchmarks/milestone-f10/frontend_comparison.json).
+
 Note: Binary `*.jfr` recordings are generated locally and intentionally excluded from Git commits; text summaries (`jfr_summary.txt`, `jfr_before.txt`, `jfr_after.txt`) are committed.
