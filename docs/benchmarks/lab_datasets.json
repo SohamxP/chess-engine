@@ -1,0 +1,827 @@
+{
+  "schema_version": "1.0",
+  "provenance": "local_apple_m4_verified_only",
+  "environment": {
+    "milestone": "M1",
+    "date_local": "2026-12-22",
+    "git_branch": "perf/engine-infrastructure",
+    "git_commit": "c8ee578e84781f420a476db899dba3f82698c918",
+    "hardware": "Apple M4 MacBook Air, 10 cores, passive cooling",
+    "memory_bytes": 17179869184,
+    "os": "macOS 27.2.1 (26B131) arm64",
+    "kernel": "Darwin 27.2.0",
+    "jdk": "Temurin OpenJDK 25.0.1+8-LTS (64-bit Server VM, mixed mode, sharing)",
+    "maven": "3.9.12",
+    "jvm_flags_search": [
+      "-Xmx4g",
+      "default G1GC"
+    ],
+    "corpus": "docs/performance/phase03a/corpus.tsv",
+    "corpus_sha256": "verified via corpus.sha256 (OK)",
+    "external_tools": {
+      "stockfish_cli": "not installed (only browser WASM stockfish-19-lite-single.wasm in web/public/engine)",
+      "cutechess_cli": "not installed",
+      "fastchess": "not installed"
+    },
+    "custom_vs_external": {
+      "custom_java_engine": "src/main/java/com/chessengine/{board,rules,game,ai,api}",
+      "external_stockfish_wasm": "web/public/engine/stockfish-19-lite-single.{js,wasm} (browser-only Game Review & Decision Lab; GPLv3)"
+    }
+  },
+  "m1_baseline_summary": {
+    "search_by_depth": {
+      "2": {
+        "cases": 32,
+        "median_case_p50_ms": 0.608,
+        "median_case_p95_ms": 0.738,
+        "median_case_bytes": 883656,
+        "total_nodes": 18765,
+        "total_qnodes": 18027,
+        "qnode_share": 0.9607,
+        "total_cutoffs": 12729,
+        "total_tt_hits": 0,
+        "total_bytes": 136502712,
+        "median_ebf_nth_root": 12.98,
+        "median_ebf_ratio": null
+      },
+      "3": {
+        "cases": 32,
+        "median_case_p50_ms": 2.882,
+        "median_case_p95_ms": 3.054,
+        "median_case_bytes": 5498512,
+        "total_nodes": 88457,
+        "total_qnodes": 84721,
+        "qnode_share": 0.9578,
+        "total_cutoffs": 64326,
+        "total_tt_hits": 734,
+        "total_bytes": 641117888,
+        "median_ebf_nth_root": 9.82,
+        "median_ebf_ratio": 4.73
+      },
+      "4": {
+        "cases": 32,
+        "median_case_p50_ms": 13.923,
+        "median_case_p95_ms": 14.418,
+        "median_case_bytes": 26478772,
+        "total_nodes": 371277,
+        "total_qnodes": 341626,
+        "qnode_share": 0.9201,
+        "total_cutoffs": 257822,
+        "total_tt_hits": 3434,
+        "total_bytes": 2741761440,
+        "median_ebf_nth_root": 7.99,
+        "median_ebf_ratio": 4.48
+      },
+      "5": {
+        "cases": 6,
+        "median_case_p50_ms": 2.3,
+        "median_case_p95_ms": 2.329,
+        "median_case_bytes": 6054688,
+        "total_nodes": 12159,
+        "total_qnodes": 8984,
+        "qnode_share": 0.7389,
+        "total_cutoffs": 8894,
+        "total_tt_hits": 828,
+        "total_bytes": 59040752,
+        "median_ebf_nth_root": 4.12,
+        "median_ebf_ratio": 3.06
+      }
+    },
+    "vs_phase03c_final": {
+      "matched_cases": 102,
+      "node_mismatches": 0,
+      "geomean_p50_ratio_m1_over_03c": 1.119
+    },
+    "tt_summary": {
+      "total_lookups": 37093,
+      "total_hits": 4996,
+      "hit_rate": 0.1347,
+      "adequate_depth_hits": 0,
+      "exact_returns": 0,
+      "lower_tightens": 0,
+      "upper_tightens": 0,
+      "bound_cutoffs": 0,
+      "total_stores": 37093,
+      "total_overwrites": 4996,
+      "peak_entries_single_search": 2371,
+      "weighted_avg_key_chars": 332.5,
+      "max_key_chars": 710
+    }
+  },
+  "perft_comparison": [
+    {
+      "id": "start",
+      "depth": 4,
+      "nodes": 197281,
+      "m1_ms": 94.859,
+      "m1_nps": 2079721.0,
+      "m1_alloc_bytes": 59417912,
+      "m2b_ms": 10.204,
+      "m2b_nps": 19333850.0,
+      "m2b_alloc_bytes": 5136
+    },
+    {
+      "id": "start",
+      "depth": 5,
+      "nodes": 4865609,
+      "m1_ms": null,
+      "m1_nps": null,
+      "m1_alloc_bytes": null,
+      "m2b_ms": 191.373,
+      "m2b_nps": 25424763.0,
+      "m2b_alloc_bytes": 6160
+    },
+    {
+      "id": "kiwipete",
+      "depth": 4,
+      "nodes": 4085603,
+      "m1_ms": 445.13,
+      "m1_nps": 9178455.0,
+      "m1_alloc_bytes": 721030616,
+      "m2b_ms": 124.815,
+      "m2b_nps": 32733214.0,
+      "m2b_alloc_bytes": 5136
+    },
+    {
+      "id": "rook-pawn",
+      "depth": 4,
+      "nodes": 43238,
+      "m1_ms": 15.005,
+      "m1_nps": 2881621.0,
+      "m1_alloc_bytes": 13914192,
+      "m2b_ms": 1.407,
+      "m2b_nps": 30740639.0,
+      "m2b_alloc_bytes": 5136
+    },
+    {
+      "id": "pos4",
+      "depth": 3,
+      "nodes": 9467,
+      "m1_ms": 2.842,
+      "m1_nps": 3330812.0,
+      "m1_alloc_bytes": 1865448,
+      "m2b_ms": 0.794,
+      "m2b_nps": 11918175.0,
+      "m2b_alloc_bytes": 4112
+    },
+    {
+      "id": "pos5",
+      "depth": 3,
+      "nodes": 62379,
+      "m1_ms": 10.774,
+      "m1_nps": 5789929.0,
+      "m1_alloc_bytes": 10797432,
+      "m2b_ms": 2.408,
+      "m2b_nps": 25903556.0,
+      "m2b_alloc_bytes": 4112
+    },
+    {
+      "id": "pos6",
+      "depth": 3,
+      "nodes": 89890,
+      "m1_ms": 11.288,
+      "m1_nps": 7963560.0,
+      "m1_alloc_bytes": 15630688,
+      "m2b_ms": 2.126,
+      "m2b_nps": 42277143.0,
+      "m2b_alloc_bytes": 4112
+    }
+  ],
+  "search_ablation_depth4": [
+    {
+      "config": "plain_ab",
+      "total_ms": 101.739,
+      "total_nodes": 546403,
+      "q_share": 0.9342,
+      "tt_hits": 0,
+      "tt_cutoffs": 0,
+      "ebf_ratio": 5.79,
+      "move_agree_32": 0,
+      "nps": 5370621.0
+    },
+    {
+      "config": "tt",
+      "total_ms": 51.877,
+      "total_nodes": 382037,
+      "q_share": 0.9292,
+      "tt_hits": 6497,
+      "tt_cutoffs": 6,
+      "ebf_ratio": 4.92,
+      "move_agree_32": 0,
+      "nps": 7364279.0
+    },
+    {
+      "config": "conservative_tt_k",
+      "total_ms": 42.329,
+      "total_nodes": 305026,
+      "q_share": 0.9131,
+      "tt_hits": 6304,
+      "tt_cutoffs": 5,
+      "ebf_ratio": 4.34,
+      "move_agree_32": 32,
+      "nps": 7206090.0
+    },
+    {
+      "config": "plus_pvs",
+      "total_ms": 33.754,
+      "total_nodes": 251592,
+      "q_share": 0.8933,
+      "tt_hits": 6985,
+      "tt_cutoffs": 4099,
+      "ebf_ratio": 3.89,
+      "move_agree_32": 32,
+      "nps": 7453629.0
+    },
+    {
+      "config": "plus_asp",
+      "total_ms": 33.334,
+      "total_nodes": 251639,
+      "q_share": 0.892,
+      "tt_hits": 7329,
+      "tt_cutoffs": 4409,
+      "ebf_ratio": 3.89,
+      "move_agree_32": 32,
+      "nps": 7548972.0
+    },
+    {
+      "config": "plus_hist",
+      "total_ms": 27.172,
+      "total_nodes": 225918,
+      "q_share": 0.8829,
+      "tt_hits": 6957,
+      "tt_cutoffs": 4059,
+      "ebf_ratio": 3.88,
+      "move_agree_32": 24,
+      "nps": 8314380.0
+    },
+    {
+      "config": "plus_see",
+      "total_ms": 45.872,
+      "total_nodes": 216576,
+      "q_share": 0.8783,
+      "tt_hits": 6806,
+      "tt_cutoffs": 3893,
+      "ebf_ratio": 3.78,
+      "move_agree_32": 24,
+      "nps": 4721315.0
+    },
+    {
+      "config": "plus_lmr",
+      "total_ms": 37.913,
+      "total_nodes": 193838,
+      "q_share": 0.8686,
+      "tt_hits": 6714,
+      "tt_cutoffs": 4335,
+      "ebf_ratio": 3.38,
+      "move_agree_32": 22,
+      "nps": 5112644.0
+    },
+    {
+      "config": "plus_nmp",
+      "total_ms": 30.423,
+      "total_nodes": 163732,
+      "q_share": 0.8833,
+      "tt_hits": 4941,
+      "tt_cutoffs": 2805,
+      "ebf_ratio": 2.86,
+      "move_agree_32": 23,
+      "nps": 5381790.0
+    },
+    {
+      "config": "plus_chk_ext",
+      "total_ms": 31.158,
+      "total_nodes": 175822,
+      "q_share": 0.867,
+      "tt_hits": 6172,
+      "tt_cutoffs": 3440,
+      "ebf_ratio": 2.7,
+      "move_agree_32": 21,
+      "nps": 5642993.0
+    },
+    {
+      "config": "eager_see_qsee",
+      "total_ms": 22.21,
+      "total_nodes": 112175,
+      "q_share": 0.7944,
+      "tt_hits": 5981,
+      "tt_cutoffs": 3288,
+      "ebf_ratio": 2.55,
+      "move_agree_32": 20,
+      "nps": 5050748.0
+    },
+    {
+      "config": "full_lazy_qsee",
+      "total_ms": 18.491,
+      "total_nodes": 119026,
+      "q_share": 0.8014,
+      "tt_hits": 6240,
+      "tt_cutoffs": 3528,
+      "ebf_ratio": 2.62,
+      "move_agree_32": 21,
+      "nps": 6437071.0
+    }
+  ],
+  "jvm_memory_m4": {
+    "before_alloc_bytes_per_node": 58.97,
+    "after_alloc_bytes_per_node": 0.15,
+    "before_gc_pauses": 4,
+    "after_gc_pauses": 0,
+    "before_nps": 5278430,
+    "after_nps": 6344478,
+    "tt_sweep": [
+      {
+        "tt_mib": 1,
+        "fill_pct": 84.87,
+        "total_ms": 218.502,
+        "hit_rate": 0.3204,
+        "collisions": 73140,
+        "nps": 4161580.0
+      },
+      {
+        "tt_mib": 2,
+        "fill_pct": 61.19,
+        "total_ms": 133.838,
+        "hit_rate": 0.3318,
+        "collisions": 46383,
+        "nps": 6794112.0
+      },
+      {
+        "tt_mib": 4,
+        "fill_pct": 37.77,
+        "total_ms": 134.003,
+        "hit_rate": 0.3361,
+        "collisions": 26520,
+        "nps": 6785775.0
+      },
+      {
+        "tt_mib": 8,
+        "fill_pct": 21.11,
+        "total_ms": 142.365,
+        "hit_rate": 0.3392,
+        "collisions": 14307,
+        "nps": 6387195.0
+      },
+      {
+        "tt_mib": 16,
+        "fill_pct": 11.19,
+        "total_ms": 141.694,
+        "hit_rate": 0.3402,
+        "collisions": 7476,
+        "nps": 6417427.0
+      },
+      {
+        "tt_mib": 32,
+        "fill_pct": 5.76,
+        "total_ms": 137.648,
+        "hit_rate": 0.341,
+        "collisions": 3803,
+        "nps": 6606084.0
+      },
+      {
+        "tt_mib": 64,
+        "fill_pct": 2.92,
+        "total_ms": 138.722,
+        "hit_rate": 0.3411,
+        "collisions": 1970,
+        "nps": 6554911.0
+      }
+    ],
+    "depth6_forks": [
+      {
+        "p50_ms": 74.259,
+        "mean_ms": 82.177,
+        "sd_ms": 16.362,
+        "p50_nps": 6280537.0,
+        "gc_count": 0
+      },
+      {
+        "p50_ms": 73.425,
+        "mean_ms": 73.699,
+        "sd_ms": 1.5,
+        "p50_nps": 6351882.0,
+        "gc_count": 0
+      },
+      {
+        "p50_ms": 71.976,
+        "mean_ms": 74.085,
+        "sd_ms": 3.329,
+        "p50_nps": 6479786.0,
+        "gc_count": 0
+      }
+    ]
+  },
+  "parallel_scaling_m5": [
+    {
+      "threads": 1,
+      "total_ms": 320.017,
+      "speedup_ttd": 1.0,
+      "agg_nps": 6157303.0,
+      "nps_efficiency": 1.0,
+      "cancel_latency_ms": 0.08
+    },
+    {
+      "threads": 2,
+      "total_ms": 307.418,
+      "speedup_ttd": 1.041,
+      "agg_nps": 12087309.0,
+      "nps_efficiency": 0.982,
+      "cancel_latency_ms": 1.36
+    },
+    {
+      "threads": 4,
+      "total_ms": 304.762,
+      "speedup_ttd": 1.05,
+      "agg_nps": 21758669.0,
+      "nps_efficiency": 0.883,
+      "cancel_latency_ms": 0.72
+    },
+    {
+      "threads": 8,
+      "total_ms": 278.014,
+      "speedup_ttd": 1.151,
+      "agg_nps": 30340520.0,
+      "nps_efficiency": 0.616,
+      "cancel_latency_ms": 1.655
+    }
+  ],
+  "tournaments": {
+    "note": "Relative Elo from local self-play paired-opening matches only. NOT FIDE or Chess.com ratings.",
+    "search_ablation_m6": [
+      {
+        "match": "FULL_vs_CONSERVATIVE_time15ms",
+        "mode": "time",
+        "budget": 15,
+        "games": 40,
+        "W": 34,
+        "D": 4,
+        "L": 2,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 90.0,
+        "rel_elo": 381.7,
+        "ci95": 305.7,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 203440539,
+        "nodes_b": 225464100
+      },
+      {
+        "match": "FULL_vs_NO_LMR_NMP_time15ms",
+        "mode": "time",
+        "budget": 15,
+        "games": 40,
+        "W": 21,
+        "D": 10,
+        "L": 9,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 65.0,
+        "rel_elo": 107.5,
+        "ci95": 118.5,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 268934968,
+        "nodes_b": 283445244
+      },
+      {
+        "match": "FULL_vs_CONSERVATIVE_nodes20k",
+        "mode": "nodes",
+        "budget": 20000,
+        "games": 40,
+        "W": 23,
+        "D": 12,
+        "L": 5,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 72.5,
+        "rel_elo": 168.4,
+        "ci95": 129.7,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 48998341,
+        "nodes_b": 48821520
+      },
+      {
+        "match": "FULL_vs_PLAIN_AB_time10ms",
+        "mode": "time",
+        "budget": 10,
+        "games": 40,
+        "W": 33,
+        "D": 5,
+        "L": 2,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 88.8,
+        "rel_elo": 358.8,
+        "ci95": 251.1,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 121516271,
+        "nodes_b": 139126066
+      }
+    ],
+    "evaluation_m7": [
+      {
+        "match": "TAPERED_vs_BASELINE_time15ms",
+        "mode": "time",
+        "budget": 15,
+        "games": 40,
+        "W": 35,
+        "D": 4,
+        "L": 1,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 92.5,
+        "rel_elo": 436.4,
+        "ci95": 453.7,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 154994103,
+        "nodes_b": 203888528
+      },
+      {
+        "match": "TAPERED_vs_BASELINE_nodes20k",
+        "mode": "nodes",
+        "budget": 20000,
+        "games": 40,
+        "W": 30,
+        "D": 4,
+        "L": 6,
+        "illegal": 0,
+        "crashes": 0,
+        "score_pct": 80.0,
+        "rel_elo": 240.8,
+        "ci95": 153.0,
+        "verdict": "A_STRONGER_SIG",
+        "nodes_a": 41298307,
+        "nodes_b": 41124870
+      }
+    ],
+    "eval_micro_m7": {
+      "baseline_ns": 98.9,
+      "baseline_bytes": 0.0,
+      "tapered_ns": 156.0,
+      "tapered_bytes": 0.0
+    }
+  },
+  "service_reliability": {
+    "note": "Loopback Apple M4 (-Xmx512m); NOT Render Free deployed capacity.",
+    "mixed_api_m1": [
+      {
+        "workers": 1,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.355,
+        "rps": 2253.78,
+        "mixed_p50_ms": 0.218,
+        "mixed_p95_ms": 1.592,
+        "mixed_p99_ms": 3.812,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 0.733,
+        "ai_depth2_p95_ms": 1.102,
+        "ai_depth2_p99_ms": 1.356,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 3.188,
+        "ai_depth3_p95_ms": 4.321,
+        "ai_depth3_p99_ms": 4.907
+      },
+      {
+        "workers": 4,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0932,
+        "rps": 8579.61,
+        "mixed_p50_ms": 0.25,
+        "mixed_p95_ms": 1.686,
+        "mixed_p99_ms": 2.864,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 0.67,
+        "ai_depth2_p95_ms": 1.446,
+        "ai_depth2_p99_ms": 1.686,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 2.618,
+        "ai_depth3_p95_ms": 3.45,
+        "ai_depth3_p99_ms": 3.653
+      },
+      {
+        "workers": 8,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0779,
+        "rps": 10271.04,
+        "mixed_p50_ms": 0.481,
+        "mixed_p95_ms": 2.216,
+        "mixed_p99_ms": 5.201,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 1.204,
+        "ai_depth2_p95_ms": 1.736,
+        "ai_depth2_p99_ms": 2.125,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 3.859,
+        "ai_depth3_p95_ms": 6.704,
+        "ai_depth3_p99_ms": 6.804
+      },
+      {
+        "workers": 16,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0708,
+        "rps": 11303.45,
+        "mixed_p50_ms": 1.003,
+        "mixed_p95_ms": 3.555,
+        "mixed_p99_ms": 6.446,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 1.69,
+        "ai_depth2_p95_ms": 3.447,
+        "ai_depth2_p99_ms": 5.293,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 4.542,
+        "ai_depth3_p95_ms": 7.797,
+        "ai_depth3_p99_ms": 10.329
+      }
+    ],
+    "mixed_api_m8": [
+      {
+        "workers": 1,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.2566,
+        "rps": 3117.71,
+        "mixed_p50_ms": 0.263,
+        "mixed_p95_ms": 0.586,
+        "mixed_p99_ms": 1.342,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 0.408,
+        "ai_depth2_p95_ms": 0.938,
+        "ai_depth2_p99_ms": 1.984,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 0.479,
+        "ai_depth3_p95_ms": 0.768,
+        "ai_depth3_p99_ms": 1.323
+      },
+      {
+        "workers": 4,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0663,
+        "rps": 12074.38,
+        "mixed_p50_ms": 0.241,
+        "mixed_p95_ms": 0.776,
+        "mixed_p99_ms": 1.251,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 0.407,
+        "ai_depth2_p95_ms": 1.07,
+        "ai_depth2_p99_ms": 2.197,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 0.509,
+        "ai_depth3_p95_ms": 0.881,
+        "ai_depth3_p99_ms": 2.128
+      },
+      {
+        "workers": 8,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0658,
+        "rps": 12150.35,
+        "mixed_p50_ms": 0.521,
+        "mixed_p95_ms": 1.363,
+        "mixed_p99_ms": 2.114,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 0.827,
+        "ai_depth2_p95_ms": 1.613,
+        "ai_depth2_p99_ms": 2.032,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 0.975,
+        "ai_depth3_p95_ms": 1.772,
+        "ai_depth3_p99_ms": 2.114
+      },
+      {
+        "workers": 16,
+        "games": 160,
+        "requests": 800,
+        "errors": 0,
+        "duration_s": 0.0472,
+        "rps": 16941.02,
+        "mixed_p50_ms": 0.75,
+        "mixed_p95_ms": 2.01,
+        "mixed_p99_ms": 2.897,
+        "ai_depth2_n": 80,
+        "ai_depth2_p50_ms": 1.245,
+        "ai_depth2_p95_ms": 2.661,
+        "ai_depth2_p99_ms": 3.24,
+        "ai_depth3_n": 40,
+        "ai_depth3_p50_ms": 1.292,
+        "ai_depth3_p95_ms": 2.97,
+        "ai_depth3_p99_ms": 3.281
+      }
+    ],
+    "saturation_m8": {
+      "note": "Pure POST /api/games/{id}/ai depth-3 search benchmark (NOT /healthz, NOT mixed lifecycle). Loopback Apple M4; NOT Render Free capacity.",
+      "server_config": {
+        "maxConcurrent": 2,
+        "maxQueue": 4,
+        "ttPoolBytes": 4194304
+      },
+      "phases": [
+        {
+          "phase": "baseline_serial_d3_ai",
+          "offered": 40,
+          "workers": 1,
+          "duration_s": 0.0505,
+          "goodput_rps": 791.59,
+          "completed_200": 40,
+          "rejected_503": 0,
+          "rejection_rate": 0,
+          "other_errors": 0,
+          "p50_ms": 1.1,
+          "p95_ms": 1.715,
+          "p99_ms": 2.655
+        },
+        {
+          "phase": "concurrent_4w_d3_ai",
+          "offered": 64,
+          "workers": 4,
+          "duration_s": 0.0231,
+          "goodput_rps": 2769.6,
+          "completed_200": 64,
+          "rejected_503": 0,
+          "rejection_rate": 0,
+          "other_errors": 0,
+          "p50_ms": 1.312,
+          "p95_ms": 2.17,
+          "p99_ms": 2.372
+        },
+        {
+          "phase": "overload_64w_d3_ai",
+          "offered": 64,
+          "workers": 64,
+          "duration_s": 0.0105,
+          "goodput_rps": 2194.21,
+          "completed_200": 23,
+          "rejected_503": 41,
+          "rejection_rate": 0.6406,
+          "other_errors": 0,
+          "p50_ms": 8.692,
+          "p95_ms": 10.215,
+          "p99_ms": 10.302
+        },
+        {
+          "phase": "recovery_serial_d3_ai",
+          "offered": 40,
+          "workers": 1,
+          "duration_s": 0.0383,
+          "goodput_rps": 1044.99,
+          "completed_200": 40,
+          "rejected_503": 0,
+          "rejection_rate": 0,
+          "other_errors": 0,
+          "p50_ms": 0.686,
+          "p95_ms": 2.321,
+          "p99_ms": 5.519
+        }
+      ],
+      "final_metrics": {
+        "ready": true,
+        "shuttingDown": false,
+        "maxConcurrent": 2,
+        "maxQueue": 4,
+        "activeSearches": 0,
+        "queueDepth": 0,
+        "activeSessions": 0,
+        "maxSessions": 1000,
+        "ttPoolBytes": 4194304,
+        "searchesSubmitted": 224,
+        "searchesCompleted": 183,
+        "searchesRejected": 41,
+        "searchesTimedOut": 0,
+        "searchesCancelled": 0,
+        "searchesFailed": 0,
+        "totalNodes": 159393,
+        "avgQueueMs": 0.385,
+        "avgExecMs": 0.757,
+        "heapUsedMiB": 39,
+        "heapMaxMiB": 512
+      }
+    }
+  },
+  "rejected_or_deferred": [
+    {
+      "experiment": "Phase 04B Browser 2-worker Stockfish WASM replay",
+      "reason": "1.16-1.93x speedup but altered 294/1074 evaluations and 36 best moves; rejected for drop-in use."
+    },
+    {
+      "experiment": "M3 eager SEE capture ordering in scoreMoves()",
+      "reason": "Cut nodes 4.1% but slowed depth-4 time +68.8% (27.17 -> 45.87 ms). Replaced with MVV-LVA ordering + lazy Q-SEE pruning."
+    },
+    {
+      "experiment": "M5 default multi-threaded API search",
+      "reason": "Aggregate NPS scaled to 30.3M (8t) but depth-8 TTD speedup was only 1.04-1.15x; kept opt-in for UCI Threads."
+    },
+    {
+      "experiment": "M7 NNUE / ML evaluation",
+      "reason": "Deferred: no licensed labeled corpus/training pipeline in repo; handcrafted TaperedEvaluator achieved 80-92.5% vs baseline."
+    }
+  ]
+}

@@ -64,6 +64,27 @@ because evaluation equivalence was not preserved.
 **[Full performance report](docs/performance/phase05/FINAL_REPORT.md)**
 | [Benchmark methodology and evidence](docs/performance/05_RESULTS.md)
 
+## Engine & Systems Engineering Upgrade (M1–M9)
+
+Branch `perf/engine-infrastructure` extends the custom Java engine with a
+64-bit bitboard core (`BitboardPosition`), incremental Zobrist hashing,
+lockless XOR-verified transposition table, PVS/aspiration/killer/history/LMR/NMP/Q-SEE
+search, zero-allocation SEE, opt-in Lazy SMP parallel search, UCI interface,
+zero-allocation `TaperedEvaluator`, and bounded Spring Boot admission control
+(`/readyz`, `/api/metrics`, HTTP `503` overload shedding).
+
+- **[Engineering Case Study (M1–M9)](docs/ENGINEERING_CASE_STUDY.md)**
+- **[Reproducibility Guide](docs/REPRODUCIBILITY.md)**
+- **[Engineering Backlog & Evidence Ledger](docs/ENGINEERING_BACKLOG.md)**
+- **[Consolidated Lab JSON Dataset](docs/benchmarks/lab_datasets.json)**
+
+Local Apple M4 highlights (see case study for methodology, negative results,
+and limitations — not deployed Render capacity or FIDE ratings): `start`
+perft(5) **25.4M NPS** (`6,160 B`), search-loop allocation **58.97 → 0.15 B/node**
+(`0` GC pauses), `TAPERED` vs `BASELINE` **80.0–92.5%** in paired-opening
+matches, and mixed loopback API **11.3K → 16.9K req/s** with d3 AI p50
+**4.54 → 1.29 ms**.
+
 ## Engine correctness and reproducible benchmarks
 
 The custom Java engine is checked against published legal-move **perft**
