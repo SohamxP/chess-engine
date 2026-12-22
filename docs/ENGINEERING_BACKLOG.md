@@ -263,7 +263,7 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 | F4 | Stockfish analysis, game review, library & Decision Lab practice | **Complete** |
 | F5 | Search algorithms & 64-bit bitboard engineering lab | **Complete** |
 | F6 | JVM allocation, JFR & transposition table concurrency lab | **Complete** |
-| F7 | Playing strength tournaments & parallel search scaling lab | Pending |
+| F7 | Playing strength tournaments & parallel search scaling lab | **Complete** |
 | F8 | Serving infrastructure, architecture explorer & admission-control sim | Pending |
 | F9 | Full release audit, parity/perf comparison, screenshots, docs & CI | Pending |
 
@@ -328,6 +328,12 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Built deterministic interactive concurrency interleaving visualizer contrasting the rejected two-word lockless XOR permanent corruption (`(key_W2 ^ d_W2, d_W1)` false colliding hit) with the final 1,024-stripe `StampedLock` + wait-free optimistic reads (explicitly labeled **not fully lock-free**).
 - Included recorded XOR vs `StampedLock` throughput trade-off table (`tt_xor_before_scaling.csv` vs `tt_stamped_after_scaling.csv`; `-6.4%` at 8t d8 accepted for zero corruption) and M4 TT memory-budget sweep (`1–64 MiB`).
 - **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.88 s`, zero warnings; lazy `JvmTtLabPage` `6.74 kB` gzip).
+
+### F7 — Playing Strength & Parallel Search Lab
+- Built `StrengthParallelLabPage.vue` (`/lab/strength`) displaying M10 unseen holdout tournament (`22–1–1`, `93.8%`, `100 ms/move`, paired SE `0.0449`, rel. Elo `+470.4 [+300.8, +919.5]`), M7 tapered eval matches (fixed-time vs fixed-node), M6 search ablation matches, explicit non-FIDE & small-sample disclaimers, and W/D/L stacked bars.
+- Built interactive recorded tournament game replay loading real games from `docs/benchmarks/milestone-m7/tapered_vs_baseline_15ms.pgn` onto `ChessBoard.vue` with playback & move-jump controls.
+- Built Lazy SMP thread-scaling view (`parallel_scaling_m5`: 1/2/4/8 threads, d8) contrasting aggregate NPS (`6.16M → 30.34M`, `4.9×`) vs TTD speedup (`1.00× → 1.15×`), efficiency, cancel latency, and why the REST API retains single-threaded search by default.
+- **Verification:** `npm test` (`86/86` passed), `vue-tsc --noEmit` (`0` errors), `vite build` (`2.90 s`, zero warnings; lazy `StrengthParallelLabPage` `15.73 kB` gzip incl. embedded PGNs).
 - Updated `README.md` with links and bounded local-only summary.
 - **Full audit:** Java `mvn clean verify` (`262/262` passed), web Vitest (`78/78` passed), TypeScript + Vite production build passed, zero frontend source edits, zero oversized committed binaries (`*.jfr` kept local), zero credential matches.
 
