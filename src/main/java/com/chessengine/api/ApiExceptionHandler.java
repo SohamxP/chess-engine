@@ -27,4 +27,11 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> conflict(IllegalStateException error) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(error.getMessage()));
     }
+
+    @ExceptionHandler(SearchCapacityException.class)
+    public ResponseEntity<ApiError> capacity(SearchCapacityException error) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .header("Retry-After", "1")
+            .body(new ApiError(error.getMessage()));
+    }
 }

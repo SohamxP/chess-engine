@@ -223,6 +223,15 @@ public class Game {
         return count;
     }
 
+    /** Copies the primitive repetition history slice for seeding a search snapshot. */
+    public long[] getRepetitionHistoryCopy() {
+        return Arrays.copyOf(repetitionHashes, historyLength);
+    }
+
+    public int getIrreversibleIndex() {
+        return irreversibleIndex;
+    }
+
     /** Three occurrences permit a claim; five occurrences end the game automatically. */
     public boolean canClaimThreefoldRepetition() {
         return getStatus() == GameStatus.IN_PROGRESS && getCurrentPositionCount() >= 3;

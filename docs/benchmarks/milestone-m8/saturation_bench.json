@@ -1,0 +1,88 @@
+{
+  "note": "Pure POST /api/games/{id}/ai depth-3 search benchmark (NOT /healthz, NOT mixed lifecycle). Loopback Apple M4; NOT Render Free capacity.",
+  "server_config": {
+    "maxConcurrent": 2,
+    "maxQueue": 4,
+    "ttPoolBytes": 4194304
+  },
+  "phases": [
+    {
+      "phase": "baseline_serial_d3_ai",
+      "offered": 40,
+      "workers": 1,
+      "duration_s": 0.0505,
+      "goodput_rps": 791.59,
+      "completed_200": 40,
+      "rejected_503": 0,
+      "rejection_rate": 0,
+      "other_errors": 0,
+      "p50_ms": 1.1,
+      "p95_ms": 1.715,
+      "p99_ms": 2.655
+    },
+    {
+      "phase": "concurrent_4w_d3_ai",
+      "offered": 64,
+      "workers": 4,
+      "duration_s": 0.0231,
+      "goodput_rps": 2769.6,
+      "completed_200": 64,
+      "rejected_503": 0,
+      "rejection_rate": 0,
+      "other_errors": 0,
+      "p50_ms": 1.312,
+      "p95_ms": 2.17,
+      "p99_ms": 2.372
+    },
+    {
+      "phase": "overload_64w_d3_ai",
+      "offered": 64,
+      "workers": 64,
+      "duration_s": 0.0105,
+      "goodput_rps": 2194.21,
+      "completed_200": 23,
+      "rejected_503": 41,
+      "rejection_rate": 0.6406,
+      "other_errors": 0,
+      "p50_ms": 8.692,
+      "p95_ms": 10.215,
+      "p99_ms": 10.302
+    },
+    {
+      "phase": "recovery_serial_d3_ai",
+      "offered": 40,
+      "workers": 1,
+      "duration_s": 0.0383,
+      "goodput_rps": 1044.99,
+      "completed_200": 40,
+      "rejected_503": 0,
+      "rejection_rate": 0,
+      "other_errors": 0,
+      "p50_ms": 0.686,
+      "p95_ms": 2.321,
+      "p99_ms": 5.519
+    }
+  ],
+  "final_metrics": {
+    "ready": true,
+    "shuttingDown": false,
+    "maxConcurrent": 2,
+    "maxQueue": 4,
+    "activeSearches": 0,
+    "queueDepth": 0,
+    "activeSessions": 0,
+    "maxSessions": 1000,
+    "ttPoolBytes": 4194304,
+    "searchesSubmitted": 224,
+    "searchesCompleted": 183,
+    "searchesRejected": 41,
+    "searchesTimedOut": 0,
+    "searchesCancelled": 0,
+    "searchesFailed": 0,
+    "totalNodes": 159393,
+    "avgQueueMs": 0.385,
+    "avgExecMs": 0.757,
+    "heapUsedMiB": 39,
+    "heapMaxMiB": 512
+  }
+}

@@ -31,7 +31,7 @@ Persistent source of truth for milestones, audit findings, decisions, measuremen
 | M5 | Parallel search and concurrency | **Complete** |
 | M6 | UCI compatibility and playing-strength evaluation | **Complete** |
 | M7 | Position evaluation | **Complete** |
-| M8 | Production search infrastructure | Pending |
+| M8 | Production search infrastructure | **Complete** |
 | M9 | Engineering evidence and release audit | Pending |
 
 ## M1 Repository Audit
@@ -190,6 +190,24 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
   - `TAPERED` vs `BASELINE` (20K nodes/move): **W/D/L `30/4/6` (`80.0%`)**, rel. Elo **`+240.8`** (`A_STRONGER_SIG`, half-width `153.0`).
 - **Why no NNUE / ML tuning:** No appropriately licensed, labeled quiet-position corpus or training pipeline exists in this repo; deterministic handcrafted evaluation avoids unvalidated portfolio keywords and delivered a verified `80–92.5%` match score.
 - **Validation:** `mvn test`: **260/260 passed** (`TaperedEvaluatorTest` checks symmetry, passed pawns, bishop pair, open-file rooks, opposite-colored bishop scaling).
+
+## M8 Results — Production Search Infrastructure & Saturation Benchmarks
+- Added `SearchAdmissionService` (`ThreadPoolExecutor` bounded pool, `ArrayBlockingQueue` admission control, pre-allocated per-worker `TranspositionTable` pool, per-request timeout + node budgets, cooperative `AtomicBoolean` cancellation, `@PreDestroy` graceful shutdown, lock-free `LongAdder` metrics, structured warning logs).
+- Added `SearchCapacityException` → HTTP `503` with `Retry-After: 1` in `ApiExceptionHandler`.
+- Updated `ChessGameService` to execute AI moves on the bitboard engine (`BitboardSearch` + `TaperedEvaluator`) **outside** the session monitor with state-version re-verification and bounded `maxSessions`. Backward-compatible no-arg constructor preserved.
+- Kept `GET /healthz` unchanged; added `GET /readyz` (503 when shutting down) and `GET /api/metrics`. Fixed duplicate `server.port` in `application.properties`; enabled graceful shutdown and bounded Tomcat threads (`64`).
+- **Explicit workload-specific local SLOs (loopback Apple M4, `-Xmx512m`; NOT Render Free capacity):**
+  - Default depth-2/3 AI latency (serial): p99 `< 10 ms`.
+  - Overload behavior (64 concurrent d3 bursts): `0%` unexpected 5xx/timeouts, bounded tail latency via HTTP `503` shedding, full recovery to `0%` 503 within 1 s post-burst.
+- **Mixed 5-endpoint comparison (`api_bench_m8.json`, 16 clients, 3,200 reqs):**
+  - M1 → M8: `11,303 → 16,941 req/s` (**`+49.9%`**, implied AI searches/s `2,261 → 3,388`), mixed p99 `6.45 → 2.90 ms` (**`-55.1%`**), d3 AI p50 `4.54 → 1.29 ms` (**`3.5×` faster**), d3 AI p99 `10.33 → 3.28 ms` (**`3.1×` lower**), `0` errors.
+  - Serial d3 AI p50: `3.19 → 0.48 ms` (**`6.7×` faster**).
+- **Pure d3 AI saturation/overload/recovery (`saturation_bench.json`, `max-concurrent=2`, `max-queue=4`, `4 MiB` TT pool, peak heap used `39 MiB`):**
+  - Baseline (1w): `791.6 AI/s`, p50 `1.10 ms`, p99 `2.66 ms`, `0` 503s.
+  - Concurrent (4w): `2,769.6 AI/s`, p50 `1.31 ms`, p99 `2.37 ms`, `0` 503s.
+  - Overload (64w): `23` completed (`200`), **`41` cleanly rejected (`503`)**, `2,194.2 AI/s` goodput, bounded p99 `10.30 ms`, `0` timeouts/errors.
+  - Recovery (1w): `40/40` (`200`), `0` 503s, p50 `0.69 ms`, `queueDepth=0`, `activeSessions=0`.
+- **Validation:** `mvn test`: **262/262 passed** (`SearchAdmissionServiceTest` tests overload rejection, cancellation, shutdown readiness, and metrics).
 
 ## Prioritized Bottlenecks & Engineering Plan (Evidence-Driven)
 
