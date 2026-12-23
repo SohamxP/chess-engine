@@ -89,6 +89,7 @@ test.describe('PlySense F10 parity & reliability suite', () => {
       '1. a4 b5 2. axb5 h6 3. b6 h5 4. b7 h4 5. bxa8=Q *',
     ].join('\n');
 
+    await page.locator('summary').filter({ hasText: 'Import PGN' }).click();
     await page.locator('textarea').fill(`${epCastlePgn}\n\n${promoPgn}`);
     await page.getByRole('button', { name: /Preview PGN/i }).click();
     await expect(page.getByText(/WhitePlayer vs. BlackPlayer/i).first()).toBeVisible();
@@ -119,6 +120,7 @@ test.describe('PlySense F10 parity & reliability suite', () => {
   test('JSON backup export, delete, and additive restore round-trip', async ({ page }) => {
     await page.goto('/games');
     const pgn = '[Event "BackupTest"]\n[White "BackupA"]\n[Black "BackupB"]\n[Result "1/2-1/2"]\n\n1. e4 e5 2. Nf3 Nc6 1/2-1/2';
+    await page.locator('summary').filter({ hasText: 'Import PGN' }).click();
     await page.locator('textarea').fill(pgn);
     await page.getByRole('button', { name: /Preview PGN/i }).click();
     await page.getByRole('button', { name: /Import 1 selected game/i }).click();
@@ -152,6 +154,7 @@ test.describe('PlySense F10 parity & reliability suite', () => {
       '',
       '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 11. d4 Qc7 12. Nbd2 cxd4 13. cxd4 Nc6 14. Nb3 a5 15. Be3 a4 16. Nbd2 Nb4 *',
     ].join('\n');
+    await page.locator('summary').filter({ hasText: 'Import PGN' }).click();
     await page.locator('textarea').fill(longPgn);
     await page.getByRole('button', { name: /Preview PGN/i }).click();
     await page.getByRole('button', { name: /Import 1 selected game/i }).click();
@@ -190,7 +193,7 @@ test.describe('PlySense F10 parity & reliability suite', () => {
     );
 
     await page.goto('/practice');
-    await expect(page.getByRole('heading', { name: 'Decision Lab', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();
     await expect(page.getByText(/Streak 0/i)).toBeVisible();
 
     await page.getByRole('button', { name: /^h5 white q/i }).click();
