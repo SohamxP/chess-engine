@@ -157,7 +157,7 @@ onUnmounted(() => {
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Play chess</h1>
+          <h1 class="text-2xl font-bold leading-tight tracking-tight text-[var(--ink-primary)] sm:text-[1.875rem]">Play chess</h1>
           <Badge theme="green" variant="subtle" size="sm">
             <Cpu class="mr-1 inline h-3 w-3" />
             PlySense Java Engine
@@ -170,16 +170,16 @@ onUnmounted(() => {
 
       <div class="flex flex-wrap items-center gap-2">
         <Tooltip text="Flip board orientation">
-          <Button variant="subtle" size="sm" aria-label="Flip board" @click="session.flipBoard">
+          <Button variant="subtle" size="md" aria-label="Flip board" @click="session.flipBoard">
             <template #prefix><FlipVertical2 class="h-4 w-4" /></template>
             Flip
           </Button>
         </Tooltip>
-        <Button variant="subtle" size="sm" :disabled="!session.game.value" @click="session.exportPgn">
+        <Button variant="subtle" size="md" :disabled="!session.game.value" @click="session.exportPgn">
           <template #prefix><Download class="h-4 w-4" /></template>
           PGN
         </Button>
-        <Button variant="outline" size="sm" :disabled="!session.game.value" @click="openReview">
+        <Button variant="outline" size="md" :disabled="!session.game.value" @click="openReview">
           <template #prefix><Microscope class="h-4 w-4" /></template>
           Review game
         </Button>
@@ -376,7 +376,7 @@ onUnmounted(() => {
           <div class="mt-4 flex flex-wrap gap-2">
         <Button
           variant="solid"
-          size="sm"
+          size="md"
           @click="
             selectedSide = session.game.value?.humanWhite === false ? 'black' : 'white';
             selectedDepth = String(session.game.value?.depth ?? 2);
@@ -389,7 +389,7 @@ onUnmounted(() => {
             <Button
               v-if="session.thinking.value || session.busy.value"
               variant="subtle"
-              size="sm"
+              size="md"
               @click="session.cancelPending"
             >
               <template #prefix><XCircle class="h-4 w-4" /></template>
@@ -398,7 +398,7 @@ onUnmounted(() => {
             <Button
               v-if="session.canRetryAi.value"
               variant="solid"
-              size="sm"
+              size="md"
               @click="session.retryAi"
             >
               <template #prefix><RefreshCw class="h-4 w-4" /></template>
@@ -406,7 +406,7 @@ onUnmounted(() => {
             </Button>
             <Button
               variant="subtle"
-              size="sm"
+              size="md"
               :disabled="!session.game.value.canUndo || session.busy.value"
               @click="session.undo"
             >
@@ -415,7 +415,7 @@ onUnmounted(() => {
             </Button>
             <Button
               variant="subtle"
-              size="sm"
+              size="md"
               :disabled="session.game.value.status !== 'IN_PROGRESS' || session.busy.value"
               @click="session.offerDraw"
             >
@@ -424,7 +424,7 @@ onUnmounted(() => {
             </Button>
             <Button
               variant="subtle"
-              size="sm"
+              size="md"
               :disabled="session.game.value.status !== 'IN_PROGRESS' || session.busy.value"
               @click="resignOpen = true"
             >

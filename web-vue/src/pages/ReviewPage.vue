@@ -342,7 +342,7 @@ onUnmounted(() => {
             Stockfish 19 Lite
           </Badge>
         </div>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+        <h1 class="mt-2 text-2xl font-bold leading-tight tracking-tight text-[var(--ink-primary)] sm:text-[1.875rem]">
           Game Review
         </h1>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
@@ -479,11 +479,11 @@ onUnmounted(() => {
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <Button v-if="running" variant="subtle" size="sm" @click="stopAnalysis">
+            <Button v-if="running" variant="subtle" size="md" @click="stopAnalysis">
               <template #prefix><Square class="h-3.5 w-3.5" /></template>
               Stop analysis
             </Button>
-            <Button v-else variant="solid" size="sm" :disabled="!count" @click="runAnalysis">
+            <Button v-else variant="solid" size="md" :disabled="!count" @click="runAnalysis">
               <template #prefix><Play class="h-3.5 w-3.5" /></template>
               {{
                 analysisError

@@ -31,7 +31,11 @@ const navItems = [
 ];
 
 function isActive(prefix: string) {
-  return route.path === prefix || route.path.startsWith(prefix + '/');
+  return (
+    route.path === prefix ||
+    route.path.startsWith(prefix + '/') ||
+    (prefix === '/play' && route.path === '/')
+  );
 }
 
 const isLabRoute = computed(() => route.path.startsWith('/lab'));
@@ -54,7 +58,7 @@ watch(
     </a>
 
     <header
-      class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur"
+      class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div class="flex items-center gap-6">
@@ -76,11 +80,12 @@ watch(
               v-for="item in navItems"
               :key="item.to"
               :to="item.to"
-              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+              :aria-current="isActive(item.matchPrefix) ? 'page' : undefined"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm"
               :class="
                 isActive(item.matchPrefix)
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary)] ring-1 ring-inset ring-[var(--accent-primary)]/30'
+                  : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
               "
             >
               <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
@@ -130,11 +135,12 @@ watch(
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors"
+            :aria-current="isActive(item.matchPrefix) ? 'page' : undefined"
+            class="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm"
             :class="
               isActive(item.matchPrefix)
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
+                ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary)] ring-1 ring-inset ring-[var(--accent-primary)]/30'
+                : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
             "
           >
             <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />

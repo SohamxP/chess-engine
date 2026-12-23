@@ -190,7 +190,7 @@ function decisionLabel(c: PracticeCard) {
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Practice</h1>
+          <h1 class="text-2xl font-bold leading-tight tracking-tight text-[var(--ink-primary)] sm:text-[1.875rem]">Practice</h1>
 
         </div>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
