@@ -10,7 +10,7 @@ export const router = createRouter({
       path: '/',
       name: 'landing',
       component: () => import('@/pages/LandingPage.vue'),
-      meta: { title: 'PlySense — Chess Improvement & Engine Engineering Showcase' },
+      meta: { title: 'PlySense — Play chess' },
     },
     {
       path: '/play',
@@ -34,7 +34,7 @@ export const router = createRouter({
       path: '/practice',
       name: 'practice',
       component: () => import('@/pages/PracticePage.vue'),
-      meta: { title: 'Decision Lab — PlySense' },
+      meta: { title: 'Practice — PlySense' },
     },
     {
       path: '/patterns',
@@ -46,7 +46,7 @@ export const router = createRouter({
       path: '/lab',
       name: 'lab',
       component: () => import('@/pages/LabHubPage.vue'),
-      meta: { title: 'Engineering Lab — PlySense' },
+      meta: { title: 'Inside the Engine — PlySense' },
     },
     {
       path: '/lab/search',

@@ -152,19 +152,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-4">
     <!-- Header -->
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Play</h1>
+          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Play chess</h1>
           <Badge theme="green" variant="subtle" size="sm">
             <Cpu class="mr-1 inline h-3 w-3" />
             PlySense Java Engine
           </Badge>
         </div>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Server-authoritative bitboard engine with legal move validation. Never substituted with Stockfish.
+          Play the Java engine, review your moves, and practice positions from your games.
         </p>
       </div>
 
@@ -183,18 +183,7 @@ onUnmounted(() => {
           <template #prefix><Microscope class="h-4 w-4" /></template>
           Review game
         </Button>
-        <Button
-          variant="solid"
-          size="sm"
-          @click="
-            selectedSide = session.game.value?.humanWhite === false ? 'black' : 'white';
-            selectedDepth = String(session.game.value?.depth ?? 2);
-            newGameOpen = true;
-          "
-        >
-          <template #prefix><Plus class="h-4 w-4" /></template>
-          New game
-        </Button>
+
       </div>
     </div>
 
@@ -264,7 +253,7 @@ onUnmounted(() => {
     <!-- Main Workspace -->
     <div v-else class="grid items-start gap-6 lg:grid-cols-12">
       <!-- Board column -->
-      <section class="mx-auto w-full max-w-[600px] space-y-2.5 lg:col-span-7" aria-label="Chessboard workspace">
+      <section class="mx-auto w-full max-w-[540px] space-y-2 lg:col-span-7" aria-label="Chessboard workspace">
         <PlayerStrip
           :game="session.game.value"
           :role="session.whiteAtBottom.value === session.game.value.humanWhite ? 'computer' : 'human'"
@@ -385,6 +374,18 @@ onUnmounted(() => {
           </div>
 
           <div class="mt-4 flex flex-wrap gap-2">
+        <Button
+          variant="solid"
+          size="sm"
+          @click="
+            selectedSide = session.game.value?.humanWhite === false ? 'black' : 'white';
+            selectedDepth = String(session.game.value?.depth ?? 2);
+            newGameOpen = true;
+          "
+        >
+          <template #prefix><Plus class="h-4 w-4" /></template>
+          New game
+        </Button>
             <Button
               v-if="session.thinking.value || session.busy.value"
               variant="subtle"
@@ -467,41 +468,6 @@ onUnmounted(() => {
           </div>
         </section>
 
-        <!-- Java Engine Search Telemetry -->
-        <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold text-[var(--ink-primary)]">Last Java Engine Search</h2>
-            <Badge theme="green" variant="subtle" size="sm">Live API Telemetry</Badge>
-          </div>
-          <div v-if="session.game.value.aiStats" class="mt-3 grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
-              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
-                {{ scoreText }}
-              </div>
-              <div class="text-[11px] text-[var(--ink-muted)]">Score (pawns)</div>
-            </div>
-            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
-              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
-                {{ session.game.value.aiStats.nodesVisited.toLocaleString() }}
-              </div>
-              <div class="text-[11px] text-[var(--ink-muted)]">Nodes (d{{ session.game.value.aiStats.depth }})</div>
-            </div>
-            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
-              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
-                {{ session.game.value.aiStats.transpositionHits.toLocaleString() }}
-              </div>
-              <div class="text-[11px] text-[var(--ink-muted)]">TT hits</div>
-            </div>
-          </div>
-          <p v-else class="mt-2 text-xs text-[var(--ink-muted)]">
-            Search metrics (nodes, TT hits, cutoffs, quiescence nodes) appear after the Java engine plays its first move.
-          </p>
-          <div v-if="session.game.value.aiStats" class="mt-2.5 flex justify-between text-[11px] text-[var(--ink-muted)]">
-            <span>Cutoffs: {{ session.game.value.aiStats.alphaBetaCutoffs.toLocaleString() }}</span>
-            <span>Q-nodes: {{ session.game.value.aiStats.quiescenceNodes.toLocaleString() }}</span>
-          </div>
-        </section>
-
         <!-- Move History -->
         <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4">
           <div class="flex items-center justify-between">
@@ -538,7 +504,7 @@ onUnmounted(() => {
                       class="w-full rounded px-2 py-1 text-left font-mono text-xs"
                       :class="
                         activePly === row.white.ply
-                          ? 'bg-[var(--accent-primary)] font-semibold text-white'
+                          ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]'
                           : 'text-[var(--ink-primary)] hover:bg-[var(--surface-muted)]'
                       "
                       @click="session.selectPly(row.white.ply)"
@@ -553,7 +519,7 @@ onUnmounted(() => {
                       class="w-full rounded px-2 py-1 text-left font-mono text-xs"
                       :class="
                         activePly === row.black.ply
-                          ? 'bg-[var(--accent-primary)] font-semibold text-white'
+                          ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]'
                           : 'text-[var(--ink-primary)] hover:bg-[var(--surface-muted)]'
                       "
                       @click="session.selectPly(row.black.ply)"
@@ -568,7 +534,7 @@ onUnmounted(() => {
 
           <Divider class="my-3" />
 
-          <!-- FEN box -->
+          <details><summary class="cursor-pointer text-sm">Position details</summary><!-- FEN box -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-[var(--ink-muted)]">Current FEN</span>
@@ -584,24 +550,55 @@ onUnmounted(() => {
               {{ session.currentFrame.value!.fen }}
             </div>
           </div>
-        </section>
-      </aside>
+        </details></section>
+      <!-- Java Engine Search Telemetry -->
+        <details class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"><summary class="cursor-pointer font-medium">Engine search details</summary>
+          <div v-if="session.game.value.aiStats" class="mt-3 grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
+              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
+                {{ scoreText }}
+              </div>
+              <div class="text-[11px] text-[var(--ink-muted)]">Score (pawns)</div>
+            </div>
+            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
+              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
+                {{ session.game.value.aiStats.nodesVisited.toLocaleString() }}
+              </div>
+              <div class="text-[11px] text-[var(--ink-muted)]">Nodes (d{{ session.game.value.aiStats.depth }})</div>
+            </div>
+            <div class="rounded-lg bg-[var(--surface-elevated)] px-2 py-2.5">
+              <div class="tabular-nums text-base font-semibold text-[var(--ink-primary)]">
+                {{ session.game.value.aiStats.transpositionHits.toLocaleString() }}
+              </div>
+              <div class="text-[11px] text-[var(--ink-muted)]">TT hits</div>
+            </div>
+          </div>
+          <p v-else class="mt-2 text-xs text-[var(--ink-muted)]">
+            Search metrics (nodes, TT hits, cutoffs, quiescence nodes) appear after the Java engine plays its first move.
+          </p>
+          <div v-if="session.game.value.aiStats" class="mt-2.5 flex justify-between text-[11px] text-[var(--ink-muted)]">
+            <span>Cutoffs: {{ session.game.value.aiStats.alphaBetaCutoffs.toLocaleString() }}</span>
+            <span>Q-nodes: {{ session.game.value.aiStats.quiescenceNodes.toLocaleString() }}</span>
+          </div>
+        </details>
+
+        </aside>
     </div>
 
     <!-- New Game Dialog -->
-    <Dialog v-model="newGameOpen" :options="{ title: 'Start a new game', size: 'sm' }">
-      <template #body-content>
+    <Dialog v-model="newGameOpen" title="Start a new game" size="sm">
+      <template #default>
         <div class="space-y-4">
           <p class="text-sm text-[var(--ink-secondary)]">
             Choose your color and search depth for the custom PlySense Java bitboard engine.
           </p>
           <div class="space-y-1.5">
             <label class="text-xs font-medium text-[var(--ink-secondary)]">Your side</label>
-            <Select v-model="selectedSide" :options="sideOptions" />
+            <Select aria-label="Your side" v-model="selectedSide" :options="sideOptions" />
           </div>
           <div class="space-y-1.5">
             <label class="text-xs font-medium text-[var(--ink-secondary)]">Engine difficulty</label>
-            <Select v-model="selectedDepth" :options="depthOptions" />
+            <Select aria-label="Engine difficulty" v-model="selectedDepth" :options="depthOptions" />
           </div>
         </div>
       </template>
@@ -614,8 +611,8 @@ onUnmounted(() => {
     </Dialog>
 
     <!-- Resign Confirmation Dialog -->
-    <Dialog v-model="resignOpen" :options="{ title: 'Resign current game?', size: 'sm' }">
-      <template #body-content>
+    <Dialog v-model="resignOpen" title="Resign current game?" size="sm">
+      <template #default>
         <p class="text-sm text-[var(--ink-secondary)]">
           Resigning ends the game immediately. Your completed game will remain saved locally for Stockfish review.
         </p>

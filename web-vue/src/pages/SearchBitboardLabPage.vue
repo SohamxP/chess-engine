@@ -230,7 +230,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <Badge theme="green" variant="subtle" size="sm">Engineering Lab · F5</Badge>
+          <Badge theme="green" variant="subtle" size="sm">Inside the Engine · Search</Badge>
           <a
             href="https://github.com/SohamxP/chess-engine/tree/main/src/main/java/com/chessengine/engine"
             target="_blank"
@@ -248,7 +248,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
 
       <TabButtons
         v-model="activeTab"
-        :buttons="[
+        :options="[
           { label: 'Search Algorithms', value: 'search' },
           { label: '64-Bit Bitboards', value: 'bitboards' },
         ]"
@@ -315,7 +315,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
                   :y="node.y - 2"
                   text-anchor="middle"
                   class="text-[11px] font-semibold"
-                  :fill="currentStep.activeNodeId === node.id ? '#ffffff' : 'var(--ink-primary)'"
+                  :fill="currentStep.activeNodeId === node.id ? 'var(--accent-text)' : 'var(--ink-primary)'"
                 >
                   {{ node.label }}
                 </text>
@@ -324,7 +324,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
                   :y="node.y + 12"
                   text-anchor="middle"
                   class="font-mono text-[9.5px]"
-                  :fill="currentStep.activeNodeId === node.id ? '#e6efe9' : 'var(--ink-muted)'"
+                  :fill="currentStep.activeNodeId === node.id ? 'var(--accent-text)' : 'var(--ink-muted)'"
                 >
                   {{ currentStep.scores[node.id] ?? currentStep.bounds[node.id] ?? (currentStep.prunedIds.includes(node.id) ? 'PRUNED' : '') }}
                 </text>
@@ -502,11 +502,11 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
             <div class="grid gap-3 sm:grid-cols-2">
               <div class="space-y-1">
                 <label class="text-xs font-medium text-[var(--ink-secondary)]">Position preset</label>
-                <Select v-model="selectedFen" :options="FEN_PRESETS" />
+                <Select aria-label="Position preset" v-model="selectedFen" :options="FEN_PRESETS" />
               </div>
               <div class="space-y-1">
                 <label class="block text-xs font-medium text-[var(--ink-secondary)]">Bitboard layer (Operand A)</label>
-                <Select v-model="maskMode" :options="MASK_OPTIONS" />
+                <Select aria-label="Bitboard layer (Operand A)" v-model="maskMode" :options="MASK_OPTIONS" />
               </div>
               <div class="space-y-1">
                 <label class="text-xs font-medium text-[var(--ink-secondary)]">Attack piece (Operand B from {{ selectedSq }})</label>
@@ -525,7 +525,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
               </div>
               <div class="space-y-1">
                 <label class="text-xs font-medium text-[var(--ink-secondary)]">Bitwise operator</label>
-                <Select
+                <Select aria-label="Bitwise operator"
                   v-model="opMode"
                   :options="[
                     { label: 'Show A only', value: 'none' },
@@ -561,7 +561,7 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
                     v-for="(bit, c) in r.bits"
                     :key="c"
                     class="inline-flex h-5 w-5 items-center justify-center rounded text-[11px]"
-                    :class="bit ? 'bg-[var(--accent-primary)] font-semibold text-white' : 'bg-[var(--surface-card)] text-[var(--ink-muted)]'"
+                    :class="bit ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]' : 'bg-[var(--surface-card)] text-[var(--ink-muted)]'"
                   >
                     {{ bit }}
                   </span>
@@ -576,12 +576,12 @@ const encodedBinary = computed(() => (encodedMove.value >>> 0).toString(2).padSt
       <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-3">
         <h2 class="text-base font-semibold text-[var(--ink-primary)]">32-Bit <code class="font-mono">BitMove</code> Encoding (Zero Allocation)</h2>
         <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div><label class="text-[11px] text-[var(--ink-muted)]">From</label><Select v-model="bmFrom" :options="['e2', 'e4', 'g1', 'e1', 'd7', 'a8'].map((s) => ({ label: `${s} (${squareToIndex(s)})`, value: s }))" /></div>
-          <div><label class="text-[11px] text-[var(--ink-muted)]">To</label><Select v-model="bmTo" :options="['e4', 'e5', 'f3', 'g1', 'd8', 'b8'].map((s) => ({ label: `${s} (${squareToIndex(s)})`, value: s }))" /></div>
-          <div><label class="text-[11px] text-[var(--ink-muted)]">Piece (0..11)</label><Select v-model="bmPiece" :options="PIECE_CHARS.slice(0, 6).map((c, i) => ({ label: `${i} (${c})`, value: String(i) }))" /></div>
-          <div><label class="text-[11px] text-[var(--ink-muted)]">Captured</label><Select v-model="bmCap" :options="[{ label: '15 (None)', value: '15' }, { label: '6 (p)', value: '6' }, { label: '7 (n)', value: '7' }, { label: '10 (q)', value: '10' }]" /></div>
-          <div><label class="text-[11px] text-[var(--ink-muted)]">Promo</label><Select v-model="bmPromo" :options="[{ label: '0 (None)', value: '0' }, { label: '1 (N)', value: '1' }, { label: '2 (B)', value: '2' }, { label: '3 (R)', value: '3' }, { label: '4 (Q)', value: '4' }]" /></div>
-          <div><label class="text-[11px] text-[var(--ink-muted)]">Flags</label><Select v-model="bmFlag" :options="[{ label: '0 (Quiet)', value: '0' }, { label: '1 (EP)', value: '1' }, { label: '2 (Castle)', value: '2' }, { label: '4 (Double)', value: '4' }, { label: '8 (Capture)', value: '8' }]" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">From</label><Select aria-label="From" v-model="bmFrom" :options="['e2', 'e4', 'g1', 'e1', 'd7', 'a8'].map((s) => ({ label: `${s} (${squareToIndex(s)})`, value: s }))" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">To</label><Select aria-label="To" v-model="bmTo" :options="['e4', 'e5', 'f3', 'g1', 'd8', 'b8'].map((s) => ({ label: `${s} (${squareToIndex(s)})`, value: s }))" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">Piece (0..11)</label><Select aria-label="Piece (0..11)" v-model="bmPiece" :options="PIECE_CHARS.slice(0, 6).map((c, i) => ({ label: `${i} (${c})`, value: String(i) }))" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">Captured</label><Select aria-label="Captured" v-model="bmCap" :options="[{ label: '15 (None)', value: '15' }, { label: '6 (p)', value: '6' }, { label: '7 (n)', value: '7' }, { label: '10 (q)', value: '10' }]" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">Promo</label><Select aria-label="Promo" v-model="bmPromo" :options="[{ label: '0 (None)', value: '0' }, { label: '1 (N)', value: '1' }, { label: '2 (B)', value: '2' }, { label: '3 (R)', value: '3' }, { label: '4 (Q)', value: '4' }]" /></div>
+          <div><label class="text-[11px] text-[var(--ink-muted)]">Flags</label><Select aria-label="Flags" v-model="bmFlag" :options="[{ label: '0 (Quiet)', value: '0' }, { label: '1 (EP)', value: '1' }, { label: '2 (Castle)', value: '2' }, { label: '4 (Double)', value: '4' }, { label: '8 (Capture)', value: '8' }]" /></div>
         </div>
         <div class="overflow-x-auto rounded-lg bg-[var(--surface-elevated)] p-3 font-mono text-xs space-y-1">
           <div><span class="text-[var(--ink-muted)]">Packed int32:</span> <strong>0x{{ (encodedMove >>> 0).toString(16).toUpperCase().padStart(8, '0') }}</strong> ({{ encodedMove }})</div>

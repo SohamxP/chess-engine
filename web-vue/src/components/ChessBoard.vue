@@ -283,7 +283,7 @@ function choosePromotion(piece: string) {
         <span
           v-if="index % 8 === 0"
           aria-hidden="true"
-          class="pointer-events-none absolute left-1 top-0.5 text-[10px] font-semibold leading-none opacity-80"
+          class="pointer-events-none absolute left-1 top-0.5 text-[11px] font-semibold leading-none opacity-90"
           :style="{ color: isLightSquare(sq) ? 'var(--board-dark)' : 'var(--board-light)' }"
         >
           {{ sq[1] }}
@@ -315,7 +315,7 @@ function choosePromotion(piece: string) {
         <span
           v-if="index >= 56"
           aria-hidden="true"
-          class="pointer-events-none absolute bottom-0.5 right-1 text-[10px] font-semibold leading-none opacity-80"
+          class="pointer-events-none absolute bottom-0.5 right-1 text-[11px] font-semibold leading-none opacity-90"
           :style="{ color: isLightSquare(sq) ? 'var(--board-dark)' : 'var(--board-light)' }"
         >
           {{ sq[0] }}

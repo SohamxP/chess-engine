@@ -190,8 +190,8 @@ function decisionLabel(c: PracticeCard) {
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Decision Lab</h1>
-          <Badge theme="blue" variant="subtle" size="sm">Stockfish d{{ REVIEW_DEPTH }} Local Check</Badge>
+          <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Practice</h1>
+
         </div>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
           Practice confirmed decisions from your own games with spaced repetition. Everything stays in this browser.
@@ -239,7 +239,7 @@ function decisionLabel(c: PracticeCard) {
     <StatusCard
       v-if="!card"
       kind="empty"
-      title="Your Decision Lab deck is empty"
+      title="Your Practice deck is empty"
       description="Analyze any game in Game Review, then click “Build practice deck” to create spaced-repetition positions from your confirmed mistakes."
     >
       <template #actions>
@@ -257,7 +257,7 @@ function decisionLabel(c: PracticeCard) {
           :legal-moves="legalMoves"
           :interactive="!attemptFen && !checking"
           :busy="checking"
-          aria-label="Decision Lab practice board"
+          aria-label="Practice board"
           @move="submitMove"
         />
       </section>
@@ -272,15 +272,16 @@ function decisionLabel(c: PracticeCard) {
           </div>
           <p class="text-xs text-[var(--ink-secondary)]">
             Previously played <strong class="font-mono text-[var(--ink-primary)]">{{ card.originalSan }}</strong>.
-            Think of your candidate move and write down a brief plan before moving on the board.
+            Find a better move.
           </p>
 
+          <details><summary class="cursor-pointer text-sm">Add a plan (optional)</summary>
           <Textarea
             v-model="plan"
             :rows="2"
             :disabled="Boolean(attempt)"
-            placeholder="Optional: what is the main threat or idea here?"
-          />
+            placeholder="What is the main threat or idea?"
+          /></details>
 
           <div v-if="checking" class="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <Spinner class="h-4 w-4" />

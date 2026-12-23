@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import { Button, Tooltip, Badge } from 'frappe-ui';
+import { Button, Tooltip } from 'frappe-ui';
 import {
   Menu,
   X,
@@ -12,7 +12,6 @@ import {
   Microscope,
   BookOpen,
   History,
-  FlaskConical,
   Target,
 } from 'lucide-vue-next';
 import { useTheme } from '@/composables/useTheme';
@@ -29,7 +28,6 @@ const navItems = [
   { label: 'Practice', to: '/practice', icon: Target, matchPrefix: '/practice' },
   { label: 'My Games', to: '/games', icon: History, matchPrefix: '/games' },
   { label: 'Patterns', to: '/patterns', icon: BookOpen, matchPrefix: '/patterns' },
-  { label: 'Eng Lab', to: '/lab', icon: FlaskConical, matchPrefix: '/lab' },
 ];
 
 function isActive(prefix: string) {
@@ -50,7 +48,7 @@ watch(
   <div class="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent-primary)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent-primary)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--accent-text)]"
     >
       Skip to content
     </a>
@@ -66,14 +64,14 @@ watch(
           >
             <span
               aria-hidden="true"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent-primary)] text-lg font-normal text-white shadow-sm"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent-primary)] text-lg font-normal text-[var(--accent-text)] shadow-sm"
             >
               ♞
             </span>
             <span>PlySense</span>
           </RouterLink>
 
-          <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
             <RouterLink
               v-for="item in navItems"
               :key="item.to"
@@ -92,10 +90,6 @@ watch(
         </div>
 
         <div class="flex items-center gap-2">
-          <Badge v-if="isLabRoute" theme="green" variant="subtle" size="sm" class="hidden sm:inline-flex">
-            Recorded M1–M10 Data
-          </Badge>
-
           <Tooltip :text="isDark ? 'Switch to light theme' : 'Switch to dark theme'">
             <Button
               variant="ghost"
@@ -113,7 +107,7 @@ watch(
           <Button
             variant="ghost"
             size="sm"
-            class="md:hidden"
+            class="lg:hidden"
             :aria-label="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
             :aria-expanded="mobileMenuOpen"
             @click="mobileMenuOpen = !mobileMenuOpen"
@@ -129,7 +123,7 @@ watch(
       <nav
         v-if="mobileMenuOpen"
         aria-label="Mobile navigation"
-        class="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 md:hidden"
+        class="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 lg:hidden"
       >
         <div class="grid gap-1">
           <RouterLink
@@ -156,10 +150,10 @@ watch(
       class="border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-200"
     >
       <WifiOff class="mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-      You are offline. Java engine games require the backend; saved games, Stockfish review (cached), and the Engineering Lab remain available.
+      You are offline. Java engine games require the backend; saved games, Stockfish review (cached), and Inside the Engine remain available.
     </div>
 
-    <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <main :class="{ 'engine-pages': isLabRoute }" id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <slot />
     </main>
 
@@ -172,7 +166,8 @@ watch(
           <span>Browser Review via Stockfish 19 Lite (GPLv3 WASM)</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <RouterLink to="/lab" class="hover:text-[var(--ink-primary)] hover:underline">Engineering Lab</RouterLink>
+          <RouterLink to="/lab" class="hover:text-[var(--ink-primary)] hover:underline">Inside the Engine</RouterLink>
+          <a href="https://sohampanchal.dev" target="_blank" rel="noreferrer">Portfolio</a>
           <a
             href="https://github.com/SohamxP/chess-engine"
             target="_blank"

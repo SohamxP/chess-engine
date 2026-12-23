@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { Alert, Badge, Button, Dialog, Textarea } from 'frappe-ui';
 import { Download, Upload, Trash2, Microscope, Plus, Play } from 'lucide-vue-next';
@@ -16,6 +16,9 @@ import {
 } from '@/lib/gameLibrary';
 import { parsePgnBatch, type PgnPreview } from '@/lib/pgnImport';
 
+import { evaluationCacheKey, readCachedEvaluationBatch } from '@/lib/analysisCache';
+import { REVIEW_BASE_DEPTH } from '@/lib/review';
+
 const router = useRouter();
 const games = ref<ArchivedGame[]>([]);
 const ready = ref(false);
@@ -24,6 +27,17 @@ const message = ref<string | null>(null);
 const working = ref(false);
 const visible = ref(24);
 const pendingDelete = ref<ArchivedGame | null>(null);
+
+const shownGames = computed(() => games.value.slice(0, visible.value));
+const analyzedFinalPositions = ref(new Set<string>());
+watch(shownGames, async (items, _, onCleanup) => {
+  let current = true;
+  onCleanup(() => { current = false; });
+  const fens = items.map(item => item.game.fen);
+  const scores = await readCachedEvaluationBatch(fens, [REVIEW_BASE_DEPTH]);
+  if (current) analyzedFinalPositions.value = new Set(fens.filter(fen =>
+    scores.has(evaluationCacheKey(fen, REVIEW_BASE_DEPTH))));
+});
 
 // PGN Import state
 const pgnText = ref('');
@@ -156,7 +170,7 @@ onMounted(() => void refresh());
       <div>
         <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">My Games</h1>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Stored privately in browser IndexedDB (up to 2,000 games). Survives server restarts and deploys.
+          Your games are saved on this device.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -179,10 +193,11 @@ onMounted(() => void refresh());
     </div>
 
     <!-- PGN Import -->
-    <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-3">
+    <details class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-3">
+      <summary class="cursor-pointer font-medium">Import PGN</summary>
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold text-[var(--ink-primary)]">Import PGN</h2>
+
           <p class="text-xs text-[var(--ink-secondary)]">
             Paste PGN games from Chess.com, Lichess, or anywhere else (up to 50 games / batch).
           </p>
@@ -227,7 +242,7 @@ onMounted(() => void refresh());
           <span class="text-[var(--ink-muted)]">{{ resultScore(item.game) ?? 'Unfinished' }}</span>
         </label>
       </div>
-    </section>
+    </details>
 
     <!-- Game List -->
     <StatusCard v-if="!ready" kind="loading" title="Opening your game library" />
@@ -251,7 +266,7 @@ onMounted(() => void refresh());
     <div v-else class="space-y-4">
       <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <article
-          v-for="item in games.slice(0, visible)"
+          v-for="item in shownGames"
           :key="item.id"
           class="flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
         >
@@ -268,6 +283,7 @@ onMounted(() => void refresh());
           </div>
           <p class="mt-2 text-xs text-[var(--ink-secondary)]">
             {{ statusLabel(item.game) }} · {{ item.game.moveHistory.length }} plies
+            <span v-if="analyzedFinalPositions.has(item.game.fen)"> · Final position analyzed</span>
           </p>
           <p class="mt-0.5 text-[11px] text-[var(--ink-muted)]">
             {{ item.source ? `PGN import · ${item.source.event}` : `Depth ${item.game.depth}` }} · Playing {{ item.game.humanWhite ? 'White' : 'Black' }}
@@ -296,12 +312,12 @@ onMounted(() => void refresh());
 
     <Dialog
       :model-value="pendingDelete !== null"
-      :options="{ title: 'Remove saved game?', size: 'sm' }"
+      title="Remove saved game?" size="sm"
       @update:model-value="if (!$event) pendingDelete = null;"
     >
-      <template #body-content>
+      <template #default>
         <p class="text-sm text-[var(--ink-secondary)]">
-          This removes the snapshot from this browser’s IndexedDB library. Export a JSON backup first if you want to keep it.
+          Remove {{ pendingDelete?.source ? pendingDelete.source.white + ' vs. ' + pendingDelete.source.black : 'You vs. PlySense Java Engine' }} from this device? Export a JSON backup first if you want to keep it.
         </p>
       </template>
       <template #actions>

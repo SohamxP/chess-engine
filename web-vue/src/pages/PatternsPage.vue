@@ -53,10 +53,10 @@ onUnmounted(() => abortController?.abort());
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
         <h1 class="text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-          Personal Mistake Patterns
+          Mistake Patterns
         </h1>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Evidence from already-cached Stockfish analysis only — opening this page never launches a worker automatically.
+          Explore confirmed mistakes in your analyzed games and revisit the positions.
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -69,43 +69,13 @@ onUnmounted(() => abortController?.abort());
         <RouterLink to="/practice">
           <Button variant="outline" size="sm">
             <template #prefix><Target class="h-4 w-4" /></template>
-            Decision Lab
+            Practice
           </Button>
         </RouterLink>
       </div>
     </div>
 
-    <section class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-[var(--ink-primary)]">Analysis Coverage</h2>
-        <span v-if="loading" class="text-xs text-[var(--ink-muted)]" role="status">
-          Scanning {{ report?.processedGames ?? 0 }} / {{ games.length }} games…
-        </span>
-      </div>
 
-      <div class="grid gap-3 sm:grid-cols-4">
-        <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
-          <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">
-            {{ report?.fullyScannedGames ?? 0 }} / {{ games.length }}
-          </div>
-          <div class="text-[11px] text-[var(--ink-muted)]">Games fully scanned</div>
-        </div>
-        <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
-          <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.gradedDecisions ?? 0 }}</div>
-          <div class="text-[11px] text-[var(--ink-muted)]">Graded decisions</div>
-        </div>
-        <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
-          <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.confirmedErrors ?? 0 }}</div>
-          <div class="text-[11px] text-[var(--ink-muted)]">Confirmed errors</div>
-        </div>
-        <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
-          <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.unverifiedDecisions ?? 0 }}</div>
-          <div class="text-[11px] text-[var(--ink-muted)]">Awaiting deeper depth</div>
-        </div>
-      </div>
-
-      <Progress v-if="games.length" :value="pct" size="sm" />
-    </section>
 
     <StatusCard v-if="failure" kind="error" title="Could not read analysis cache" :description="failure" />
 
@@ -191,5 +161,36 @@ onUnmounted(() => abortController?.abort());
         </Button>
       </section>
     </div>
+    <details class="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+      <summary class="cursor-pointer text-sm font-semibold text-[var(--ink-primary)]">Analysis coverage</summary>
+      <div class="mt-3 space-y-3">
+        <span v-if="loading" class="block text-xs text-[var(--ink-muted)]" role="status">
+          Scanning {{ report?.processedGames ?? 0 }} / {{ games.length }} games…
+        </span>
+
+        <div class="grid gap-3 sm:grid-cols-4">
+          <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
+            <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">
+              {{ report?.fullyScannedGames ?? 0 }} / {{ games.length }}
+            </div>
+            <div class="text-[11px] text-[var(--ink-muted)]">Games fully scanned</div>
+          </div>
+          <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
+            <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.gradedDecisions ?? 0 }}</div>
+            <div class="text-[11px] text-[var(--ink-muted)]">Graded decisions</div>
+          </div>
+          <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
+            <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.confirmedErrors ?? 0 }}</div>
+            <div class="text-[11px] text-[var(--ink-muted)]">Confirmed errors</div>
+          </div>
+          <div class="rounded-lg bg-[var(--surface-elevated)] p-3">
+            <div class="tabular-nums text-xl font-semibold text-[var(--ink-primary)]">{{ report?.unverifiedDecisions ?? 0 }}</div>
+            <div class="text-[11px] text-[var(--ink-muted)]">Awaiting deeper depth</div>
+          </div>
+        </div>
+
+        <Progress v-if="games.length" :value="pct" size="sm" />
+      </div>
+    </details>
   </div>
 </template>

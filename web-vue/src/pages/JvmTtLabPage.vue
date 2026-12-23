@@ -142,7 +142,7 @@ const ttConcurrencyComparison = [
   <div class="space-y-8">
     <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge theme="green" variant="subtle" size="sm">Engineering Lab · F6</Badge>
+        <Badge theme="green" variant="subtle" size="sm">Inside the Engine · Memory &amp; Concurrency</Badge>
         <ProvenanceTag kind="recorded" label="Apple M4 · JFR + M4/M10 Benchmarks" />
         <a
           href="https://github.com/SohamxP/chess-engine/blob/main/src/main/java/com/chessengine/engine/TranspositionTable.java"
@@ -243,9 +243,9 @@ const ttConcurrencyComparison = [
         </div>
         <TabButtons
           :model-value="raceMode"
-          :buttons="[
-            { label: 'Unsafe XOR (Rejected)', value: 'xor' },
-            { label: 'Striped StampedLock (Final)', value: 'stamped' },
+          :options="[
+            { label: 'Unsafe XOR', value: 'xor' },
+            { label: 'Striped lock', value: 'stamped' },
           ]"
           @update:model-value="switchRaceMode($event as 'xor' | 'stamped')"
         />
