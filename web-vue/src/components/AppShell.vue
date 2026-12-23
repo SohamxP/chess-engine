@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import { Button, Tooltip, Badge } from 'frappe-ui';
+import { Button, Tooltip } from 'frappe-ui';
 import {
   Menu,
   X,
@@ -12,7 +12,6 @@ import {
   Microscope,
   BookOpen,
   History,
-  FlaskConical,
   Target,
 } from 'lucide-vue-next';
 import { useTheme } from '@/composables/useTheme';
@@ -29,11 +28,14 @@ const navItems = [
   { label: 'Practice', to: '/practice', icon: Target, matchPrefix: '/practice' },
   { label: 'My Games', to: '/games', icon: History, matchPrefix: '/games' },
   { label: 'Patterns', to: '/patterns', icon: BookOpen, matchPrefix: '/patterns' },
-  { label: 'Eng Lab', to: '/lab', icon: FlaskConical, matchPrefix: '/lab' },
 ];
 
 function isActive(prefix: string) {
-  return route.path === prefix || route.path.startsWith(prefix + '/');
+  return (
+    route.path === prefix ||
+    route.path.startsWith(prefix + '/') ||
+    (prefix === '/play' && route.path === '/')
+  );
 }
 
 const isLabRoute = computed(() => route.path.startsWith('/lab'));
@@ -50,13 +52,13 @@ watch(
   <div class="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent-primary)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent-primary)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--accent-text)]"
     >
       Skip to content
     </a>
 
     <header
-      class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 backdrop-blur"
+      class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
     >
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div class="flex items-center gap-6">
@@ -66,23 +68,24 @@ watch(
           >
             <span
               aria-hidden="true"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent-primary)] text-lg font-normal text-white shadow-sm"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--accent-primary)] text-lg font-normal text-[var(--accent-text)] shadow-sm"
             >
               ♞
             </span>
             <span>PlySense</span>
           </RouterLink>
 
-          <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
             <RouterLink
               v-for="item in navItems"
               :key="item.to"
               :to="item.to"
-              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+              :aria-current="isActive(item.matchPrefix) ? 'page' : undefined"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm"
               :class="
                 isActive(item.matchPrefix)
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
+                  ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary)] ring-1 ring-inset ring-[var(--accent-primary)]/30'
+                  : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
               "
             >
               <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
@@ -92,10 +95,6 @@ watch(
         </div>
 
         <div class="flex items-center gap-2">
-          <Badge v-if="isLabRoute" theme="green" variant="subtle" size="sm" class="hidden sm:inline-flex">
-            Recorded M1–M10 Data
-          </Badge>
-
           <Tooltip :text="isDark ? 'Switch to light theme' : 'Switch to dark theme'">
             <Button
               variant="ghost"
@@ -113,7 +112,7 @@ watch(
           <Button
             variant="ghost"
             size="sm"
-            class="md:hidden"
+            class="lg:hidden"
             :aria-label="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
             :aria-expanded="mobileMenuOpen"
             @click="mobileMenuOpen = !mobileMenuOpen"
@@ -129,18 +128,19 @@ watch(
       <nav
         v-if="mobileMenuOpen"
         aria-label="Mobile navigation"
-        class="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 md:hidden"
+        class="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 lg:hidden"
       >
         <div class="grid gap-1">
           <RouterLink
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors"
+            :aria-current="isActive(item.matchPrefix) ? 'page' : undefined"
+            class="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm"
             :class="
               isActive(item.matchPrefix)
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
-                : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
+                ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary)] ring-1 ring-inset ring-[var(--accent-primary)]/30'
+                : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--ink-primary)]'
             "
           >
             <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
@@ -156,10 +156,10 @@ watch(
       class="border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/60 dark:text-amber-200"
     >
       <WifiOff class="mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-      You are offline. Java engine games require the backend; saved games, Stockfish review (cached), and the Engineering Lab remain available.
+      You are offline. Java engine games require the backend; saved games, Stockfish review (cached), and Inside the Engine remain available.
     </div>
 
-    <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <main :class="{ 'engine-pages': isLabRoute }" id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <slot />
     </main>
 
@@ -170,9 +170,12 @@ watch(
           <span>Custom Java Bitboard Engine (Spring Boot)</span>
           <span aria-hidden="true">·</span>
           <span>Browser Review via Stockfish 19 Lite (GPLv3 WASM)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/pieces/NOTICE.md" target="_blank" rel="noreferrer" class="hover:text-[var(--ink-primary)] hover:underline">Pieces: Cburnett (GPLv2+)</a>
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <RouterLink to="/lab" class="hover:text-[var(--ink-primary)] hover:underline">Engineering Lab</RouterLink>
+          <RouterLink to="/lab" class="hover:text-[var(--ink-primary)] hover:underline">Inside the Engine</RouterLink>
+          <a href="https://sohampanchal.dev" target="_blank" rel="noreferrer">Portfolio</a>
           <a
             href="https://github.com/SohamxP/chess-engine"
             target="_blank"

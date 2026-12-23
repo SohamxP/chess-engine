@@ -10,7 +10,7 @@ const h = computed(() => computeHeadlineEvidence());
 
 const labs = computed(() => [
   {
-    title: 'Search Algorithms',
+    title: 'How the engine thinks',
     to: '/lab/search',
     icon: Layers,
     tags: ['Simulation', 'M3/M10 Recorded'],
@@ -19,13 +19,22 @@ const labs = computed(() => [
       'Step-by-step deterministic trees for alpha-beta, PVS, iterative deepening, aspiration windows, LMR, NMP, and quiescence — plus recorded M3 ablations and M10 3-fork comparison.',
   },
   {
-    title: 'Bitboard Inspector',
+    title: 'How the engine sees the board',
     to: '/lab/bitboards',
     icon: Binary,
     tags: ['Interactive', 'python-chess Verified'],
     headline: `${h.value.pyChecked.toLocaleString()}/${h.value.pyChecked.toLocaleString()} differential checks`,
     summary:
       'Explore Java’s exact 64-bit representation (sq = row<<3 | col), attack masks, bitwise operations, 32-bit BitMove encoding, SplitMix64 Zobrist keys, and perft benchmarks.',
+  },
+  {
+    title: 'How the engine plays',
+    to: '/lab/strength',
+    icon: Trophy,
+    tags: ['Paired Matches', 'Lazy SMP'],
+    headline: `${h.value.holdoutWins}–${h.value.holdoutDraws}–${h.value.holdoutLosses} holdout (${h.value.holdoutMoveTimeMs} ms)`,
+    summary:
+      'M6 search ablations, M7 tapered evaluation matches, M10 holdout uncertainty, PGN game replay, and why 8-thread NPS scaling did not justify multi-threaded REST defaults.',
   },
   {
     title: 'JVM & Transposition Table',
@@ -35,15 +44,6 @@ const labs = computed(() => [
     headline: `${h.value.m4Before} → ${h.value.m4After} B/node`,
     summary:
       'Zero-allocation SEE fix, GC pause elimination, TT memory budget sweep (1–64 MiB), and the two-word XOR race condition replaced by 1,024-stripe StampedLock.',
-  },
-  {
-    title: 'Playing Strength & Parallel Search',
-    to: '/lab/strength',
-    icon: Trophy,
-    tags: ['Paired Matches', 'Lazy SMP'],
-    headline: `${h.value.holdoutWins}–${h.value.holdoutDraws}–${h.value.holdoutLosses} holdout (${h.value.holdoutMoveTimeMs} ms)`,
-    summary:
-      'M6 search ablations, M7 tapered evaluation matches, M10 holdout uncertainty, PGN game replay, and why 8-thread NPS scaling did not justify multi-threaded REST defaults.',
   },
   {
     title: 'Serving Infrastructure & Architecture',
@@ -60,17 +60,11 @@ const labs = computed(() => [
 <template>
   <div class="space-y-8">
     <div class="space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <ProvenanceTag kind="recorded" label="Apple M4 · Temurin OpenJDK 25.0.1" />
-        <Badge theme="gray" variant="outline" size="sm">Commit base e48588c</Badge>
-      </div>
       <h1 class="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-        PlySense Engineering Laboratory
+        Inside the Engine
       </h1>
       <p class="max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-        An interactive companion to the completed backend engineering roadmap (M1–M10). Every recorded number
-        is loaded directly from <code class="rounded bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-xs">docs/benchmarks/lab_datasets.json</code>.
-        Educational simulations are explicitly separated from measured artifacts.
+        Explore search, board representation and tournament games. The demonstrations use educational simulations; the measurements come from recorded experiments.
       </p>
     </div>
 
@@ -88,7 +82,7 @@ const labs = computed(() => [
           <ArrowRight class="h-4 w-4 text-[var(--ink-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)]" />
         </div>
         <h2 class="mt-4 text-base font-semibold text-[var(--ink-primary)]">{{ lab.title }}</h2>
-        <div class="mt-1 tabular-nums text-xs font-medium text-[var(--accent-primary)]">{{ lab.headline }}</div>
+
         <p class="mt-2 flex-1 text-xs leading-relaxed text-[var(--ink-secondary)]">{{ lab.summary }}</p>
         <div class="mt-4 flex flex-wrap gap-1.5">
           <Badge v-for="t in lab.tags" :key="t" theme="gray" variant="subtle" size="sm">{{ t }}</Badge>

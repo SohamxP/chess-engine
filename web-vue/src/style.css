@@ -1,23 +1,23 @@
 @import 'frappe-ui/style.css';
 
 :root {
-  --surface-canvas: #f8f7f4;
+  --surface-canvas: #F7F7F7;
   --surface-card: #ffffff;
-  --surface-elevated: #f1efe9;
+  --surface-elevated: #eeeeee;
   --surface-muted: #ece9e1;
   --border-subtle: #dfddd5;
   --border-strong: #c8c4b8;
   --ink-primary: #1c241f;
-  --ink-secondary: #4e5952;
-  --ink-muted: #707b74;
+  --ink-secondary: #434e47;
+  --ink-muted: #5b655e;
   --accent-primary: #2d4c3b;
   --accent-primary-hover: #243d2f;
   --accent-soft: #e6efe9;
   --accent-text: #ffffff;
 
   /* Chessboard — muted sage & parchment palette */
-  --board-light: #eeece1;
-  --board-dark: #74927a;
+  --board-light: #FFFFDD;
+  --board-dark: #86A666;
   --board-last-light: #dce0a8;
   --board-last-dark: #93ad6f;
   --board-selected: #c8d6a8;
@@ -32,22 +32,22 @@
 }
 
 [data-theme='dark'] {
-  --surface-canvas: #121513;
-  --surface-card: #1a1f1c;
-  --surface-elevated: #222925;
-  --surface-muted: #29312c;
+  --surface-canvas: #191919;
+  --surface-card: #242424;
+  --surface-elevated: #303030;
+  --surface-muted: #353535;
   --border-subtle: #2e3832;
   --border-strong: #404d45;
   --ink-primary: #f0f2ef;
-  --ink-secondary: #b4bdb6;
-  --ink-muted: #849087;
-  --accent-primary: #5e8f6f;
-  --accent-primary-hover: #6fa381;
+  --ink-secondary: #bcc5be;
+  --ink-muted: #9aa49c;
+  --accent-primary: #B4C99C;
+  --accent-primary-hover: #a2ba86;
   --accent-soft: #1f3326;
   --accent-text: #0f1611;
 
-  --board-light: #ced3c5;
-  --board-dark: #55705c;
+  --board-light: #FFFFDD;
+  --board-dark: #86A666;
   --board-last-light: #b8c279;
   --board-last-dark: #778e54;
   --board-selected: #8ea970;
@@ -67,7 +67,7 @@ body {
   color: var(--ink-primary);
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 :focus-visible {
@@ -101,12 +101,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
 /* Override Frappe UI semantic surfaces lightly in dark mode for crisp legibility */
 [data-theme='dark'] .bg-white {
   background-color: var(--surface-card);
 }
 [data-theme='dark'] .text-gray-900,
-[data-theme='dark'] .text-ink-gray-9 {
+[data-theme='dark'] .text-ink-gray-9,
+[data-theme='dark'] .text-ink-gray-8 {
   color: var(--ink-primary);
 }
 [data-theme='dark'] .text-gray-700,
@@ -118,4 +125,39 @@ body {
 [data-theme='dark'] .border-gray-200,
 [data-theme='dark'] .border-outline-gray-2 {
   border-color: var(--border-subtle);
+}
+
+/* Primary solid Frappe UI buttons use the approved green accent in both themes.
+   Destructive (theme="red") and disabled states keep their own tokens. */
+.bg-surface-gray-10 {
+  background-color: var(--accent-primary);
+  color: var(--accent-text);
+}
+.bg-surface-gray-10:hover,
+.hover\:bg-surface-gray-9:hover {
+  background-color: var(--accent-primary-hover);
+}
+.bg-surface-gray-10:active,
+.active\:bg-surface-gray-8:active {
+  background-color: var(--accent-primary-hover);
+}
+/* Ensure subtle/outline buttons remain legible on light and dark surfaces */
+[data-theme='dark'] .bg-surface-gray-2 {
+  background-color: var(--surface-elevated);
+}
+[data-theme='dark'] .bg-surface-base {
+  background-color: var(--surface-card);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.025em;
+}
+
+.engine-pages { overflow-wrap: anywhere; }
+.engine-pages .grid > *, .engine-pages .flex > * { min-width: 0; }
+.engine-pages [role="combobox"], .engine-pages [data-slot="root"] { max-width: 100%; }
+.engine-pages pre { max-width: 100%; }
+@media (max-width: 639px) {
+  .engine-pages [data-slot="label"] { white-space: normal; }
 }

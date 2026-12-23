@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChessPiece from "./ChessPiece.vue";
 import { computed } from 'vue';
 import { Spinner, Badge } from 'frappe-ui';
 import { capturedGlyph, capturedMaterial } from '@/lib/captures';
@@ -66,11 +67,11 @@ const displayLabel = computed(() => {
         :aria-label="`Captured pieces: ${capturedPieces.join(' ')}`"
       >
         <span
-          v-for="(piece, i) in capturedPieces"
+          v-for="(piece, i) in capturedPieces" class="h-5 w-5"
           :key="`${piece}-${i}`"
           :class="piece === piece.toUpperCase() ? 'chess-glyph-white' : 'chess-glyph-black'"
         >
-          {{ capturedGlyph(piece) }}
+          <ChessPiece :piece="piece" />
         </span>
       </span>
       <span

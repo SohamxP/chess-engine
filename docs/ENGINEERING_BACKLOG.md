@@ -414,3 +414,24 @@ Health endpoint (`/healthz`) verified separately and excluded from throughput.
 - Local Conventional Commits authorized on `perf/engine-infrastructure` for Milestones 1–9.
 - Never push, merge, rebase, force-push, reset destructively, tag, deploy, or modify `main`.
 - Explicit file-path staging only; inspect staged diff before each commit; preserve unrelated untracked files (`docs/performance/03_SEARCH.md`, `docs/performance/04_BROWSER.md`, `web/package-lock.json`).
+
+## Frontend restoration (R1–R11)
+
+- **R1–R2 (`92577f7`, `c220c4a`):** React baseline recorded at `e48588c`; bundled all 12 Cburnett SVG pieces (`web-vue/public/pieces/`, GPLv2+ `COPYING` & `NOTICE.md`) and restored uniform square geometry (`aspect-square grid-cols-8 grid-rows-8`) across `ChessBoard.vue`, `MiniBoardPreview.vue`, `PlayerStrip.vue`, and `style.css`.
+- **R3–R8 (completed & committed below):**
+  - `/` renders `PlayPage.vue` directly matching React; removed dominant landing hero/evidence cards; moved Inside the Engine (`/lab`) to footer.
+  - Restored Frappe UI `Dialog` (`title`, `#default`, `#actions`) and `TabButtons` (`:options`) APIs; added `aria-label`s to all `Select` controls.
+  - Gameplay (`PlayPage.vue`): collapsed Position details & Engine search details; moved New game into Status card; sized board column (`max-w-[540px]`) so board, both player strips, and playback bar fit above the fold at 1440×900.
+  - Analysis (`ReviewPage.vue`): SVG CTM graph click mapping, alternative-move preview with single `Return to game` control and status banner, instant active-move highlighting (removed `transition-colors`), `EvalBar.vue` orientation fix.
+  - Library (`SavedGamesPage.vue`): collapsed `Import PGN` disclosure, analyzed-final-position marker, delete confirmation with player context, pagination verified (26 games → 24 + Show more).
+  - Practice & Patterns (`PracticePage.vue`, `PatternsPage.vue`): renamed `Decision Lab` → `Practice` and `Personal Mistake Patterns` → `Mistake Patterns`, collapsed optional plan & analysis coverage disclosures, fixed `Practice board` aria-label.
+  - Inside the Engine (`LabHubPage.vue`, 4 lab pages): reordered player-friendly headings, replaced `Engineering Lab · F5..F8` badges with `Inside the Engine` section labels, scoped mobile wrapping (`engine-pages`), fixed `undefined ms/move` (`m.budget ?? m.movetime_ms`) in `StrengthParallelLabPage.vue`, and fixed dark-mode `--accent-text` contrast on active SVG/bitboard/move nodes.
+- **R9–R11 Verification (all passing):**
+  - Theme toggle: added instant `theme-switching` class in `useTheme.ts` + `style.css` (zero white-on-white flash); switched `html, body` from `overflow-x: hidden` to `overflow-x: clip` to prevent hidden horizontal scroll.
+  - `web-vue` `vue-tsc --noEmit`: `0` errors.
+  - `web-vue` Vitest: `90/90` passed (`15` files).
+  - `web-vue` Vite build: passed in `2.93 s`, `0` warnings.
+  - Java `mvn --batch-mode -q test`: passed (`MAVEN_TESTS=PASS`).
+  - Playwright E2E (`showcase.e2e.ts`, `parity-a11y.e2e.ts`, `restoration.e2e.ts` vs live `:8080` + `:5174`, Chrome): **`17/17` passed** (full run before final 3 visual-polish edits; `restoration.e2e.ts` **`6/6` passed** after), covering 64-square geometry at `320/375/768/1024/1440 px` × 4 positions × 2 orientations, all 4 promotion choices, New Game/Resign/Promotion dialog opacity `> 0.95`, 768px `/lab/architecture` theme toggle zero scroll shift, alternative-move preview, 26-game library pagination, Search/Bitboard & XOR/Striped-lock switchers, HTTP 503 recovery, cancellation, Stockfish WASM review, and light/dark a11y audit.
+  - Screenshots: `39` PNGs saved & inspected at `~/Desktop/PlySense-Visual-Restoration/`.
+  - Limits: Docker daemon not running locally (production `Dockerfile` & `SpaFallbackController` untouched from F10.4); `web/` React rollback preserved untouched; unrelated untracked files (`docs/performance/03_SEARCH.md`, `docs/performance/04_BROWSER.md`, `web/package-lock.json`) preserved.

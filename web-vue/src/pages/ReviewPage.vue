@@ -89,6 +89,8 @@ const betterSan = computed(() =>
     : null,
 );
 
+const preview = ref(false);
+watch([ply, game], () => { preview.value = false; });
 const alternativeLine = computed(() => {
   const bestUci = selectedReview.value?.betterMove;
   if (!bestUci || !beforeFen.value) return null;
@@ -99,7 +101,7 @@ const alternativeLine = computed(() => {
       to: bestUci.slice(2, 4),
       ...(bestUci.length === 5 ? { promotion: bestUci[4] } : {}),
     });
-    return m ? `${m.san}` : null;
+    return m ? probe.fen() : null;
   } catch {
     return null;
   }
@@ -221,10 +223,10 @@ function buildPracticeDeck() {
   const { cards, added } = makePracticeCards(game.value, positions.value, current);
   if (writePracticeCards(cards)) {
     deckMessage.value = added
-      ? `Added ${added} confirmed decision${added === 1 ? '' : 's'} to Decision Lab.`
+      ? `Added ${added} confirmed decision${added === 1 ? '' : 's'} to Practice.`
       : 'No new confirmed decisions needed — existing cards kept.';
   } else {
-    deckMessage.value = 'Could not save to Decision Lab. Browser storage may be full or blocked.';
+    deckMessage.value = 'Could not save to Practice. Browser storage may be full or blocked.';
   }
 }
 
@@ -305,8 +307,10 @@ async function loadTarget() {
 function handleGraphClick(event: MouseEvent) {
   if (!totalPositions.value) return;
   const svg = event.currentTarget as SVGSVGElement;
-  const rect = svg.getBoundingClientRect();
-  const relX = (event.clientX - rect.left) / Math.max(1, rect.width);
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const relX = (point.x - 8) / 304;
   const idx = Math.round(relX * (totalPositions.value - 1));
   selectPly(Math.max(0, Math.min(positions.value.length - 1, idx)));
 }
@@ -335,14 +339,14 @@ onUnmounted(() => {
           </Button>
           <Badge theme="blue" variant="subtle" size="sm">
             <Microscope class="mr-1 inline h-3 w-3" />
-            Stockfish 19 Lite · Browser WASM
+            Stockfish 19 Lite
           </Badge>
         </div>
-        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+        <h1 class="mt-2 text-2xl font-bold leading-tight tracking-tight text-[var(--ink-primary)] sm:text-[1.875rem]">
           Game Review
         </h1>
         <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-          Analysis runs privately inside a Web Worker on your device — never on the Java backend.
+          Explore the moves and practice missed opportunities.
         </p>
       </div>
 
@@ -405,13 +409,21 @@ onUnmounted(() => {
           :label="activeItem?.source ? (game.humanWhite ? activeItem.source.black : activeItem.source.white) : undefined"
         />
 
+        <div
+          v-if="preview"
+          role="status"
+          class="rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)]"
+        >
+          Previewing suggested move · <strong class="font-mono">{{ betterSan }}</strong> (saved game unchanged)
+        </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
           <EvalBar :evaluation="currentEval" :white-at-bottom="whiteAtBottom" />
           <div class="min-w-0 flex-1">
+
             <ChessBoard
-              :fen="frame!.fen"
-              :last-move="frame!.lastMove"
-              :in-check="frame!.inCheck"
+              :fen="preview && alternativeLine ? alternativeLine : frame!.fen"
+              :last-move="preview ? null : frame!.lastMove"
+              :in-check="!preview && frame!.inCheck"
               :white-at-bottom="whiteAtBottom"
               :interactive="false"
               aria-label="Game review board"
@@ -467,11 +479,11 @@ onUnmounted(() => {
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <Button v-if="running" variant="subtle" size="sm" @click="stopAnalysis">
+            <Button v-if="running" variant="subtle" size="md" @click="stopAnalysis">
               <template #prefix><Square class="h-3.5 w-3.5" /></template>
               Stop analysis
             </Button>
-            <Button v-else variant="solid" size="sm" :disabled="!count" @click="runAnalysis">
+            <Button v-else variant="solid" size="md" :disabled="!count" @click="runAnalysis">
               <template #prefix><Play class="h-3.5 w-3.5" /></template>
               {{
                 analysisError
@@ -509,7 +521,7 @@ onUnmounted(() => {
           <Alert v-if="analysisError" theme="red" variant="subtle" title="Analysis stopped" :description="analysisError" />
           <p v-if="deckMessage" role="status" class="rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--ink-primary)]">
             {{ deckMessage }}
-            <RouterLink to="/practice" class="ml-1 font-medium text-[var(--accent-primary)] underline">Open Decision Lab</RouterLink>
+            <RouterLink to="/practice" class="ml-1 font-medium text-[var(--accent-primary)] underline">Open Practice</RouterLink>
           </p>
 
           <p v-if="(progress?.cached ?? 0) > 0" class="text-xs text-[var(--ink-muted)]">
@@ -562,7 +574,7 @@ onUnmounted(() => {
           <p class="text-[11px] leading-relaxed text-[var(--ink-muted)]">
             Engine:
             <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer" class="underline">Stockfish.js</a>
-            (GPLv3), running locally in your browser with a bounded 8 MB hash and IndexedDB cache (max 2,400 positions).
+            (GPLv3).
           </p>
         </section>
 
@@ -600,16 +612,19 @@ onUnmounted(() => {
                 <template v-else>Stockfish found a stronger alternative.</template>
               </p>
 
-              <div v-if="betterSan || alternativeLine" class="rounded-lg bg-[var(--surface-elevated)] px-3 py-2 text-xs">
-                Suggested best move:
-                <strong class="ml-1 font-mono text-[var(--ink-primary)]">{{ betterSan ?? alternativeLine }}</strong>
+              <div v-if="betterSan || alternativeLine" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--surface-elevated)] px-3 py-2 text-xs">
+                <span>
+                  Suggested best move:
+                  <strong class="ml-1 font-mono text-[var(--ink-primary)]">{{ betterSan }}</strong>
+                </span>
+                <Button v-if="alternativeLine" variant="subtle" size="sm" @click="preview = !preview">{{ preview ? 'Return to game' : 'Preview alternative' }}</Button>
               </div>
 
               <p v-if="selectedReview.lossCp !== null && selectedReview.grade !== 'Best'" class="text-xs text-[var(--ink-muted)]">
                 Estimated eval loss: <strong class="tabular-nums">{{ (selectedReview.lossCp / 100).toFixed(2) }}</strong> pawns.
               </p>
             </template>
-            <p v-else class="text-xs text-[var(--ink-muted)]">Click Analyze game to evaluate this move.</p>
+            <p v-else class="text-xs text-[var(--ink-muted)]">{{ running ? 'Evaluating this position…' : 'Analyze the game to evaluate this move.' }}</p>
           </div>
         </section>
 
@@ -628,10 +643,10 @@ onUnmounted(() => {
                     <button
                       v-if="row.white"
                       type="button"
-                      class="flex w-full items-center justify-between rounded px-2 py-1 font-mono transition-colors"
+                      class="flex w-full items-center justify-between rounded px-2 py-1 font-mono"
                       :class="
                         ply === row.white.ply
-                          ? 'bg-[var(--accent-primary)] font-semibold text-white'
+                          ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]'
                           : 'text-[var(--ink-primary)] hover:bg-[var(--surface-muted)]'
                       "
                       @click="selectPly(row.white.ply)"
@@ -653,10 +668,10 @@ onUnmounted(() => {
                     <button
                       v-if="row.black"
                       type="button"
-                      class="flex w-full items-center justify-between rounded px-2 py-1 font-mono transition-colors"
+                      class="flex w-full items-center justify-between rounded px-2 py-1 font-mono"
                       :class="
                         ply === row.black.ply
-                          ? 'bg-[var(--accent-primary)] font-semibold text-white'
+                          ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]'
                           : 'text-[var(--ink-primary)] hover:bg-[var(--surface-muted)]'
                       "
                       @click="selectPly(row.black.ply)"

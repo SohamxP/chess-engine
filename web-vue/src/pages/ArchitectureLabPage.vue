@@ -19,7 +19,7 @@ const COMPONENTS: ArchComponent[] = [
     id: 'vue',
     name: 'Vue 3 + Frappe UI',
     layer: 'Client',
-    summary: 'Responsive chess workspace, review UI, local IndexedDB library, and lazy-loaded Engineering Lab.',
+    summary: 'Responsive chess workspace, review UI, local IndexedDB library, and lazy-loaded Inside the Engine pages.',
     boundary: 'Never computes authoritative legality for live Java games.',
     source: 'web-vue/src/App.vue',
   },
@@ -181,7 +181,7 @@ const bugFixes = [
   <div class="space-y-8">
     <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge theme="green" variant="subtle" size="sm">Engineering Lab · F8</Badge>
+        <Badge theme="green" variant="subtle" size="sm">Inside the Engine · Architecture</Badge>
         <ProvenanceTag kind="recorded" label="Apple M4 Loopback (-Xmx512m)" />
         <ProvenanceTag kind="unmeasured" label="Render Free Capacity Unmeasured" />
       </div>
@@ -241,7 +241,7 @@ const bugFixes = [
             rel="noreferrer"
             class="inline-flex max-w-full items-start gap-1 font-mono text-xs text-[var(--accent-primary)] hover:underline"
           >
-            <span class="break-all">{{ selectedComp.source }}</span>
+            <span class="[overflow-wrap:anywhere]">{{ selectedComp.source }}</span>
             <ExternalLink class="mt-0.5 h-3 w-3 shrink-0" />
           </a>
         </div>

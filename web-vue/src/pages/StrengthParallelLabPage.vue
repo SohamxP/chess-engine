@@ -97,7 +97,7 @@ const evalMicro = computed(() => labDataset.tournaments.eval_micro_m7 as Record<
   <div class="space-y-8">
     <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge theme="green" variant="subtle" size="sm">Engineering Lab · F7</Badge>
+        <Badge theme="green" variant="subtle" size="sm">Inside the Engine · Strength &amp; Scaling</Badge>
         <ProvenanceTag kind="recorded" label="Apple M4 · M5/M6/M7/M10 Matches" />
         <a
           href="https://github.com/SohamxP/chess-engine/tree/main/docs/benchmarks/milestone-m7"
@@ -173,7 +173,7 @@ const evalMicro = computed(() => labDataset.tournaments.eval_micro_m7 as Record<
             <div class="flex flex-wrap items-center gap-2">
               <strong class="font-mono text-[var(--ink-primary)]">{{ m.match }}</strong>
               <Badge :theme="m.mode === 'nodes' ? 'blue' : 'gray'" variant="subtle" size="sm">
-                {{ m.mode === 'nodes' ? `${(m.budget / 1000).toFixed(0)}K nodes/move` : `${m.budget} ms/move` }}
+                {{ m.mode === 'nodes' ? `${((m.budget ?? 0) / 1000).toFixed(0)}K nodes/move` : `${m.budget ?? m.movetime_ms} ms/move` }}
               </Badge>
             </div>
             <div class="tabular-nums font-mono text-[var(--ink-primary)]">
@@ -223,6 +223,7 @@ const evalMicro = computed(() => labDataset.tournaments.eval_micro_m7 as Record<
         </div>
         <div class="w-full sm:w-80">
           <Select
+            aria-label="Tournament game"
             v-model="selectedGameId"
             :options="recordedGames.map((g) => ({ label: g.label, value: g.id }))"
           />
@@ -274,7 +275,7 @@ const evalMicro = computed(() => labDataset.tournaments.eval_micro_m7 as Record<
                 class="rounded px-1.5 py-0.5 transition-colors"
                 :class="
                   replayPly === idx + 1
-                    ? 'bg-[var(--accent-primary)] font-semibold text-white'
+                    ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-text)]'
                     : 'text-[var(--ink-primary)] hover:bg-[var(--surface-muted)]'
                 "
                 @click="replayPly = idx + 1"

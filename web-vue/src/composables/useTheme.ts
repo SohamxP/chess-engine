@@ -17,13 +17,19 @@ function readInitialTheme(): ThemeMode {
 
 const theme = ref<ThemeMode>(readInitialTheme());
 
-function applyTheme(next: ThemeMode) {
+function applyTheme(next: ThemeMode, instant = false) {
   if (typeof document === 'undefined') return;
-  document.documentElement.setAttribute('data-theme', next);
-  document.documentElement.classList.toggle('dark', next === 'dark');
+  const root = document.documentElement;
+  if (instant) root.classList.add('theme-switching');
+  root.setAttribute('data-theme', next);
+  root.classList.toggle('dark', next === 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', next === 'dark' ? '#131614' : '#f8f7f4');
+    meta.setAttribute('content', next === 'dark' ? '#191919' : '#F7F7F7');
+  }
+  if (instant) {
+    void window.getComputedStyle(root).color;
+    window.requestAnimationFrame(() => root.classList.remove('theme-switching'));
   }
 }
 
@@ -34,7 +40,7 @@ export function useTheme() {
 
   function setTheme(next: ThemeMode) {
     theme.value = next;
-    applyTheme(next);
+    applyTheme(next, true);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

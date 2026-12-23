@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const SCREENSHOT_DIR = resolve(process.cwd(), '../docs/screenshots/frappe-ui');
+const SCREENSHOT_DIR = resolve(process.env.PLY_SCREENSHOT_DIR ?? '../docs/screenshots/frappe-ui');
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
@@ -12,9 +12,9 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /Play thoughtfully/i })).toBeVisible();
-    await expect(page.getByText('38.5×').or(page.getByText('38.4×'))).toBeVisible();
-    await expect(page.getByText('1,310')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Play chess/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New game' })).toBeVisible();
+    await expect(page.locator('[data-square]')).toHaveCount(64);
 
     const overflow1440 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(overflow1440).toBe(false);
@@ -56,6 +56,7 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
 
     // Wait for Java engine response (move 2 appears in history)
     await expect(page.getByText('Live · Move 2')).toBeVisible({ timeout: 25_000 });
+    await page.getByText('Engine search details').click();
     await expect(page.getByText('Nodes (d')).toBeVisible();
     await page.waitForTimeout(350);
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'play-desktop.png'), fullPage: false });
@@ -82,6 +83,7 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
     await expect(page.getByRole('heading', { name: 'My Games' })).toBeVisible();
 
     const pgn = '[Event "Test"]\n[White "Alice"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
+    await page.locator('summary').filter({ hasText: 'Import PGN' }).click();
     await page.locator('textarea').fill(pgn);
     await page.getByRole('button', { name: /Preview PGN/i }).click();
     await expect(page.getByText(/Alice vs. Bob/i).first()).toBeVisible();
@@ -90,6 +92,7 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
 
     // Open review
     await page.getByRole('button', { name: /^Review$/i }).first().click();
+    await expect(page.getByRole('heading', { name: 'Game Review' })).toBeVisible();
     await expect(page.getByText(/Stockfish 19 Lite/i).first()).toBeVisible();
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'review-desktop.png'), fullPage: false });
 
@@ -99,9 +102,9 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
 
     // Visit Practice & Patterns
     await page.goto('/practice');
-    await expect(page.getByRole('heading', { name: 'Decision Lab', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();
     await page.goto('/patterns');
-    await expect(page.getByRole('heading', { name: 'Personal Mistake Patterns', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Mistake Patterns', exact: true })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

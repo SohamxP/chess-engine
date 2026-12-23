@@ -29,16 +29,13 @@ const whiteBetter = computed(() => whitePct.value >= 50);
   <!-- Vertical bar on sm+, horizontal compact bar on narrow mobile -->
   <div
     class="relative flex h-6 w-full shrink-0 overflow-hidden rounded-md border border-[var(--border-subtle)] bg-[#202723] sm:h-auto sm:w-7 sm:flex-col"
+    :class="{ flipped: !whiteAtBottom }"
     role="img"
     :aria-label="`Stockfish evaluation: ${label}`"
   >
     <div
       class="h-full bg-[#f4f3ec] transition-all duration-300 ease-out sm:w-full"
-      :style="
-        whiteAtBottom
-          ? { width: `${whitePct}%`, height: undefined }
-          : { width: `${whitePct}%`, height: undefined }
-      "
+      :style="{ '--white-fill': whitePct + '%' }"
       data-eval-bar-fill
     />
     <span
@@ -51,11 +48,10 @@ const whiteBetter = computed(() => whitePct.value >= 50);
 </template>
 
 <style scoped>
+[data-eval-bar-fill] { width: var(--white-fill); }
+.flipped [data-eval-bar-fill] { margin-left: auto; }
 @media (min-width: 640px) {
-  [data-eval-bar-fill] {
-    width: 100% !important;
-    height: v-bind('`${whitePct}%`') !important;
-    margin-top: auto;
-  }
+  [data-eval-bar-fill] { width: 100%; height: var(--white-fill); margin-top: auto; }
+  .flipped [data-eval-bar-fill] { margin-top: 0; }
 }
 </style>

@@ -1,0 +1,1 @@
+The twelve SVG chess pieces in this directory are by Colin M. L. Burnett. Unmodified copies from https://github.com/lichess-org/lila/tree/master/public/piece/cburnett are distributed under GPL version 2 or later, as specified for this set in https://github.com/lichess-org/lila/blob/master/COPYING.md.
