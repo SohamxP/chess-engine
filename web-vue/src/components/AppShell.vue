@@ -164,6 +164,8 @@ watch(
           <span>Custom Java Bitboard Engine (Spring Boot)</span>
           <span aria-hidden="true">·</span>
           <span>Browser Review via Stockfish 19 Lite (GPLv3 WASM)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/pieces/NOTICE.md" target="_blank" rel="noreferrer" class="hover:text-[var(--ink-primary)] hover:underline">Pieces: Cburnett (GPLv2+)</a>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <RouterLink to="/lab" class="hover:text-[var(--ink-primary)] hover:underline">Inside the Engine</RouterLink>

@@ -311,6 +311,10 @@ matching sources, build instructions and COPYING are maintained in
 [the upstream Stockfish.js project](https://github.com/nmrugg/stockfish.js)
 and [Stockfish itself](https://github.com/official-stockfish/Stockfish).
 The engine is kept in a separate Web Worker and served as a local asset.
+The Vue frontend bundles unmodified Cburnett SVG chess pieces by Colin M. L. Burnett
+(from [lichess-org/lila](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett))
+under GPL version 2 or later; see [`web-vue/public/pieces/NOTICE.md`](web-vue/public/pieces/NOTICE.md)
+and [`web-vue/public/pieces/COPYING`](web-vue/public/pieces/COPYING) (served at `/pieces/NOTICE.md` and `/pieces/COPYING`).
 
 
 ## Dedicated Game Review and captured material

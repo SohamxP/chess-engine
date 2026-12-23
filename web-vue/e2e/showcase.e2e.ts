@@ -92,6 +92,7 @@ test.describe('PlySense Vue 3 + Frappe UI showcase', () => {
 
     // Open review
     await page.getByRole('button', { name: /^Review$/i }).first().click();
+    await expect(page.getByRole('heading', { name: 'Game Review' })).toBeVisible();
     await expect(page.getByText(/Stockfish 19 Lite/i).first()).toBeVisible();
     await page.screenshot({ path: resolve(SCREENSHOT_DIR, 'review-desktop.png'), fullPage: false });
 
